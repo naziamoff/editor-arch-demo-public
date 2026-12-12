@@ -1,0 +1,65 @@
+@use "@editor/ui-kit/styles/mixins";
+
+.scroller {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+  padding: var(--editor-page-view-top-inset, 36px) var(--editor-page-view-inset, var(--editor-space-6))
+    var(--editor-page-view-bottom-inset, var(--editor-space-6));
+  overflow: auto;
+  background: var(--editor-page-view-background, var(--editor-color-canvas));
+}
+
+.page {
+  position: relative;
+  flex-shrink: 0;
+  margin-inline: auto;
+  border-radius: 3px;
+  background: var(--editor-color-surface);
+  box-shadow: var(--editor-shadow-page);
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  transform-origin: top left;
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.object {
+  position: absolute;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &[data-selected="true"] {
+    outline: 1.5px solid var(--editor-color-accent);
+    outline-offset: 3px;
+  }
+
+  &:hover:not([data-selected="true"]) {
+    outline: 1px solid var(--editor-color-border-strong);
+    outline-offset: 3px;
+  }
+}
+
+.renderCount {
+  @include mixins.debug-chip;
+
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  pointer-events: none;
+}

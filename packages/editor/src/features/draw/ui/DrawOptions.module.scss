@@ -1,0 +1,9 @@
+// The brushes' duotone tips take the current colour at full strength.
+.modeSwitch {
+  display: inline-flex;
+
+  path[opacity] {
+    fill: var(--editor-brush-color);
+    opacity: 1;
+  }
+}

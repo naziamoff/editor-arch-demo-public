@@ -1,0 +1,12 @@
+{
+  "name": "@editor/engine-reader-pdfjs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "pdfjs-dist": "4.10.38"
+  },
+  "devDependencies": {
+    "@editor/engine-contract": "workspace:*"
+  }
+}

@@ -1,0 +1,25 @@
+.input {
+  position: absolute;
+  box-sizing: border-box;
+  min-width: 40px;
+  margin: -3px 0 0 -5px;
+  padding: 2px 4px;
+  border: 1px solid var(--editor-color-accent);
+  border-radius: 3px;
+  outline: 3px solid var(--editor-color-accent-soft);
+  background: var(--editor-color-surface);
+  color: var(--editor-color-text);
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1.2;
+
+  &::placeholder {
+    color: var(--editor-color-border-strong);
+  }
+}
+
+// The committed text, held over the stale canvas until the page repaints with the change.
+.committing {
+  border-color: transparent;
+  outline: none;
+  pointer-events: none;
+}

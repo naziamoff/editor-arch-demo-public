@@ -1,0 +1,54 @@
+@use "@editor/ui-kit/styles/mixins";
+
+.toggle {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px 0 10px;
+  border-radius: var(--editor-radius-control);
+  color: var(--editor-color-text-2);
+  font-size: 14px;
+  white-space: nowrap;
+  transition:
+    background-color 150ms,
+    color 150ms;
+
+  &:hover {
+    background: var(--editor-color-hover);
+    color: var(--editor-color-text);
+  }
+
+  &[aria-pressed="true"] {
+    background: rgb(20 22 40 / 7%);
+    color: var(--editor-color-text);
+  }
+}
+
+.icon {
+  flex: none;
+  font-size: 20px;
+
+  path[opacity] {
+    opacity: 0;
+  }
+
+  [aria-pressed="true"] > & path[opacity] {
+    opacity: 0.2;
+  }
+}
+
+.label {
+  color: var(--editor-color-text);
+  font-weight: 600;
+  letter-spacing: -0.006em;
+}
+
+.count {
+  color: var(--editor-color-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}

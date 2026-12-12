@@ -1,0 +1,47 @@
+@use "./styles/mixins";
+
+.dots {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dot {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  display: grid;
+  width: 28px;
+  height: 32px;
+  border-radius: var(--editor-radius-control);
+  place-items: center;
+
+  &[data-wheel] {
+    width: 32px;
+    margin-left: 2px;
+  }
+
+  &:hover .swatch {
+    transform: scale(1.1);
+  }
+}
+
+.swatch {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 25%),
+    inset 0 1px 1px rgb(255 255 255 / 45%),
+    inset 0 -1px 2px rgb(0 0 0 / 18%),
+    0 1px 2px rgb(0 0 0 / 18%);
+  transition: transform 200ms var(--editor-ease-out);
+
+  &[data-selected="true"] {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 3.5px var(--editor-swatch-color),
+      inset 0 0 0 0.5px rgb(0 0 0 / 25%),
+      inset 0 1px 1px rgb(255 255 255 / 45%);
+  }
+}

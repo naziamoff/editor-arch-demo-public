@@ -1,0 +1,47 @@
+@use "./styles/mixins";
+
+.control {
+  display: inline-flex;
+  gap: 0;
+  height: 32px;
+  padding: 2px;
+  border-radius: var(--editor-radius-control);
+  background: var(--editor-color-well);
+  box-shadow: inset 0 0 0 1px rgb(20 22 40 / 6%);
+}
+
+.option {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  min-width: 56px;
+  height: 28px;
+  padding: 0 var(--editor-space-3);
+  border-radius: 6px;
+  color: var(--editor-color-muted);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 150ms,
+    color 150ms;
+
+  &:hover {
+    color: var(--editor-color-text-2);
+  }
+
+  &[data-icon-only="true"] {
+    display: inline-grid;
+    min-width: 32px;
+    width: 32px;
+    padding: 0;
+    font-size: 18px;
+    place-items: center;
+  }
+
+  &[aria-checked="true"] {
+    background: var(--editor-color-surface);
+    color: var(--editor-color-text);
+    box-shadow: 0 0 0 1px rgb(20 22 40 / 9%);
+  }
+}

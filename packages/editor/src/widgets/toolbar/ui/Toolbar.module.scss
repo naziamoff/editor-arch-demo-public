@@ -1,0 +1,37 @@
+@use "@editor/ui-kit/styles/mixins";
+
+// The options bar anchors to the whole capsule by default (it is the nearest positioned box), centred under it.
+// A surface can anchor it to the button instead with --editor-tool-position: relative.
+.tool {
+  position: var(--editor-tool-position, static);
+  display: inline-flex;
+}
+
+// Opens below the capsule; a surface with its toolbar at the bottom flips it with
+// --editor-tool-options-top: auto and --editor-tool-options-bottom.
+.toolOptions {
+  @include mixins.glass-bar;
+  @include mixins.appear;
+
+  position: absolute;
+  z-index: 2;
+  top: var(--editor-tool-options-top, calc(100% + var(--editor-space-2)));
+  bottom: var(--editor-tool-options-bottom, auto);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 4px;
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  white-space: nowrap;
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 2px;
+  background: var(--editor-color-border);
+}

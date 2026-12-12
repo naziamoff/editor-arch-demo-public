@@ -1,0 +1,7 @@
+node_modules
+dist
+*.tsbuildinfo
+/.idea/editor-arch-demo 3.iml
+/.idea/modules.xml
+/.idea/vcs.xml
+packages/engine/writer/fonts/

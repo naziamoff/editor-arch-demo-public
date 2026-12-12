@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Хост: демо архітектури редактора</title>
+  </head>
+  <body>
+    <main class="host">
+      <aside class="host__panel">
+        <header>
+          <h1 class="host__title">Хост</h1>
+          <p class="host__hint">Усе в цій колонці — код хоста. Він імпортує лише дві точки входу пакета sdk.</p>
+        </header>
+
+        <section class="host__section">
+          <h2 class="host__heading">Файл</h2>
+          <p class="host__file">
+            <span class="host__file-source" id="file-source">демо</span>
+            <span class="host__file-name" id="file-name">contract.pdf</span>
+          </p>
+          <div class="host__actions">
+            <button type="button" class="host__button" id="pick-file">Свій PDF…</button>
+            <button type="button" class="host__button" id="reset-file" disabled>Демо-файл</button>
+          </div>
+          <input type="file" id="file-input" accept="application/pdf,.pdf" hidden />
+        </section>
+
+        <section class="host__section">
+          <h2 class="host__heading">Редактор</h2>
+          <fieldset class="host__features">
+            <legend>увімкнені фічі</legend>
+            <label class="host__check"><input type="checkbox" data-feature-id="add-text" checked /><code>add-text</code></label>
+            <label class="host__check"><input type="checkbox" data-feature-id="highlight-text" checked /><code>highlight-text</code></label>
+            <label class="host__check"><input type="checkbox" data-feature-id="highlight-area" checked /><code>highlight-area</code></label>
+            <label class="host__check"><input type="checkbox" data-feature-id="shapes" checked /><code>shapes</code></label>
+            <label class="host__check"><input type="checkbox" data-feature-id="draw" checked /><code>draw</code></label>
+            <label class="host__check"><input type="checkbox" data-feature-id="delete-object" checked /><code>delete-object</code></label>
+            <label class="host__check"><input type="checkbox" data-feature-id="move-object" checked /><code>move-object</code></label>
+            <label class="host__check"><input type="checkbox" data-feature-id="history" checked /><code>history</code></label>
+            <label class="host__check"><input type="checkbox" data-feature-id="zoom" checked /><code>zoom</code></label>
+          </fieldset>
+          <label class="host__field">
+            мова
+            <select id="locale">
+              <option value="uk">uk</option>
+              <option value="en">en</option>
+            </select>
+          </label>
+          <label class="host__check"><input type="checkbox" id="narrow" /> вузький контейнер (mobile)</label>
+          <div class="host__actions">
+            <button type="button" class="host__button host__button--primary" id="mount">Змонтувати</button>
+            <button type="button" class="host__button" id="unmount" disabled>Розмонтувати</button>
+            <button type="button" class="host__button host__button--wide" id="export" disabled>
+              Забрати файл (exportDocument)
+            </button>
+          </div>
+        </section>
+
+        <section class="host__section">
+          <h2 class="host__heading">Без редактора</h2>
+          <button type="button" class="host__button" id="split">Headless: поділити файл на 2 частини</button>
+        </section>
+
+        <section class="host__section">
+          <h2 class="host__heading">Журнал хоста</h2>
+          <ol class="host__log" id="log" data-placeholder="Тут з'являться події редактора й дії хоста."></ol>
+        </section>
+      </aside>
+      <section class="host__stage">
+        <div
+          class="host__container"
+          id="editor-container"
+          data-placeholder="Редактор не змонтовано. Натисни «Змонтувати» в колонці хоста."
+        ></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

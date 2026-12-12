@@ -1,0 +1,49 @@
+@mixin control-reset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--editor-color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@mixin debug-chip {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--editor-color-surface-raised);
+  color: var(--editor-color-muted);
+  font-family: var(--editor-font-mono);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/** Frosted floating bar: the toolbar capsules and the options bar under them. */
+@mixin glass-bar {
+  border-radius: var(--editor-radius-bar);
+  background: color-mix(in oklab, #fff 84%, transparent);
+  box-shadow:
+    var(--editor-shadow-float),
+    inset 0 1px 0 rgb(255 255 255 / 85%);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+/** Bars and popovers fade and grow in as they appear. */
+@mixin appear {
+  transition:
+    opacity 200ms var(--editor-ease-out),
+    scale 200ms var(--editor-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.96;
+  }
+}

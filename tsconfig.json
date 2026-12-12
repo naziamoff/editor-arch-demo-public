@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@editor/sdk/*": ["./packages/sdk/src/*"],
+      "@editor/editor/*": ["./packages/editor/src/*"],
+      "@editor/ui-kit/*": ["./packages/ui-kit/src/*"],
+      "@editor/document/*": ["./packages/document/src/*"],
+      "@editor/geometry/*": ["./packages/geometry/src/*"],
+      "@editor/engine-contract/*": ["./packages/engine-contract/src/*"],
+      "@editor/engine-reader-pdfjs/*": ["./packages/engine/reader-pdfjs/src/*"],
+      "@editor/engine-writer/*": ["./packages/engine/writer/src/*"],
+      "@/*": ["./packages/editor/src/*"]
+    }
+  },
+  "include": ["apps", "packages"]
+}

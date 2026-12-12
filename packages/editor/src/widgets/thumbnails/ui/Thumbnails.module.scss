@@ -1,0 +1,53 @@
+@use "@editor/ui-kit/styles/mixins";
+
+.list {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--editor-space-4);
+  width: 148px;
+  padding: var(--editor-space-4);
+  overflow: auto;
+  border-right: 1px solid var(--editor-color-border);
+  background: var(--editor-color-surface);
+}
+
+.thumbnail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.preview {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--editor-color-border);
+  border-radius: var(--editor-radius-small);
+  background: var(--editor-color-surface);
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--editor-color-muted);
+  font-size: 12px;
+}
+
+.pageNumber {
+  color: var(--editor-color-text);
+  font-weight: 600;
+}
+
+.renderCount {
+  @include mixins.debug-chip;
+}

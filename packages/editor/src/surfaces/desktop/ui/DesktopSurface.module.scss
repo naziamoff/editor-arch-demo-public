@@ -1,0 +1,58 @@
+.layout {
+  display: flex;
+  height: 100%;
+}
+
+.stage {
+  --editor-page-view-background: transparent;
+  --editor-page-view-top-inset: 76px;
+  --editor-page-view-bottom-inset: 76px;
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  background-color: var(--editor-color-canvas);
+  // The dots stay put; pages scroll over them.
+  background-image: radial-gradient(circle, var(--editor-color-canvas-dot) 1px, transparent 1.5px);
+  background-position: center 0;
+  background-size: 24px 24px;
+}
+
+.toolbarRow {
+  position: absolute;
+  z-index: 1;
+  top: var(--editor-space-3);
+  right: var(--editor-space-3);
+  left: var(--editor-space-3);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  column-gap: var(--editor-space-3);
+  pointer-events: none;
+
+  > * {
+    display: flex;
+    pointer-events: auto;
+  }
+}
+
+.start {
+  justify-self: start;
+}
+
+.center {
+  justify-self: center;
+}
+
+.end {
+  justify-self: end;
+}
+
+.bottomRow {
+  position: absolute;
+  z-index: 1;
+  bottom: var(--editor-space-3);
+  left: 50%;
+  transform: translateX(-50%);
+}

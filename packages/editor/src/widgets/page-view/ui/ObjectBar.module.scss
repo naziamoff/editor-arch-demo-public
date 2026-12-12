@@ -1,0 +1,41 @@
+@use "@editor/ui-kit/styles/mixins";
+
+.bar {
+  @include mixins.appear;
+
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 4px;
+  border-radius: var(--editor-radius-bar);
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(20 22 40 / 10%),
+    0 2px 4px rgb(20 22 40 / 8%),
+    0 12px 32px -8px rgb(20 22 40 / 30%);
+  color: var(--editor-color-text);
+  translate: -50% -100%;
+  transform-origin: 50% 100%;
+  white-space: nowrap;
+
+  &[data-placement="below"] {
+    translate: -50% 0;
+    transform-origin: 50% 0;
+  }
+
+  &:empty {
+    display: none;
+  }
+
+  // A feature's leading divider separates it from the one before; with nothing before, it goes.
+  > [data-toolbar-divider]:first-child {
+    display: none;
+  }
+
+  [data-toolbar-divider] {
+    margin: 0 2px;
+  }
+}

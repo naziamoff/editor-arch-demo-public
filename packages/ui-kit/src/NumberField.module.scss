@@ -1,0 +1,105 @@
+@use "./styles/mixins";
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 2px 0 10px;
+  border-radius: var(--editor-radius-control);
+  background: var(--editor-color-well);
+  color: var(--editor-color-text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: text;
+
+  &:hover {
+    background: color-mix(in oklab, var(--editor-color-well) 94%, #000);
+  }
+
+  &:focus-within {
+    background: #fff;
+    box-shadow: 0 0 0 2px var(--editor-color-text);
+  }
+}
+
+.lead {
+  display: inline-flex;
+  margin-right: 4px;
+  color: var(--editor-color-muted);
+  font-size: 16px;
+}
+
+.input {
+  width: auto;
+  min-width: 2.4ch;
+  max-width: 4ch;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  field-sizing: content;
+}
+
+.unit {
+  margin: 0 2px 0 1px;
+  color: var(--editor-color-muted);
+  font-weight: 400;
+}
+
+.caret {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  display: grid;
+  width: 22px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--editor-color-muted);
+  place-items: center;
+
+  &:hover {
+    background: var(--editor-color-hover);
+    color: var(--editor-color-text);
+  }
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+}
+
+.presetList {
+  display: flex;
+  flex-direction: column;
+  width: 100px;
+}
+
+.preset {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--editor-color-hover);
+  }
+}
+
+.check {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}

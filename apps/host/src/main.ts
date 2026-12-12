@@ -1,0 +1,228 @@
+import { EDITOR_EVENTS, editorEventCatalog, mountEditor, type EditorAnalytics } from "@editor/sdk/editor";
+import { headlessExecutor } from "@editor/sdk/headless";
+import "./host.scss";
+
+type EditorHandle = ReturnType<typeof mountEditor>;
+
+function getElement<TElement extends HTMLElement>(id: string): TElement {
+  const element = document.getElementById(id);
+
+  if (element === null) {
+    throw new Error(`Element #${id} is missing`);
+  }
+
+  return element as TElement;
+}
+
+const container = getElement<HTMLDivElement>("editor-container");
+const mountButton = getElement<HTMLButtonElement>("mount");
+const unmountButton = getElement<HTMLButtonElement>("unmount");
+const exportButton = getElement<HTMLButtonElement>("export");
+const splitButton = getElement<HTMLButtonElement>("split");
+const featureCheckboxList = Array.from(document.querySelectorAll<HTMLInputElement>("[data-feature-id]"));
+const narrowCheckbox = getElement<HTMLInputElement>("narrow");
+const localeSelect = getElement<HTMLSelectElement>("locale");
+const logList = getElement<HTMLOListElement>("log");
+const fileInput = getElement<HTMLInputElement>("file-input");
+const pickFileButton = getElement<HTMLButtonElement>("pick-file");
+const resetFileButton = getElement<HTMLButtonElement>("reset-file");
+const fileSourceLabel = getElement<HTMLSpanElement>("file-source");
+const fileNameLabel = getElement<HTMLSpanElement>("file-name");
+
+type FileSource = "demo" | "upload" | "export";
+
+const fileSourceLabelMap: Record<FileSource, string> = {
+  demo: "демо",
+  upload: "свій",
+  export: "експорт",
+};
+
+// A real host calls its own analytics here: amplitude.track(name, props).
+function track(name: string, props: Record<string, unknown> = {}): void {
+  log(`подія аналітики: ${name} ${JSON.stringify(props)}`);
+}
+
+/**
+ * What the host does with each editor event it wants, under its own names, keyed by `EDITOR_EVENTS`: go to definition
+ * on a key lands on the event in the editor's catalog. An event without a key is not sent; a removed event, or a payload
+ * field a handler reads that is gone, breaks this object at compile time.
+ */
+const analytics: EditorAnalytics = {
+  [EDITOR_EVENTS.document.opened]: (payload) => track("pdf_opened", payload),
+  [EDITOR_EVENTS.document.firstShown]: (payload) => track("pdf_first_paint", payload),
+  [EDITOR_EVENTS.document.exported]: (payload) => track("pdf_export_done", payload),
+  [EDITOR_EVENTS.text.added]: (payload) => track("pdf_text_added", { chars: payload.length, lines: payload.lineCount }),
+  [EDITOR_EVENTS.text.draftCancelled]: (payload) => payload.hadText && track("pdf_text_abandoned"),
+  [EDITOR_EVENTS.text.edited]: (payload) => track(payload.origin === "added" ? "pdf_own_text_edited" : "pdf_text_edited", payload),
+  [EDITOR_EVENTS.highlight.textAdded]: (payload) => track("pdf_highlight", { mode: "text", ...payload }),
+  [EDITOR_EVENTS.highlight.areaAdded]: (payload) => track("pdf_highlight", { mode: "area", ...payload }),
+  [EDITOR_EVENTS.shape.added]: (payload) => track("pdf_shape_added", { kind: payload.shapeKind }),
+  [EDITOR_EVENTS.drawing.added]: (payload) => track("pdf_drawing_added", { brush: payload.brush }),
+  [EDITOR_EVENTS.history.stepped]: (payload) => track(`pdf_${payload.direction}`),
+  // The host keeps deletions only from the first page.
+  [EDITOR_EVENTS.object.deleted]: (payload) => payload.pageIndex === 0 && track("pdf_object_deleted"),
+};
+
+let editorHandle: EditorHandle | null = null;
+// null means "use the bundled demo file".
+let currentFile: File | null = null;
+
+async function createSampleFile(): Promise<File> {
+  const response = await fetch("/sample.pdf");
+  const buffer = await response.arrayBuffer();
+
+  return new File([buffer], "contract.pdf", { type: "application/pdf" });
+}
+
+function downloadFile(file: File): void {
+  const url = URL.createObjectURL(file);
+  const anchor = document.createElement("a");
+
+  anchor.href = url;
+  anchor.download = file.name;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+function setCurrentFile(file: File | null, source: FileSource): void {
+  currentFile = file;
+  fileSourceLabel.textContent = fileSourceLabelMap[source];
+  fileNameLabel.textContent = file?.name ?? "contract.pdf";
+  fileNameLabel.title = file?.name ?? "contract.pdf";
+  resetFileButton.disabled = file === null;
+}
+
+async function resolveCurrentFile(): Promise<File> {
+  return currentFile ?? (await createSampleFile());
+}
+
+function isPdfFile(file: File): boolean {
+  return file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+}
+
+function readEnabledFeatureMap(): Record<string, boolean> {
+  return Object.fromEntries(
+    featureCheckboxList.map((checkbox) => [checkbox.dataset.featureId ?? "", checkbox.checked]),
+  );
+}
+
+function log(message: string): void {
+  const item = document.createElement("li");
+  const time = document.createElement("time");
+  const text = document.createElement("span");
+
+  time.textContent = new Date().toLocaleTimeString("uk-UA", { hour12: false });
+  text.textContent = message;
+  item.append(time, text);
+  logList.prepend(item);
+}
+
+function setMounted(isMounted: boolean): void {
+  mountButton.disabled = isMounted;
+  unmountButton.disabled = !isMounted;
+  exportButton.disabled = !isMounted;
+}
+
+async function mount(): Promise<void> {
+  const file = await resolveCurrentFile();
+
+  editorHandle = mountEditor(container, {
+    file,
+    locale: localeSelect.value === "en" ? "en" : "uk",
+    features: readEnabledFeatureMap(),
+    analytics,
+    // A real host forwards it to its monitoring: Sentry.captureException(report.cause, { level, tags: { code } }).
+    onError: (report) => {
+      log(`збій редактора [${report.severity}] ${report.code}: ${report.message} ${JSON.stringify(report.context)}`);
+      console.error(report.cause);
+    },
+  });
+  setMounted(true);
+  log(`редактор змонтовано з файлом ${file.name}`);
+}
+
+function unmount(): void {
+  editorHandle?.destroy();
+  editorHandle = null;
+  setMounted(false);
+  log("редактор розмонтовано");
+}
+
+// A new source file only reaches the editor through mount, so swap it in by remounting.
+async function applyFileChange(): Promise<void> {
+  if (editorHandle === null) {
+    return;
+  }
+
+  unmount();
+  await mount();
+}
+
+mountButton.addEventListener("click", mount);
+unmountButton.addEventListener("click", unmount);
+
+pickFileButton.addEventListener("click", () => {
+  fileInput.click();
+});
+
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files?.[0];
+
+  // Clear the value so picking the same file again still fires "change".
+  fileInput.value = "";
+
+  if (file === undefined) {
+    return;
+  }
+
+  if (!isPdfFile(file)) {
+    log(`файл ${file.name} не PDF — пропущено`);
+    return;
+  }
+
+  setCurrentFile(file, "upload");
+  log(`хост обрав свій файл ${file.name}, ${file.size} байт`);
+  await applyFileChange();
+});
+
+resetFileButton.addEventListener("click", async () => {
+  setCurrentFile(null, "demo");
+  log("хост повернувся до демо-файлу");
+  await applyFileChange();
+});
+
+exportButton.addEventListener("click", async () => {
+  if (editorHandle === null) {
+    return;
+  }
+
+  const exportedFile = await editorHandle.exportDocument();
+
+  setCurrentFile(exportedFile, "export");
+  log(`хост отримав файл ${exportedFile.name}, ${exportedFile.size} байт`);
+  downloadFile(exportedFile);
+});
+
+splitButton.addEventListener("click", async () => {
+  try {
+    const partList = await headlessExecutor.split(await resolveCurrentFile(), [
+      { from: 1, to: 1 },
+      { from: 2, to: 3 },
+    ]);
+
+    log(`headless-поділ: ${partList.map((part) => `${part.name} (${part.size} байт)`).join(", ")}`);
+    partList.forEach(downloadFile);
+  } catch (error) {
+    // A user's own file may have fewer than 3 pages for the fixed ranges above.
+    log(`headless-поділ не вдався: ${error instanceof Error ? error.message : String(error)}`);
+  }
+});
+
+narrowCheckbox.addEventListener("change", () => {
+  container.classList.toggle("host__container--narrow", narrowCheckbox.checked);
+});
+
+// The same catalog as data: what an analytics table is built from.
+log(`каталог подій редактора: ${editorEventCatalog.map((entry) => entry.name).join(", ")}`);

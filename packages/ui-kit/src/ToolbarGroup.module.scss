@@ -1,0 +1,22 @@
+@use "./styles/mixins";
+
+.group {
+  @include mixins.glass-bar;
+
+  position: relative;
+  display: flex;
+  flex-wrap: var(--editor-toolbar-wrap, nowrap);
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 4px;
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--editor-color-border);
+}

@@ -1,0 +1,16 @@
+.graphic {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hitArea {
+  pointer-events: stroke;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}

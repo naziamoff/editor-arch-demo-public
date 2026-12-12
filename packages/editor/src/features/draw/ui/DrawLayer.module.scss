@@ -1,0 +1,16 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+
+  &[data-mode="eraser"] {
+    cursor: cell;
+  }
+}
+
+.preview {
+  position: absolute;
+  pointer-events: none;
+}

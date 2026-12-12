@@ -1,0 +1,15 @@
+{
+  "name": "@editor/engine-writer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
+    "pdf-lib": "1.17.1",
+    "regenerator-runtime": "0.14.1"
+  },
+  "devDependencies": {
+    "@editor/engine-contract": "workspace:*",
+    "pdfjs-dist": "4.10.38"
+  }
+}

@@ -1,0 +1,37 @@
+// Boxes on the page (next to the page view's own `.object`), and marks on a thumbnail.
+
+.textBox {
+  background: transparent;
+}
+
+.highlightBox {
+  border-radius: 2px;
+  opacity: 0.45;
+}
+
+// Shapes and drawings: the box lets the pointer through, only the drawn marks take it.
+.vectorBox {
+  pointer-events: none;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.textMark {
+  position: absolute;
+  color: var(--editor-color-text);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.vectorMark {
+  position: absolute;
+}
+
+.highlightMark {
+  position: absolute;
+  opacity: 0.45;
+}

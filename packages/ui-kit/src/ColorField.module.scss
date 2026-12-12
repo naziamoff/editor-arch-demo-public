@@ -1,0 +1,38 @@
+@use "./styles/mixins";
+
+.button {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--editor-color-well);
+  box-shadow:
+    inset 0 1px 2px rgb(20 22 40 / 9%),
+    inset 0 0 0 1px rgb(20 22 40 / 4.5%),
+    0 1px 0 rgb(255 255 255 / 90%);
+  place-items: center;
+
+  &:hover .swatch {
+    transform: scale(1.1);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.swatch {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 25%),
+    inset 0 1px 1px rgb(255 255 255 / 45%),
+    0 1px 2px rgb(0 0 0 / 18%);
+  transition: transform 200ms var(--editor-ease-out);
+}

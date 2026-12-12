@@ -1,0 +1,28 @@
+{
+  "name": "editor-arch-demo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "fonts:fetch": "node scripts/fetch-fonts.mjs",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "boundaries": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "verify": "pnpm type-check && pnpm boundaries && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "dependency-cruiser": "18.9.0",
+    "pdf-lib": "1.17.1",
+    "playwright": "1.51.0",
+    "sass-embedded": "1.108.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

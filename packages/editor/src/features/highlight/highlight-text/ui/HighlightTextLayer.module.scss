@@ -1,0 +1,13 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  cursor: text;
+  touch-action: none;
+}
+
+.preview {
+  position: absolute;
+  border-radius: 2px;
+  opacity: 0.45;
+  pointer-events: none;
+}

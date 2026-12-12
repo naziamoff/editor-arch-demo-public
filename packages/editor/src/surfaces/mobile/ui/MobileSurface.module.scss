@@ -1,0 +1,26 @@
+.layout {
+  --editor-page-view-inset: var(--editor-space-4);
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.toolbar {
+  position: relative;
+  --editor-toolbar-label-display: none;
+  --editor-toolbar-button-size: 44px;
+  --editor-tooltip-display: none;
+  --editor-toolbar-wrap: wrap;
+  --editor-tool-options-top: auto;
+  --editor-tool-options-bottom: calc(100% + var(--editor-space-2));
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--editor-space-2);
+  padding: var(--editor-space-2) var(--editor-space-3);
+  border-top: 1px solid var(--editor-color-border);
+  background: var(--editor-color-surface);
+}
