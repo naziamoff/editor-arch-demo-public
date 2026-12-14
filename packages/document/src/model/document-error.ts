@@ -37,7 +37,13 @@ export function rethrowAs(
   code: DocumentFaultCode,
   options: { message?: string; facts?: SafeFacts } = {},
 ): (cause: unknown) => never {
-  return (cause) => {
-    throw new DocumentError(code, { ...options, cause });
+  const rethrow = (cause: unknown): never => {
+    const error = new DocumentError(code, { ...options, cause });
+
+    // Start the stack at the step that failed, not inside this helper (V8 only; elsewhere the helper stays on top).
+    Error.captureStackTrace?.(error, rethrow);
+    throw error;
   };
+
+  return rethrow;
 }

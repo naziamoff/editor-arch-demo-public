@@ -7,6 +7,7 @@ import {
   type EditorFailure,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
+import { printReport } from "./print-report";
 import "./host.scss";
 
 type EditorHandle = ReturnType<typeof mountEditor>;
@@ -215,7 +216,7 @@ async function mount(): Promise<void> {
       log(`збій редактора [${report.severity}] ${report.operation} → ${report.code}: ${report.message}`);
       logChain(report);
       log(`  до збою: ${report.breadcrumbs.map(({ operation, ok }) => `${operation}${ok ? "" : " ✗"}`).join(", ") || "—"}`);
-      console.error(report.error);
+      printReport(report);
     },
   });
   setMounted(true);

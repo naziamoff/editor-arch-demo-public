@@ -92,7 +92,9 @@ export function describeFailure(error: unknown, title?: string): EditorFailure {
   const message = root?.message ?? `unexpected: ${chain.at(-1)?.code ?? "non-error"}`;
   const top = new EditorError(title === undefined ? message : `${title}: ${code}`, { cause: toErrorChain(causeList, chain) });
 
-  top.stack = restack(causeList[0], `${top.name}: ${top.message}`);
+  // No frames of its own: the outermost link right under it has the same ones, and printing them twice only hides
+  // where the chain goes on.
+  top.stack = `${top.name}: ${top.message}`;
 
   return { code, message, facts, chain, error: top };
 }
