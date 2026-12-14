@@ -1,7 +1,5 @@
-import type { ComponentType, MouseEvent } from "react";
-import type { ObjectId, PageId, PageObject, Point } from "@editor/document/model/primitive";
-import type { TextKey } from "../i18n/text-dictionary";
-import type { ToolGroupId, ToolIcon } from "./tool-group";
+import type { ComponentType, MouseEvent, ReactNode } from "react";
+import type { ObjectFrame, ObjectId, PageId, PageObject, Point } from "@editor/document/model/primitive";
 
 export interface PagePoint {
   x: number;
@@ -18,38 +16,46 @@ export interface PageLayerProps {
   toPagePoint(clientPoint: ClientPoint): PagePoint;
 }
 
-export type ToolbarGroupId = "history" | "tools" | "selection" | "view";
-
 export interface ObjectInteractionOptions {
   pageId: PageId;
   objectId: ObjectId;
   position: Point;
+  pageObject: PageObject;
+  isSelected: boolean;
   onSelect?: () => void;
   onClick?: () => void;
+}
+
+/** The object as an interaction shows it before the core has it: drawn in its own box, e.g. while being resized. */
+export interface ObjectPreview {
+  pageObject: PageObject;
+  frame: ObjectFrame;
 }
 
 export interface ObjectInteraction {
   onMouseDown?: (event: MouseEvent) => void;
   transform?: string;
+  preview?: ObjectPreview;
+  /** Drawn over the object's box, above every object of the page, e.g. resize handles. Takes the pointer only where it sets so. */
+  overlay?: ReactNode;
 }
 
 export type UseObjectInteraction = (options: ObjectInteractionOptions) => ObjectInteraction;
 
+/**
+ * What a feature does, and nothing about where or how the editor shows it: the surface places the feature's tool
+ * in its navigation and gives it a look (`shared/config/navigation.ts`). Declare a feature with
+ * `satisfies FeatureDefinition` so the surface sees which slots it fills.
+ */
 export interface FeatureDefinition {
   id: string;
-  toolbarGroup?: ToolbarGroupId;
+  /**
+   * Makes the feature a tool: while it is active, its options bar shows under the toolbar. The feature id is the
+   * tool id in the tool entity.
+   */
+  tool?: ToolBehaviour;
+  /** A control of its own that the surface puts in a toolbar capsule: history, zoom. */
   ToolbarItem?: ComponentType;
-  /**
-   * Makes the feature a tool of its own: the toolbar draws its button and, while it is active, its options bar.
-   * Needs `toolbarGroup`. The feature id is the tool id in the tool entity.
-   */
-  tool?: ToolDefinition;
-  /**
-   * Makes the feature one mode of a tool group: the toolbar shows a single group button,
-   * and the modes of all enabled features of that group appear under it. Needs `toolbarGroup` and `toolMode`.
-   */
-  toolGroup?: ToolGroupId;
-  toolMode?: ToolModeDefinition;
   PageLayer?: ComponentType<PageLayerProps>;
   useObjectInteraction?: UseObjectInteraction;
   /**
@@ -57,6 +63,11 @@ export interface FeatureDefinition {
    * a leading `ToolbarDivider` is hidden when nothing stands before it.
    */
   ObjectBarItem?: ComponentType<ObjectBarItemProps>;
+}
+
+export interface ToolBehaviour {
+  /** Settings shown in the options bar under the toolbar while the tool is active. */
+  ToolOptions?: ComponentType;
 }
 
 export interface ObjectBarItemProps {
@@ -69,59 +80,9 @@ export interface ObjectBarItemEntry {
   ObjectBarItem: ComponentType<ObjectBarItemProps>;
 }
 
-export interface ToolDefinition {
-  labelKey: TextKey;
-  /** Second line of the tooltip: what the tool does. */
-  descriptionKey: TextKey;
-  Icon: ToolIcon;
-  /** Tint of the icon's duotone shade. */
-  color: string;
-  /** Shown in the tooltip. */
-  shortcutKey?: string;
-  /** Settings shown in the options bar under the toolbar while the tool is active. */
-  ToolOptions?: ComponentType;
-}
-
-export interface ToolModeDefinition {
-  labelKey: TextKey;
-  /** Settings shown next to the mode switch while this mode is the active tool. */
-  ToolOptions?: ComponentType;
-}
-
 export interface PageLayerEntry {
   id: string;
   PageLayer: ComponentType<PageLayerProps>;
-}
-
-export interface ToolbarFeatureItemEntry {
-  kind: "feature";
-  id: string;
-  ToolbarItem: ComponentType;
-}
-
-export interface ToolModeEntry extends ToolModeDefinition {
-  /** The feature id, which is also the tool id in the tool entity. */
-  id: string;
-}
-
-export interface ToolbarToolGroupItemEntry {
-  kind: "tool-group";
-  id: ToolGroupId;
-  modeList: ToolModeEntry[];
-}
-
-export interface ToolbarToolItemEntry {
-  kind: "tool";
-  /** The feature id, which is also the tool id in the tool entity. */
-  id: string;
-  tool: ToolDefinition;
-}
-
-export type ToolbarItemEntry = ToolbarFeatureItemEntry | ToolbarToolItemEntry | ToolbarToolGroupItemEntry;
-
-export interface ToolbarGroupEntry {
-  id: ToolbarGroupId;
-  itemList: ToolbarItemEntry[];
 }
 
 export interface ObjectInteractionEntry {

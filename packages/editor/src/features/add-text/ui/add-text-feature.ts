@@ -1,10 +1,10 @@
 import type { FeatureDefinition } from "@/shared/config/feature-definition";
+import { ADD_TEXT_TOOL_ID } from "./add-text-tool-id";
 import { AddTextLayer } from "./AddTextLayer";
-import { ADD_TEXT_TOOL_ID, AddTextToolButton } from "./AddTextToolButton";
 
-export const addTextFeature: FeatureDefinition = {
+export const addTextFeature = {
   id: ADD_TEXT_TOOL_ID,
-  toolbarGroup: "tools",
-  ToolbarItem: AddTextToolButton,
+  // No settings: the tool only places a caret where the page is clicked.
+  tool: {},
   PageLayer: AddTextLayer,
-};
+} satisfies FeatureDefinition;

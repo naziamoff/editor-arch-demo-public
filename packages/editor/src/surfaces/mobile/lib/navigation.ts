@@ -1,0 +1,48 @@
+import { addTextFeature } from "@/features/add-text/ui/add-text-feature";
+import { drawFeature } from "@/features/draw/ui/draw-feature";
+import { highlightAreaFeature } from "@/features/highlight/highlight-area/ui/highlight-area-feature";
+import { highlightTextFeature } from "@/features/highlight/highlight-text/ui/highlight-text-feature";
+import { shapesFeature } from "@/features/shapes/ui/shapes-feature";
+import { signDateFeature } from "@/features/sign-date/ui/sign-date-feature";
+import { signInitialsFeature } from "@/features/sign-initials/ui/sign-initials-feature";
+import { signSignatureFeature } from "@/features/sign-signature/ui/sign-signature-feature";
+import { EDIT_FUNCTIONAL, SIGN_FUNCTIONAL } from "@/shared/config/functional";
+import type { FunctionalEntry } from "@/shared/config/navigation";
+import {
+  ADD_TEXT_LOOK,
+  DRAW_LOOK,
+  HIGHLIGHT_LOOK,
+  SHAPES_LOOK,
+  SIGN_DATE_LOOK,
+  SIGN_INITIALS_LOOK,
+  SIGN_SIGNATURE_LOOK,
+} from "@/shared/config/tool-look";
+
+/** The rail's blocks in order, and the tools each puts in the toolbar, in order, with their looks. */
+export const mobileNavigation: readonly FunctionalEntry[] = [
+  {
+    functional: EDIT_FUNCTIONAL,
+    toolList: [
+      { kind: "tool", feature: addTextFeature, look: ADD_TEXT_LOOK },
+      { kind: "tool", feature: shapesFeature, look: SHAPES_LOOK },
+      { kind: "tool", feature: drawFeature, look: DRAW_LOOK },
+      {
+        kind: "tool-group",
+        id: "highlight",
+        look: HIGHLIGHT_LOOK,
+        modeList: [
+          { feature: highlightTextFeature, labelKey: "highlight.textMode" },
+          { feature: highlightAreaFeature, labelKey: "highlight.areaMode" },
+        ],
+      },
+    ],
+  },
+  {
+    functional: SIGN_FUNCTIONAL,
+    toolList: [
+      { kind: "tool", feature: signSignatureFeature, look: SIGN_SIGNATURE_LOOK },
+      { kind: "tool", feature: signInitialsFeature, look: SIGN_INITIALS_LOOK },
+      { kind: "tool", feature: signDateFeature, look: SIGN_DATE_LOOK },
+    ],
+  },
+];

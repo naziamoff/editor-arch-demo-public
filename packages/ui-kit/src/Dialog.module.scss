@@ -1,0 +1,80 @@
+@use "./styles/mixins";
+
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 16px;
+  background: var(--editor-color-surface);
+  box-shadow: var(--editor-shadow-popover);
+  color: var(--editor-color-text);
+  font-family: var(--editor-font);
+  font-size: 14px;
+  transition:
+    opacity 200ms var(--editor-ease-out),
+    scale 200ms var(--editor-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.96;
+  }
+
+  &::backdrop {
+    background: rgb(20 22 40 / 32%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: opacity;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--editor-space-2);
+  padding: var(--editor-space-4) var(--editor-space-3) var(--editor-space-2) var(--editor-space-6);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.close {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: var(--editor-radius-control);
+  color: var(--editor-color-muted);
+
+  &:hover {
+    background: var(--editor-color-hover);
+    color: var(--editor-color-text);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+}
+
+.body {
+  padding: var(--editor-space-2) var(--editor-space-6) var(--editor-space-4);
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--editor-space-2);
+  padding: 0 var(--editor-space-6) var(--editor-space-6);
+}

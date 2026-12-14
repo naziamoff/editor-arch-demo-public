@@ -6,7 +6,12 @@ import { highlightAreaFeature } from "@/features/highlight/highlight-area/ui/hig
 import { highlightTextFeature } from "@/features/highlight/highlight-text/ui/highlight-text-feature";
 import { historyFeature } from "@/features/history/ui/history-feature";
 import { moveObjectFeature } from "@/features/move-object/ui/move-object-feature";
+import { resizeObjectFeature } from "@/features/resize-object/ui/resize-object-feature";
+import { rotateObjectFeature } from "@/features/rotate-object/ui/rotate-object-feature";
 import { shapesFeature } from "@/features/shapes/ui/shapes-feature";
+import { signDateFeature } from "@/features/sign-date/ui/sign-date-feature";
+import { signInitialsFeature } from "@/features/sign-initials/ui/sign-initials-feature";
+import { signSignatureFeature } from "@/features/sign-signature/ui/sign-signature-feature";
 import type { FeatureDefinition } from "@/shared/config/feature-definition";
 
 export const mobileFeatureList = [
@@ -19,4 +24,9 @@ export const mobileFeatureList = [
   editTextFeature,
   deleteObjectFeature,
   moveObjectFeature,
+  resizeObjectFeature,
+  rotateObjectFeature,
+  signSignatureFeature,
+  signInitialsFeature,
+  signDateFeature,
 ] as const satisfies readonly FeatureDefinition[];

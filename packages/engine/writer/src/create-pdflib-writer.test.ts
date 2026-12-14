@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { PDFDocument, PDFName, StandardFonts } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { PageText } from "@editor/engine-contract/document-writer";
@@ -8,12 +6,7 @@ import { readPageContent } from "./content-stream-io";
 import { openPdflibWriter } from "./create-pdflib-writer";
 import { readFontEncodings, showTextBytes, TEXT_SHOWING, tokenise } from "./pdf-syntax";
 
-const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
 const PAGE_HEIGHT = 400;
-
-function loadSampleBytes(): Uint8Array {
-  return new Uint8Array(readFileSync(SAMPLE_PDF_PATH));
-}
 
 /** What the reader would report for the given runs, top to bottom, 20pt apart. */
 function sourceOf(bytes: Uint8Array, strList: string[], fontSize = 12): PdfSource {

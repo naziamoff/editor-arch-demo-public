@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { markBounds, markPaint, toRgb } from "./mark-rule";
-import type { InkObject, ShapeObject } from "./primitive";
+import { markBounds, markPaint, resizeMark, rotateMark, toRgb } from "./mark-rule";
+import type { InkObject, ShapeObject, SignatureObject } from "./primitive";
 
 const blueBox: ShapeObject = {
   id: "shape-1",
@@ -24,6 +24,23 @@ const greenInk: InkObject = {
   color: "#16a34a",
   width: 3,
   opacity: 100,
+};
+
+/** Drawn 100 × 40 and placed at half size: a hand-drawn line and one traced outline. */
+const signature: SignatureObject = {
+  id: "signature-1",
+  type: "signature",
+  position: { x: 100, y: 200 },
+  width: 50,
+  height: 20,
+  role: "signature",
+  drawing: {
+    width: 100,
+    height: 40,
+    color: "#1f3a93",
+    strokeList: [{ pointList: [{ x: 0, y: 40 }, { x: 50, y: 0 }, { x: 100, y: 40 }], width: 4 }],
+    outlineList: [[{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 20 }, { x: 0, y: 20 }]],
+  },
 };
 
 describe("toRgb", () => {
@@ -67,9 +84,87 @@ describe("mark paint", () => {
   });
 });
 
+describe("signature paint", () => {
+  it("fills the traced outlines and strokes the drawn lines, as vectors scaled into its box", () => {
+    const [outline, line] = markPaint(signature);
+    const color = toRgb("#1f3a93");
+
+    expect(outline).toEqual({
+      kind: "path",
+      pathData: expect.stringMatching(/^M100 205C.*Z$/),
+      stroke: { color, width: 0, opacity: 1, lineCap: "butt", lineJoin: "miter" },
+      fill: color,
+      blendMode: "normal",
+    });
+    expect(line).toEqual({
+      kind: "path",
+      pathData: expect.stringMatching(/^M100 220C.*L150 220$/),
+      stroke: { color, width: 2, opacity: 1, lineCap: "round", lineJoin: "round" },
+      fill: null,
+      blendMode: "normal",
+    });
+  });
+
+  it("paints only lines for a drawing with no outlines", () => {
+    expect(markPaint({ ...signature, drawing: { ...signature.drawing, outlineList: [] } })).toHaveLength(1);
+  });
+});
+
 describe("mark bounds", () => {
   it("measures each type from its own geometry", () => {
     expect(markBounds(blueBox)).toEqual({ width: 120, height: 50 });
     expect(markBounds(greenInk)).toEqual({ width: 40, height: 10 });
+    expect(markBounds(signature)).toEqual({ width: 50, height: 20 });
+  });
+});
+
+describe("mark resize", () => {
+  const frame = { position: { x: 10, y: 20 }, width: 240, height: 25 };
+
+  it("sets a highlight's and a signature's box as given", () => {
+    expect(resizeMark({ id: "h", type: "highlight", position: { x: 0, y: 0 }, width: 50, height: 8, color: "#ff0" }, frame))
+      .toMatchObject(frame);
+    expect(resizeMark(signature, frame)).toEqual({ ...signature, ...frame });
+  });
+
+  it("scales a shape's ends with its box and keeps its stroke", () => {
+    const resized = resizeMark(blueBox, frame);
+
+    expect(resized).toEqual({ ...blueBox, position: frame.position, start: { x: 0, y: 0 }, end: { x: 240, y: 25 } });
+    expect(markBounds(resized)).toEqual({ width: 240, height: 25 });
+  });
+
+  it("keeps a level line level", () => {
+    const line: ShapeObject = { ...blueBox, shapeKind: "line", start: { x: 0, y: 0 }, end: { x: 100, y: 0 } };
+
+    expect(resizeMark(line, { position: { x: 0, y: 0 }, width: 50, height: 30 })).toMatchObject({ start: { x: 0, y: 0 }, end: { x: 50, y: 0 } });
+  });
+
+  it("scales a stroke's points and keeps its thickness", () => {
+    const resized = resizeMark(greenInk, { position: { x: 0, y: 0 }, width: 80, height: 5 });
+
+    expect(resized.pointList).toEqual([{ x: 0, y: 0 }, { x: 40, y: 5 }, { x: 80, y: 0 }]);
+    expect(resized.width).toBe(3);
+    expect(markBounds(resized)).toEqual({ width: 80, height: 5 });
+  });
+});
+
+describe("mark rotation", () => {
+  it("keeps the angle within one turn and leaves it out at a whole turn", () => {
+    expect(rotateMark(blueBox, -90).rotation).toBe(270);
+    expect(rotateMark(rotateMark(blueBox, 45), 360)).toEqual(blueBox);
+  });
+
+  it("turns every command of a turned mark about its box's centre", () => {
+    const commandList = markPaint(rotateMark(signature, 30));
+
+    expect(commandList.length).toBeGreaterThan(0);
+    expect(commandList.every((command) => command.rotation?.angle === 30)).toBe(true);
+    expect(commandList[0]?.rotation?.center).toEqual({ x: 125, y: 210 });
+    expect(markPaint(blueBox)[0]?.rotation).toBeUndefined();
+  });
+
+  it("keeps the turn through a resize", () => {
+    expect(resizeMark(rotateMark(blueBox, 15), { position: { x: 0, y: 0 }, width: 10, height: 10 }).rotation).toBe(15);
   });
 });

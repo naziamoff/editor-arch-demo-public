@@ -77,6 +77,38 @@ export const eventCatalog = defineCatalog({
       when: "ядро прийняло видалення об'єкта (кнопкою чи клавішею)",
       payload: { pageIndex: "number" },
     },
+    resized: {
+      when: "ядро прийняло зміну розміру позначки, яку користувач потягнув за ручку рамки",
+      payload: { pageIndex: "number" },
+    },
+    rotated: {
+      when: "ядро прийняло поворот позначки ручкою над рамкою; rotation — новий кут у градусах за годинниковою стрілкою, 0–359",
+      payload: { pageIndex: "number", rotation: "number" },
+    },
+  },
+  functional: {
+    switched: {
+      when: "користувач перейшов до іншого блоку інструментів (панеллю навігації чи перемикачем на mobile)",
+      payload: { from: ["edit", "sign"], to: ["edit", "sign"] },
+    },
+  },
+  signDate: {
+    committed: {
+      when: "ядро прийняло дату, поставлену кліком інструмента «Дата»",
+      payload: { pageIndex: "number", format: ["dd.MM.yyyy", "d MMMM yyyy", "yyyy-MM-dd"] },
+    },
+  },
+  signSignature: {
+    committed: {
+      when: "ядро прийняло підпис, поставлений кліком інструмента «Підпис»; source — як підпис створено в діалозі",
+      payload: { pageIndex: "number", source: ["draw", "type", "upload"] },
+    },
+  },
+  signInitials: {
+    committed: {
+      when: "ядро прийняло ініціали, поставлені кліком інструмента «Ініціали»; allPages — чи стали вони на всі сторінки однією зміною",
+      payload: { pageIndex: "number", allPages: "boolean" },
+    },
   },
   history: {
     stepped: {

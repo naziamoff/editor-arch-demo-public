@@ -4,16 +4,15 @@ import { ToolbarButton } from "@editor/ui-kit/ToolbarButton";
 import { useActiveToolId } from "@/entities/tool/ui/use-active-tool-id";
 import { useLastToolId } from "@/entities/tool/ui/use-last-tool-id";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
-import type { ToolbarToolGroupItemEntry, ToolbarToolItemEntry } from "@/shared/config/feature-definition";
-import { TOOL_GROUP_BY_ID, type ToolIcon } from "@/shared/config/tool-group";
-import type { TextKey } from "@/shared/i18n/text-dictionary";
+import type { ToolEntry, ToolGroupEntry } from "@/shared/config/navigation";
+import type { ToolLook } from "@/shared/config/tool-look";
 import { useText } from "@/shared/i18n/use-text";
 import { resolveToolGroupState } from "../lib/resolve-tool-group-state";
 import styles from "./Toolbar.module.scss";
 
 interface ToolButtonViewProps {
   dataId: string;
-  look: { labelKey: TextKey; descriptionKey: TextKey; Icon: ToolIcon; color: string; shortcutKey?: string };
+  look: ToolLook;
   isActive: boolean;
   onToggle: () => void;
   /** The options bar content; null when the tool has nothing to set. */
@@ -49,24 +48,25 @@ function optionsOf(ToolOptions: ComponentType | undefined): ReactNode {
 }
 
 /** A tool feature: clicking it again goes back to Select. */
-export function ToolButton({ item }: { item: ToolbarToolItemEntry }) {
-  const isActive = useActiveToolId() === item.id;
+export function ToolButton({ entry }: { entry: ToolEntry }) {
+  const { feature, look } = entry;
+  const isActive = useActiveToolId() === feature.id;
   const { activateTool, deactivateTool } = useToolActions();
 
   return (
     <ToolButtonView
-      dataId={item.id}
-      look={item.tool}
+      dataId={feature.id}
+      look={look}
       isActive={isActive}
-      onToggle={() => (isActive ? deactivateTool() : activateTool(item.id))}
-      options={optionsOf(item.tool.ToolOptions)}
+      onToggle={() => (isActive ? deactivateTool() : activateTool(feature.id))}
+      options={optionsOf(feature.tool.ToolOptions)}
     />
   );
 }
 
 /** One button over the modes of a tool group; its options bar starts with the mode switch. */
-export function ToolGroupButton({ item }: { item: ToolbarToolGroupItemEntry }) {
-  const { id: toolGroupId, modeList } = item;
+export function ToolGroupButton({ entry }: { entry: ToolGroupEntry }) {
+  const { id: toolGroupId, look, modeList } = entry;
   const activeToolId = useActiveToolId();
   const lastToolId = useLastToolId(toolGroupId);
   const { activateTool, deactivateTool } = useToolActions();
@@ -77,16 +77,16 @@ export function ToolGroupButton({ item }: { item: ToolbarToolGroupItemEntry }) {
     return null;
   }
 
-  const look = TOOL_GROUP_BY_ID[toolGroupId];
   const { currentMode, isActive } = state;
-  const modeOptions = optionsOf(currentMode.ToolOptions);
+  const currentToolId = currentMode.feature.id;
+  const modeOptions = optionsOf(currentMode.feature.tool.ToolOptions);
   const options = modeList.length > 1
     ? (
         <>
           <SegmentedControl
             ariaLabel={text(look.modeLabelKey)}
-            optionList={modeList.map((mode) => ({ id: mode.id, label: text(mode.labelKey) }))}
-            selectedId={currentMode.id}
+            optionList={modeList.map((mode) => ({ id: mode.feature.id, label: text(mode.labelKey) }))}
+            selectedId={currentToolId}
             onSelect={(toolId) => activateTool(toolId, toolGroupId)}
           />
           {modeOptions !== null && <span className={styles.divider} />}
@@ -100,7 +100,7 @@ export function ToolGroupButton({ item }: { item: ToolbarToolGroupItemEntry }) {
       dataId={toolGroupId}
       look={look}
       isActive={isActive}
-      onToggle={() => (isActive ? deactivateTool() : activateTool(currentMode.id, toolGroupId))}
+      onToggle={() => (isActive ? deactivateTool() : activateTool(currentToolId, toolGroupId))}
       options={options}
     />
   );

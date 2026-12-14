@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import type { DocumentSession } from "@editor/document/model/document-session";
 import { DocumentSessionProvider } from "@/entities/document/ui/DocumentSessionProvider";
+import { createFunctionalStore } from "@/entities/functional/model/functional-store";
+import { FunctionalStoreProvider } from "@/entities/functional/ui/FunctionalStoreProvider";
 import { RendererProvider, type RenderPage } from "@/entities/document/ui/RendererProvider";
 import { createSelectionStore } from "@/entities/selection/model/selection-store";
 import { SelectionStoreProvider } from "@/entities/selection/ui/SelectionStoreProvider";
@@ -41,6 +43,7 @@ export function EditorApp({ session, renderPage, locale, enabledFeatureMap, trac
   const [toolPresetStore] = useState(createToolPresetStore);
   const [selectionStore] = useState(createSelectionStore);
   const [viewportStore] = useState(createViewportStore);
+  const [functionalStore] = useState(createFunctionalStore);
   const rootRef = useRef<HTMLDivElement>(null);
   const isNarrow = useIsNarrow(rootRef, MOBILE_MAX_WIDTH);
   const Surface = isNarrow ? MobileSurface : DesktopSurface;
@@ -55,11 +58,13 @@ export function EditorApp({ session, renderPage, locale, enabledFeatureMap, trac
                 <ToolPresetStoreProvider store={toolPresetStore}>
                   <SelectionStoreProvider store={selectionStore}>
                     <ViewportStoreProvider store={viewportStore}>
-                      <FeatureStoreRegistryProvider>
-                        <div ref={rootRef} className={styles.editor}>
-                          <Surface enabledFeatureMap={enabledFeatureMap} />
-                        </div>
-                      </FeatureStoreRegistryProvider>
+                      <FunctionalStoreProvider store={functionalStore}>
+                        <FeatureStoreRegistryProvider>
+                          <div ref={rootRef} className={styles.editor}>
+                            <Surface enabledFeatureMap={enabledFeatureMap} />
+                          </div>
+                        </FeatureStoreRegistryProvider>
+                      </FunctionalStoreProvider>
                     </ViewportStoreProvider>
                   </SelectionStoreProvider>
                 </ToolPresetStoreProvider>

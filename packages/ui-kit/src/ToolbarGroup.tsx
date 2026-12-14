@@ -1,15 +1,18 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import styles from "./ToolbarGroup.module.scss";
 
 interface ToolbarGroupProps {
   ariaLabel: string;
   children: ReactNode;
+  /** The capsule element, for a caller that animates it. */
+  ref?: Ref<HTMLDivElement>;
+  className?: string;
 }
 
 /** A floating capsule of toolbar buttons; an options bar inside it anchors to the whole capsule. */
-export function ToolbarGroup({ ariaLabel, children }: ToolbarGroupProps) {
+export function ToolbarGroup({ ariaLabel, children, ref, className }: ToolbarGroupProps) {
   return (
-    <div className={styles.group} role="toolbar" aria-label={ariaLabel}>
+    <div ref={ref} className={className === undefined ? styles.group : `${styles.group} ${className}`} role="toolbar" aria-label={ariaLabel}>
       {children}
     </div>
   );

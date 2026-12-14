@@ -51,3 +51,8 @@
 .renderCount {
   @include mixins.debug-chip;
 }
+
+.turnedLayer {
+  position: absolute;
+  inset: 0;
+}

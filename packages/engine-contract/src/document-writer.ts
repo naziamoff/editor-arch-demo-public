@@ -26,6 +26,14 @@ export interface Rgb {
   b: number;
 }
 
+/** Turns a command about a point, as a turned mark is painted: the writer wraps the command in the rotation. */
+export interface PaintRotation {
+  /** Degrees, clockwise as seen on the page. */
+  angle: number;
+  /** In view space. */
+  center: Point;
+}
+
 /**
  * Coordinates are page units in view space: the origin at the page's top-left corner, y growing down, as the
  * editor draws. The writer maps them into its own user space.
@@ -39,6 +47,7 @@ export interface FillRectPaint {
   color: Rgb;
   /** 0–1. */
   opacity: number;
+  rotation?: PaintRotation;
 }
 
 export interface PathStroke {
@@ -58,6 +67,7 @@ export interface PathPaint {
   /** Null strokes the path only. */
   fill: Rgb | null;
   blendMode: "normal" | "multiply";
+  rotation?: PaintRotation;
 }
 
 export type PaintCommand = FillRectPaint | PathPaint;

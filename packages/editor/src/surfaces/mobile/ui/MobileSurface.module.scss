@@ -14,6 +14,7 @@
   --editor-toolbar-wrap: wrap;
   --editor-tool-options-top: auto;
   --editor-tool-options-bottom: calc(100% + var(--editor-space-2));
+  --editor-toolbar-hint-arrow-display: none;
 
   display: flex;
   flex-wrap: wrap;

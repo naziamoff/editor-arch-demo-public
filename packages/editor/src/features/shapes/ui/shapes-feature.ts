@@ -1,21 +1,12 @@
 import type { FeatureDefinition } from "@/shared/config/feature-definition";
 import { ShapeObjectBarItem } from "./ShapeObjectBarItem";
-import { ShapesIcon } from "./ShapesIcon";
 import { ShapesLayer } from "./ShapesLayer";
 import { ShapesOptions } from "./ShapesOptions";
 import { SHAPES_TOOL_ID } from "./shapes-tool-id";
 
-export const shapesFeature: FeatureDefinition = {
+export const shapesFeature = {
   id: SHAPES_TOOL_ID,
-  toolbarGroup: "tools",
-  tool: {
-    labelKey: "shapes.toolLabel",
-    descriptionKey: "shapes.toolDescription",
-    Icon: ShapesIcon,
-    color: "#FC4600",
-    shortcutKey: "S",
-    ToolOptions: ShapesOptions,
-  },
+  tool: { ToolOptions: ShapesOptions },
   PageLayer: ShapesLayer,
   ObjectBarItem: ShapeObjectBarItem,
-};
+} satisfies FeatureDefinition;

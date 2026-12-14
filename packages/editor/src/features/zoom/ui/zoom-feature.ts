@@ -1,8 +1,7 @@
 import type { FeatureDefinition } from "@/shared/config/feature-definition";
 import { ZoomControls } from "./ZoomControls";
 
-export const zoomFeature: FeatureDefinition = {
+export const zoomFeature = {
   id: "zoom",
-  toolbarGroup: "view",
   ToolbarItem: ZoomControls,
-};
+} satisfies FeatureDefinition;

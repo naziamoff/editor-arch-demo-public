@@ -28,6 +28,9 @@ const pickFileButton = getElement<HTMLButtonElement>("pick-file");
 const resetFileButton = getElement<HTMLButtonElement>("reset-file");
 const fileSourceLabel = getElement<HTMLSpanElement>("file-source");
 const fileNameLabel = getElement<HTMLSpanElement>("file-name");
+const hostRoot = getElement<HTMLElement>("host");
+const panel = getElement<HTMLElement>("host-panel");
+const panelToggle = getElement<HTMLButtonElement>("panel-toggle");
 
 type FileSource = "demo" | "upload" | "export";
 
@@ -59,6 +62,10 @@ const analytics: EditorAnalytics = {
   [EDITOR_EVENTS.shape.added]: (payload) => track("pdf_shape_added", { kind: payload.shapeKind }),
   [EDITOR_EVENTS.drawing.added]: (payload) => track("pdf_drawing_added", { brush: payload.brush }),
   [EDITOR_EVENTS.history.stepped]: (payload) => track(`pdf_${payload.direction}`),
+  [EDITOR_EVENTS.functional.switched]: (payload) => track("pdf_functional_opened", { functional: payload.to }),
+  [EDITOR_EVENTS.signSignature.committed]: (payload) => track("pdf_signed", { source: payload.source }),
+  [EDITOR_EVENTS.signInitials.committed]: (payload) => track("pdf_initials_added", { all_pages: payload.allPages }),
+  [EDITOR_EVENTS.signDate.committed]: (payload) => track("pdf_date_added", { format: payload.format }),
   // The host keeps deletions only from the first page.
   [EDITOR_EVENTS.object.deleted]: (payload) => payload.pageIndex === 0 && track("pdf_object_deleted"),
 };
@@ -119,10 +126,59 @@ function log(message: string): void {
   logList.prepend(item);
 }
 
+/**
+ * With the editor mounted the host panel gives it the whole width: it slides away and a small toggle stays in the
+ * corner. The toggle opens the panel over the editor rather than beside it, so the editor does not lay out again
+ * each time; Escape, a click outside or the toggle closes it.
+ */
+function setPanelOpen(isOpen: boolean): void {
+  hostRoot.classList.toggle("host--panel-open", isOpen);
+  panelToggle.setAttribute("aria-expanded", String(isOpen));
+
+  if (isOpen) {
+    panel.focus({ preventScroll: true });
+  }
+}
+
+function setPanelCollapsed(isCollapsed: boolean): void {
+  // Focus inside the panel would be lost once it slides away: keep it on the toggle.
+  const hadFocus = panel.contains(document.activeElement);
+
+  hostRoot.classList.toggle("host--collapsed", isCollapsed);
+  panelToggle.hidden = !isCollapsed;
+  setPanelOpen(false);
+
+  if (isCollapsed && hadFocus) {
+    panelToggle.focus();
+  }
+}
+
+function isPanelOverlayOpen(): boolean {
+  return hostRoot.classList.contains("host--collapsed") && hostRoot.classList.contains("host--panel-open");
+}
+
+panelToggle.addEventListener("click", () => setPanelOpen(!isPanelOverlayOpen()));
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && isPanelOverlayOpen()) {
+    setPanelOpen(false);
+    panelToggle.focus();
+  }
+});
+
+document.addEventListener("pointerdown", (event) => {
+  const target = event.target as Node;
+
+  if (isPanelOverlayOpen() && !panel.contains(target) && !panelToggle.contains(target)) {
+    setPanelOpen(false);
+  }
+});
+
 function setMounted(isMounted: boolean): void {
   mountButton.disabled = isMounted;
   unmountButton.disabled = !isMounted;
   exportButton.disabled = !isMounted;
+  setPanelCollapsed(isMounted);
 }
 
 async function mount(): Promise<void> {
@@ -143,20 +199,24 @@ async function mount(): Promise<void> {
   log(`редактор змонтовано з файлом ${file.name}`);
 }
 
-function unmount(): void {
+function destroyEditor(): void {
   editorHandle?.destroy();
   editorHandle = null;
-  setMounted(false);
   log("редактор розмонтовано");
 }
 
-// A new source file only reaches the editor through mount, so swap it in by remounting.
+function unmount(): void {
+  destroyEditor();
+  setMounted(false);
+}
+
+// A new source file only reaches the editor through mount, so swap it in by remounting; the panel stays collapsed.
 async function applyFileChange(): Promise<void> {
   if (editorHandle === null) {
     return;
   }
 
-  unmount();
+  destroyEditor();
   await mount();
 }
 

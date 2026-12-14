@@ -1,0 +1,37 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+// The date as the page will draw it: the writer's default face, one line.
+.date {
+  position: absolute;
+  color: var(--editor-color-text);
+  font-family: Helvetica, Arial, sans-serif;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.preview {
+  opacity: 0.45;
+}
+
+.cursorTip {
+  position: absolute;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--editor-tooltip-background);
+  box-shadow: var(--editor-tooltip-shadow);
+  color: #f4f4f7;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(26px, 4px);
+  transform-origin: 0 0;
+}

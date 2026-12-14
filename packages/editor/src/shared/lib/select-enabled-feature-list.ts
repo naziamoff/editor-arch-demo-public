@@ -5,12 +5,13 @@ import type {
   ObjectInteractionEntry,
   PageLayerEntry,
 } from "../config/feature-definition";
+import { isFeatureEnabled } from "./select-enabled-navigation";
 
 export function selectEnabledFeatureList(
   featureList: readonly FeatureDefinition[],
   enabledFeatureMap: EnabledFeatureMap,
 ): FeatureDefinition[] {
-  return featureList.filter((feature) => enabledFeatureMap[feature.id] !== false);
+  return featureList.filter((feature) => isFeatureEnabled(feature, enabledFeatureMap));
 }
 
 export function toPageLayerList(featureList: readonly FeatureDefinition[]): PageLayerEntry[] {

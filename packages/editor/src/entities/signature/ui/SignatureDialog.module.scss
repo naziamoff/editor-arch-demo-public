@@ -1,0 +1,227 @@
+@use "@editor/ui-kit/styles/mixins";
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: var(--editor-space-3);
+  padding: 2px;
+  border-radius: var(--editor-radius-control);
+  background: var(--editor-color-well);
+}
+
+.tab {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  flex: 1;
+  height: 32px;
+  border-radius: 6px;
+  color: var(--editor-color-text-2);
+  font-weight: 500;
+  transition:
+    background-color 150ms,
+    color 150ms;
+
+  &:hover {
+    color: var(--editor-color-text);
+  }
+
+  &[aria-selected="true"] {
+    background: var(--editor-color-surface);
+    box-shadow: 0 0 0 0.5px rgb(20 22 40 / 10%), 0 1px 2px rgb(20 22 40 / 10%);
+    color: var(--editor-color-text);
+  }
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--editor-space-3);
+}
+
+.pad,
+.drop {
+  position: relative;
+  display: grid;
+  height: 180px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--editor-color-canvas);
+  box-shadow: inset 0 0 0 1px var(--editor-color-border);
+}
+
+.drop {
+  border: 1.5px dashed var(--editor-color-border-strong);
+  box-shadow: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+// The line one signs on; not part of the signature.
+.baseline {
+  position: absolute;
+  right: 32px;
+  bottom: 44px;
+  left: 32px;
+  height: 1px;
+  background: var(--editor-color-border-strong);
+  pointer-events: none;
+}
+
+.padHint {
+  max-width: 320px;
+  color: var(--editor-color-muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--editor-space-3);
+  min-height: 32px;
+}
+
+.inks {
+  display: flex;
+  gap: 4px;
+}
+
+.ink {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+
+  span {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 25%);
+    transition: transform 150ms;
+  }
+
+  &:hover span {
+    transform: scale(1.1);
+  }
+
+  &[aria-checked="true"] span {
+    box-shadow:
+      0 0 0 2px var(--editor-color-surface),
+      0 0 0 4px currentColor;
+  }
+}
+
+.input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--editor-color-border);
+  border-radius: var(--editor-radius-control);
+  background: var(--editor-color-surface);
+  color: var(--editor-color-text);
+  font: inherit;
+
+  &:focus {
+    border-color: var(--editor-color-accent);
+    outline: 3px solid var(--editor-color-accent-soft);
+  }
+}
+
+.styles {
+  display: grid;
+  gap: var(--editor-space-2);
+}
+
+.styleOption {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  height: 64px;
+  padding: 0 16px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--editor-color-canvas);
+  box-shadow: inset 0 0 0 1px var(--editor-color-border);
+  font-size: 32px;
+  line-height: 64px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[aria-checked="true"] {
+    box-shadow: inset 0 0 0 2px var(--editor-color-accent);
+  }
+}
+
+.linkButton {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--editor-radius-control);
+  color: var(--editor-color-text-2);
+  font-weight: 500;
+
+  &:hover:not(:disabled) {
+    background: var(--editor-color-hover);
+    color: var(--editor-color-text);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.secondaryButton,
+.primaryButton {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--editor-radius-control);
+  font-weight: 600;
+  transition: background-color 150ms;
+}
+
+.secondaryButton {
+  box-shadow: inset 0 0 0 1px var(--editor-color-border);
+
+  &:hover {
+    background: var(--editor-color-hover);
+  }
+}
+
+.primaryButton {
+  background: var(--editor-color-text);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #2c2d35;
+  }
+
+  &:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+}
+
+.error {
+  color: var(--editor-color-danger);
+  font-size: 13px;
+}

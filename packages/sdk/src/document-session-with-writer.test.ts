@@ -100,6 +100,91 @@ describe("document session with the real writer", () => {
     expect(contentAfterUndo).toContain("1 1 0 rg");
   });
 
+  it("exports a signature as vector paths, not an image, and drops it once removed", async () => {
+    const session = await openSampleSession();
+
+    await session.applyChange(applyList, [
+      {
+        kind: "insert-mark-object",
+        pageId: "page-2",
+        mark: {
+          type: "signature",
+          position: { x: 60, y: 300 },
+          width: 110,
+          height: 44,
+          role: "signature",
+          drawing: {
+            width: 250,
+            height: 100,
+            color: "#2f55d4",
+            strokeList: [{ pointList: [{ x: 0, y: 90 }, { x: 60, y: 0 }, { x: 120, y: 90 }, { x: 250, y: 40 }], width: 5 }],
+            outlineList: [[{ x: 150, y: 60 }, { x: 200, y: 60 }, { x: 200, y: 100 }, { x: 150, y: 100 }]],
+          },
+        },
+      },
+    ]);
+
+    const bytes = await session.exportBytes();
+    const content = await pageContent(bytes, 1);
+    const signatureId = session.getSnapshot().pageById["page-2"]?.objectList.find((pageObject) => pageObject.type === "signature")?.id;
+
+    // The outline is filled and the line stroked in the signature's blue; no image is drawn.
+    expect(content).toMatch(/0\.18\d* 0\.33\d* 0\.83\d* rg/);
+    expect(content).toMatch(/0\.18\d* 0\.33\d* 0\.83\d* RG/);
+    expect(content).toMatch(/\bf\b/);
+    expect(content).toMatch(/\bS\b/);
+    expect(content).not.toContain(" Do");
+    expect(signatureId).toBeDefined();
+
+    await session.applyChange(applyList, [{ kind: "remove-object", pageId: "page-2", objectId: signatureId ?? "" }]);
+
+    expect(await pageContent(await session.exportBytes(), 1)).not.toMatch(/0\.18\d* 0\.33\d* 0\.83\d* (rg|RG)/);
+
+    await session.undo();
+
+    expect(await pageContent(await session.exportBytes(), 1)).toMatch(/0\.18\d* 0\.33\d* 0\.83\d* rg/);
+  });
+
+  it("puts initials on every page in one change, and one undo takes them all away", async () => {
+    const session = await openSampleSession();
+    const { pageIdList } = session.getSnapshot();
+    const initialsInk = /0\.46\d* 0\.30\d* 1 RG/;
+
+    await session.applyChange(
+      applyList,
+      pageIdList.map((pageId) => ({
+        kind: "insert-mark-object" as const,
+        pageId,
+        mark: {
+          type: "signature" as const,
+          position: { x: 500, y: 760 },
+          width: 56,
+          height: 28,
+          role: "initials" as const,
+          drawing: {
+            width: 40,
+            height: 20,
+            color: "#774fff",
+            strokeList: [{ pointList: [{ x: 0, y: 20 }, { x: 10, y: 0 }, { x: 20, y: 20 }, { x: 40, y: 0 }], width: 3 }],
+            outlineList: [],
+          },
+        },
+      })),
+    );
+
+    const bytes = await session.exportBytes();
+
+    expect(pageIdList.length).toBeGreaterThan(1);
+
+    for (const pageIndex of pageIdList.keys()) expect(await pageContent(bytes, pageIndex)).toMatch(initialsInk);
+
+    await session.undo();
+
+    const undoneBytes = await session.exportBytes();
+
+    for (const pageIndex of pageIdList.keys()) expect(await pageContent(undoneBytes, pageIndex)).not.toMatch(initialsInk);
+  });
+
   it("undoes a text edit back to the page the file had, and redoes it", async () => {
     const session = await openSampleSession();
     const original = await pageContent(await session.exportBytes(), 0);

@@ -39,3 +39,11 @@ it("erases the topmost stroke within reach and nothing else", () => {
   expect(findInkAt(objectList, { x: 40, y: 54 })?.id).toBe("ink-2");
   expect(findInkAt(objectList, { x: 40, y: 80 })).toBeNull();
 });
+
+it("erases a turned stroke where it shows, not where it lay before the turn", () => {
+  // A level stroke from (0, 50) to (100, 50), turned a quarter about (50, 50): it now runs from (50, 0) to (50, 100).
+  const turned = { ...stroke("ink-1", 50), rotation: 90 } as PageObject;
+
+  expect(findInkAt([turned], { x: 50, y: 10 })?.id).toBe("ink-1");
+  expect(findInkAt([turned], { x: 10, y: 50 })).toBeNull();
+});

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
+import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
 import { useText } from "@/shared/i18n/use-text";
@@ -29,9 +30,27 @@ export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
           className={styles.sheet}
           style={{ width: page.width, height: page.height, transform: `scale(${scale})` }}
         >
-          {page.objectList.map((pageObject) => (
-            <Fragment key={pageObject.id}>{pageObjectTypeOf(pageObject).renderOnThumbnail(pageObject)}</Fragment>
-          ))}
+          {page.objectList.map((pageObject) => {
+            const shown = pageObjectTypeOf(pageObject).renderOnThumbnail(pageObject);
+            const rotation = rotationOf(pageObject);
+            const bounds = page.boundsById[pageObject.id];
+
+            if (rotation === 0 || bounds === undefined) return <Fragment key={pageObject.id}>{shown}</Fragment>;
+
+            // A layer over the whole sheet, turned about the object's centre: the object keeps its own placement in it.
+            const originX = pageObject.position.x + bounds.width / 2;
+            const originY = pageObject.position.y + bounds.height / 2;
+
+            return (
+              <div
+                key={pageObject.id}
+                className={styles.turnedLayer}
+                style={{ transform: `rotate(${rotation}deg)`, transformOrigin: `${originX}px ${originY}px` }}
+              >
+                {shown}
+              </div>
+            );
+          })}
         </div>
       </div>
       <div className={styles.caption}>

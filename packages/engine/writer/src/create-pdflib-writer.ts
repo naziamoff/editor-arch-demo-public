@@ -7,6 +7,7 @@ import {
   PDFName,
   StandardFontEmbedder,
   StandardFonts,
+  concatTransformationMatrix,
   popGraphicsState,
   pushGraphicsState,
   rgb,
@@ -574,8 +575,36 @@ function toPdfLibColor(color: Rgb) {
   return rgb(color.r, color.g, color.b);
 }
 
-/** Paints one command on the export copy of its page. Commands are in view space; the page's box maps them. */
+/**
+ * Paints one command, turned when it says so: the rotation goes in a graphics state around it. Clockwise as seen is
+ * a negative angle in the PDF's user space, where y grows up.
+ */
 function paintCommand(exportPage: PdfLibPage, view: ViewBox, command: PaintCommand): void {
+  const { rotation } = command;
+
+  if (rotation === undefined || rotation.angle % 360 === 0) {
+    paintUnturned(exportPage, view, command);
+
+    return;
+  }
+
+  const radians = (-rotation.angle * Math.PI) / 180;
+  // Rounded, so a quarter turn writes 0 and not 6.1e-17, which a PDF number cannot spell.
+  const cos = Math.round(Math.cos(radians) * 1e6) / 1e6;
+  const sin = Math.round(Math.sin(radians) * 1e6) / 1e6;
+  const centerX = view.x + rotation.center.x;
+  const centerY = view.y + view.height - rotation.center.y;
+
+  exportPage.pushOperators(
+    pushGraphicsState(),
+    concatTransformationMatrix(cos, sin, -sin, cos, centerX - cos * centerX + sin * centerY, centerY - sin * centerX - cos * centerY),
+  );
+  paintUnturned(exportPage, view, command);
+  exportPage.pushOperators(popGraphicsState());
+}
+
+/** Paints one command on the export copy of its page. Commands are in view space; the page's box maps them. */
+function paintUnturned(exportPage: PdfLibPage, view: ViewBox, command: PaintCommand): void {
   if (command.kind === "fill-rect") {
     exportPage.drawRectangle({
       x: view.x + command.x,

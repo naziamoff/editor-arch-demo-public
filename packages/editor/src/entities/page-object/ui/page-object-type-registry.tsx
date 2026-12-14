@@ -2,6 +2,7 @@ import type { PageObject } from "@editor/document/model/primitive";
 import { InkGraphic } from "./InkGraphic";
 import type { PageObjectTypeEntry, PageObjectTypeRegistry } from "./page-object-type";
 import { ShapeGraphic } from "./ShapeGraphic";
+import { SignatureGraphic } from "@/shared/ui/SignatureGraphic";
 import styles from "./PageObjectType.module.scss";
 
 const MARK_LAYER = 0;
@@ -22,6 +23,8 @@ const PAGE_OBJECT_TYPE_REGISTRY: PageObjectTypeRegistry = {
       </span>
     ),
     initialBounds: () => ({ width: 0, height: 0 }),
+    resizeMode: null,
+    rotatable: false,
   },
   highlight: {
     layer: MARK_LAYER,
@@ -40,6 +43,8 @@ const PAGE_OBJECT_TYPE_REGISTRY: PageObjectTypeRegistry = {
       />
     ),
     initialBounds: (highlight) => ({ width: highlight.width, height: highlight.height }),
+    resizeMode: "free",
+    rotatable: false,
   },
   shape: {
     layer: MARK_LAYER,
@@ -52,6 +57,8 @@ const PAGE_OBJECT_TYPE_REGISTRY: PageObjectTypeRegistry = {
       </div>
     ),
     initialBounds: () => ({ width: 0, height: 0 }),
+    resizeMode: "free",
+    rotatable: true,
   },
   ink: {
     layer: MARK_LAYER,
@@ -63,6 +70,22 @@ const PAGE_OBJECT_TYPE_REGISTRY: PageObjectTypeRegistry = {
       </div>
     ),
     initialBounds: () => ({ width: 0, height: 0 }),
+    resizeMode: "free",
+    rotatable: true,
+  },
+  // The whole box takes the pointer: a signature is small and its ink is thin.
+  signature: {
+    layer: MARK_LAYER,
+    boxClassName: styles.signatureBox,
+    renderOnPage: (signature) => <SignatureGraphic drawing={signature.drawing} width={signature.width} height={signature.height} />,
+    renderOnThumbnail: (signature) => (
+      <div className={styles.vectorMark} style={{ left: signature.position.x, top: signature.position.y }}>
+        <SignatureGraphic drawing={signature.drawing} width={signature.width} height={signature.height} />
+      </div>
+    ),
+    initialBounds: (signature) => ({ width: signature.width, height: signature.height }),
+    resizeMode: "keep-ratio",
+    rotatable: true,
   },
 };
 

@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { ToolbarGroup } from "@editor/ui-kit/ToolbarGroup";
-import type { SurfaceProps, ToolbarGroupEntry, ToolbarGroupId } from "@/shared/config/feature-definition";
+import { historyFeature } from "@/features/history/ui/history-feature";
+import { zoomFeature } from "@/features/zoom/ui/zoom-feature";
+import type { SurfaceProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
 import {
   selectEnabledFeatureList,
@@ -8,20 +10,19 @@ import {
   toObjectInteractionList,
   toPageLayerList,
 } from "@/shared/lib/select-enabled-feature-list";
-import { toToolbarGroupList } from "@/shared/lib/to-toolbar-group-list";
+import { isFeatureEnabled, selectEnabledNavigation } from "@/shared/lib/select-enabled-navigation";
+import { FunctionalRail } from "@/widgets/functional-rail/ui/FunctionalRail";
+import { useKeepFunctionalAvailable } from "@/widgets/functional-rail/ui/use-keep-functional-available";
 import { PageView } from "@/widgets/page-view/ui/PageView";
 import { PagesToggle } from "@/widgets/thumbnails/ui/PagesToggle";
 import { Thumbnails } from "@/widgets/thumbnails/ui/Thumbnails";
 import { Toolbar } from "@/widgets/toolbar/ui/Toolbar";
 import { desktopFeatureList } from "../lib/feature-list";
+import { desktopNavigation } from "../lib/navigation";
 import styles from "./DesktopSurface.module.scss";
 
-function pickGroupList(groupList: ToolbarGroupEntry[], idList: ToolbarGroupId[]): ToolbarGroupEntry[] {
-  return groupList.filter((group) => idList.includes(group.id));
-}
-
 /**
- * Pages float over a dotted canvas. Above them: the pages toggle on the left, the tools in the middle
+ * Three columns: the rail of tool blocks, the page thumbnails, the workspace. Pages float over a dotted canvas. Above them: the pages toggle on the left, the tools in the middle
  * (their options bar hangs under them), history and selection actions on the right; zoom sits at the bottom.
  */
 export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
@@ -32,12 +33,20 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
   const pageLayerList = useMemo(() => toPageLayerList(featureList), [featureList]);
   const objectInteractionList = useMemo(() => toObjectInteractionList(featureList), [featureList]);
   const objectBarItemList = useMemo(() => toObjectBarItemList(featureList), [featureList]);
-  const toolbarGroupList = useMemo(() => toToolbarGroupList(featureList), [featureList]);
+  const functionalList = useMemo(
+    () => selectEnabledNavigation(desktopNavigation, enabledFeatureMap),
+    [enabledFeatureMap],
+  );
+  const isHistoryEnabled = isFeatureEnabled(historyFeature, enabledFeatureMap);
+  const isZoomEnabled = isFeatureEnabled(zoomFeature, enabledFeatureMap);
   const [isPagesOpen, setIsPagesOpen] = useState(true);
   const text = useText();
 
+  useKeepFunctionalAvailable(functionalList);
+
   return (
     <div className={styles.layout} data-surface="desktop">
+      <FunctionalRail functionalList={functionalList} />
       {isPagesOpen && <Thumbnails />}
       <main className={styles.stage}>
         <PageView
@@ -52,17 +61,22 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
             </ToolbarGroup>
           </div>
           <div className={styles.center}>
-            <Toolbar groupList={pickGroupList(toolbarGroupList, ["tools"])} ariaLabel={text("toolbar.tools")} />
+            <Toolbar functionalList={functionalList} ariaLabel={text("toolbar.tools")} />
           </div>
           <div className={styles.end}>
-            <Toolbar
-              groupList={pickGroupList(toolbarGroupList, ["history", "selection"])}
-              ariaLabel={text("toolbar.changes")}
-            />
+            {isHistoryEnabled && (
+              <ToolbarGroup ariaLabel={text("toolbar.changes")}>
+                <historyFeature.ToolbarItem />
+              </ToolbarGroup>
+            )}
           </div>
         </div>
         <div className={styles.bottomRow}>
-          <Toolbar groupList={pickGroupList(toolbarGroupList, ["view"])} ariaLabel={text("toolbar.view")} />
+          {isZoomEnabled && (
+            <ToolbarGroup ariaLabel={text("toolbar.view")}>
+              <zoomFeature.ToolbarItem />
+            </ToolbarGroup>
+          )}
         </div>
       </main>
     </div>

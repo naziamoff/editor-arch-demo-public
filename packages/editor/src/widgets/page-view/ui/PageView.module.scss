@@ -55,6 +55,13 @@
   }
 }
 
+// Sits on the object's box, above every object, and lets the pointer through but where its content takes it.
+.objectOverlay {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
 .renderCount {
   @include mixins.debug-chip;
 

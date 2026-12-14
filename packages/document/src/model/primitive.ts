@@ -1,7 +1,14 @@
-import type { ObjectBounds, ObjectId, PageId, Point } from "@editor/engine-contract/page";
+import type { ObjectId, PageId, Point } from "@editor/engine-contract/page";
 
 /** Ids, points and bounds are shared with the engines, so they are defined in their contract. */
 export type { ObjectBounds, ObjectId, PageId, Point } from "@editor/engine-contract/page";
+
+/** Where a mark's box lies on the page and how big it is, in page units: what a resize sets. */
+export interface ObjectFrame {
+  position: Point;
+  width: number;
+  height: number;
+}
 
 export interface PageInfo {
   id: PageId;
@@ -17,7 +24,16 @@ export interface TextObject {
   fontSize: number;
 }
 
-export interface HighlightObject {
+/** What every mark has besides its own fields. */
+export interface MarkTurn {
+  /**
+   * Degrees in [0, 360), clockwise as seen, about the centre of the mark's box. Left out when the mark is not turned;
+   * the box (position and size) stays the unturned one.
+   */
+  rotation?: number;
+}
+
+export interface HighlightObject extends MarkTurn {
   id: ObjectId;
   type: "highlight";
   position: Point;
@@ -46,7 +62,7 @@ export interface ShapeGeometry {
   end: Point;
 }
 
-export interface ShapeObject extends ShapeGeometry, ShapeStyle {
+export interface ShapeObject extends ShapeGeometry, ShapeStyle, MarkTurn {
   id: ObjectId;
   type: "shape";
   /** Top-left corner of the box the two ends span. */
@@ -69,7 +85,7 @@ export interface InkStyle {
   opacity: number;
 }
 
-export interface InkObject extends InkStyle {
+export interface InkObject extends InkStyle, MarkTurn {
   id: ObjectId;
   type: "ink";
   brush: InkBrush;
@@ -83,14 +99,52 @@ export type InkFields = Omit<InkObject, "id" | "type">;
 
 export type InkPatch = Partial<InkStyle>;
 
+/** A line drawn by hand in the signature dialog, in the drawing's own units. */
+export interface SignatureStroke {
+  pointList: Point[];
+  width: number;
+}
+
 /**
- * Marks are drawn on top of the page: highlights, shapes, freehand strokes. They share one lifecycle (insert,
+ * A signature as vectors, in the box it was made in. Lines drawn by hand are kept as lines; typed and uploaded ink is
+ * traced into closed outlines. One colour for all of it.
+ */
+export interface SignatureDrawing {
+  /** The box the drawing was made in, cropped to its ink; the mark's own width and height scale it. */
+  width: number;
+  height: number;
+  color: string;
+  /** Stroked with round caps and joins. */
+  strokeList: SignatureStroke[];
+  /** Filled with the non-zero rule: an outer edge runs one way round and a hole the other. */
+  outlineList: Point[][];
+}
+
+export type SignatureRole = "signature" | "initials";
+
+export interface SignatureObject extends MarkTurn {
+  id: ObjectId;
+  type: "signature";
+  /** Top-left corner of its box. */
+  position: Point;
+  /** The box on the page, in page units: the drawing fills it with its proportions kept. */
+  width: number;
+  height: number;
+  /** A full signature or initials: drawn alike, told apart for the tools that place them. */
+  role: SignatureRole;
+  drawing: SignatureDrawing;
+}
+
+export type SignatureFields = Omit<SignatureObject, "id" | "type">;
+
+/**
+ * Marks are drawn on top of the page: highlights, shapes, freehand strokes, signatures. They share one lifecycle (insert,
  * patch, move, remove) and stay out of the file's bytes until export. Text is the other kind of object: it lives
  * in the page's own content, so every change to it rewrites the page.
  *
  * A new mark type is one interface added to this union; the generic primitives below carry it as is.
  */
-export type MarkObject = HighlightObject | ShapeObject | InkObject;
+export type MarkObject = HighlightObject | ShapeObject | InkObject | SignatureObject;
 
 export type PageObject = TextObject | MarkObject;
 
@@ -103,8 +157,11 @@ export type PageObjectOfType<T extends PageObjectType> = Extract<PageObject, { t
 /** A mark before the core gave it an id. */
 export type NewMarkObject = MarkObject extends infer M ? (M extends MarkObject ? Omit<M, "id"> : never) : never;
 
-/** What a patch can change in a mark: anything but its identity and its place (moving is `move-object`). */
-export type MarkPatch<M extends MarkObject> = Partial<Omit<M, "id" | "type" | "position">>;
+/**
+ * What a patch can change in a mark: anything but its identity, its place and its turn (moving is `move-object`,
+ * resizing `resize-mark-object`, turning `rotate-mark-object`).
+ */
+export type MarkPatch<M extends MarkObject> = Partial<Omit<M, "id" | "type" | "position" | "rotation">>;
 
 export interface InsertTextObjectPrimitive {
   kind: "insert-text-object";
@@ -155,6 +212,25 @@ export interface MoveObjectPrimitive {
 }
 
 /**
+ * Fits a mark into a new box: moves its corner and scales what it draws to the new size. How each type scales is the
+ * core's (`mark-rule.ts`), so the feature that drags the handles knows no mark type. Text is not resized this way.
+ */
+export interface ResizeMarkObjectPrimitive {
+  kind: "resize-mark-object";
+  pageId: PageId;
+  objectId: ObjectId;
+  frame: ObjectFrame;
+}
+
+/** Turns a mark about its box's centre to the given angle, in degrees clockwise. Text is not turned. */
+export interface RotateMarkObjectPrimitive {
+  kind: "rotate-mark-object";
+  pageId: PageId;
+  objectId: ObjectId;
+  rotation: number;
+}
+
+/**
  * How a feature describes a change: each primitive turns the document's state into the next one. There are no
  * inverses: undo goes back to the state before the change.
  */
@@ -165,4 +241,6 @@ export type DocumentPrimitive =
   | RemoveObjectPrimitive
   | EditTextObjectPrimitive
   | MoveObjectPrimitive
+  | ResizeMarkObjectPrimitive
+  | RotateMarkObjectPrimitive
   | PatchMarkObjectPrimitive;

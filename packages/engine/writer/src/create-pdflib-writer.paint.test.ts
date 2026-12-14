@@ -93,6 +93,14 @@ describe("paint on export", () => {
     expect(content).toMatch(/\/GS-\d+ gs/);
   });
 
+  it("turns a rotated command in a graphics state of its own, and leaves an unturned one without", async () => {
+    const turned = await exportWith([{ ...blueBox, rotation: { angle: 90, center: { x: 100, y: 85 } } }]);
+
+    // Clockwise as seen is -90° in user space: cos 0, sin -1.
+    expect(turned).toMatch(/q\n-?0 -1 1 -?0 [\d.-]+ [\d.-]+ cm\n/);
+    expect((await exportWith([blueBox])).match(/ cm\n/g)?.length).toBe(turned.match(/ cm\n/g)!.length - 1);
+  });
+
   it("keeps the paint when text was edited before the export", async () => {
     const bytes = loadSampleBytes();
     const source: PdfSource = {

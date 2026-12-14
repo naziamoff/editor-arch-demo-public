@@ -19,7 +19,16 @@ export interface PageObjectTypeEntry<O extends PageObject> {
   renderOnThumbnail(pageObject: O): ReactNode;
   /** The box's size until the writer has measured the object. */
   initialBounds(pageObject: O): ObjectBounds;
+  /**
+   * How the selection handles resize the object: freely, or keeping its proportions (only the corners then).
+   * Null when it is not resized by handles: text takes its size from its font.
+   */
+  resizeMode: PageObjectResizeMode | null;
+  /** Whether the selection shows a handle to turn the object. Text and highlights lie along the page's lines, so no. */
+  rotatable: boolean;
 }
+
+export type PageObjectResizeMode = "free" | "keep-ratio";
 
 /** One entry per object type: a type without an entry fails to compile. */
 export type PageObjectTypeRegistry = { readonly [T in PageObjectType]: PageObjectTypeEntry<PageObjectOfType<T>> };

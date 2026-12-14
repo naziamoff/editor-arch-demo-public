@@ -1,43 +1,65 @@
-import { Fragment } from "react";
+import type { ReactNode } from "react";
 import { ToolbarDivider, ToolbarGroup } from "@editor/ui-kit/ToolbarGroup";
-import type { ToolbarGroupEntry, ToolbarItemEntry } from "@/shared/config/feature-definition";
+import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-functional-id";
+import { useFunctionalHint } from "@/entities/functional/ui/use-functional-hint";
+import type { FunctionalEntry, NavigationToolEntry } from "@/shared/config/navigation";
 import { useText } from "@/shared/i18n/use-text";
+import { FunctionalHint } from "./FunctionalHint";
 import { SelectToolButton } from "./SelectToolButton";
 import { ToolButton, ToolGroupButton } from "./ToolButton";
+import { useToolSwap } from "./use-tool-swap";
+import styles from "./Toolbar.module.scss";
 
 interface ToolbarProps {
-  /** Toolbar groups drawn in one capsule, a divider between neighbours. */
-  groupList: ToolbarGroupEntry[];
+  /** The surface's blocks of tools, already without what the host turned off; the toolbar shows the active one's. */
+  functionalList: readonly FunctionalEntry[];
   ariaLabel: string;
+  /** Controls before Select in the same capsule, behind a divider: the narrow surface puts history there. */
+  start?: ReactNode;
 }
 
-function ToolbarItem({ item }: { item: ToolbarItemEntry }) {
-  if (item.kind === "tool-group") return <ToolGroupButton item={item} />;
-  if (item.kind === "tool") return <ToolButton item={item} />;
+function toolKeyOf(tool: NavigationToolEntry): string {
+  return tool.kind === "tool" ? tool.feature.id : tool.id;
+}
 
-  return <item.ToolbarItem />;
+function ToolItem({ tool }: { tool: NavigationToolEntry }) {
+  return tool.kind === "tool" ? <ToolButton entry={tool} /> : <ToolGroupButton entry={tool} />;
 }
 
 /**
- * Lays out toolbar items in a capsule; a tool or tool group gets an options bar under the capsule while active.
- * The tools group starts with Select, which is no feature: it is the editor with no tool active.
+ * The tools capsule: Select, which is no feature but the editor with no tool active, then the tools of the active
+ * block. A tool gets an options bar under the capsule while active; a switch of block swaps the tools in place
+ * (`useToolSwap`).
  */
-export function Toolbar({ groupList, ariaLabel }: ToolbarProps) {
+export function Toolbar({ functionalList, ariaLabel, start }: ToolbarProps) {
   const text = useText();
+  const activeFunctionalId = useActiveFunctionalId();
+  const hintFunctionalId = useFunctionalHint();
+  const { shownValue: shownFunctionalId, phase, capsuleRef } = useToolSwap(activeFunctionalId);
+  const shown = functionalList.find((entry) => entry.functional.id === shownFunctionalId) ?? functionalList[0];
+  const hint = functionalList.find((entry) => entry.functional.id === hintFunctionalId)?.functional;
 
-  if (groupList.length === 0) {
+  if (shown === undefined && start === undefined) {
     return null;
   }
 
   return (
-    <ToolbarGroup ariaLabel={ariaLabel}>
-      {groupList.map(({ id, itemList }, groupIndex) => (
-        <Fragment key={id}>
-          {groupIndex > 0 && <ToolbarDivider />}
-          {id === "tools" && <SelectToolButton label={text("toolbar.select")} />}
-          {itemList.map((item) => <ToolbarItem key={item.id} item={item} />)}
-        </Fragment>
-      ))}
-    </ToolbarGroup>
+    <div className={styles.anchor}>
+      <ToolbarGroup ref={capsuleRef} ariaLabel={ariaLabel} className={styles.capsule}>
+        {start}
+        {start !== undefined && shown !== undefined && <ToolbarDivider />}
+        {shown !== undefined && (
+          <>
+            <SelectToolButton label={text("toolbar.select")} />
+            {shown.toolList.map((tool) => (
+              <span key={toolKeyOf(tool)} className={styles.swapItem} data-swap={phase}>
+                <ToolItem tool={tool} />
+              </span>
+            ))}
+          </>
+        )}
+      </ToolbarGroup>
+      {phase === "idle" && hint !== undefined && hint.id === shown?.functional.id && <FunctionalHint functional={hint} />}
+    </div>
   );
 }

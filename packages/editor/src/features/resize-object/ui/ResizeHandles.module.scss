@@ -1,0 +1,40 @@
+// The frame matches the selection outline of the page view's `.object`: 1.5px wide, 3px out from the box. Sizes are in
+// screen pixels, divided by the zoom, since the frame lives in the scaled page.
+.frame {
+  --resize-handle-size: calc(9px / var(--resize-scale, 1));
+  --resize-frame-offset: calc(3.75px / var(--resize-scale, 1));
+
+  position: absolute;
+  inset: calc(-1 * var(--resize-frame-offset));
+  pointer-events: none;
+}
+
+.handle {
+  position: absolute;
+  width: var(--resize-handle-size);
+  height: var(--resize-handle-size);
+  box-sizing: border-box;
+  border: calc(1.5px / var(--resize-scale, 1)) solid var(--editor-color-accent);
+  border-radius: calc(2px / var(--resize-scale, 1));
+  background: var(--editor-color-surface);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+
+  &[data-handle*="n"] { top: 0; }
+  &[data-handle*="s"] { top: 100%; }
+  &[data-handle="e"],
+  &[data-handle="w"] { top: 50%; }
+  &[data-handle*="w"] { left: 0; }
+  &[data-handle*="e"] { left: 100%; }
+  &[data-handle="n"],
+  &[data-handle="s"] { left: 50%; }
+
+  &[data-handle="n"],
+  &[data-handle="s"] { cursor: ns-resize; }
+  &[data-handle="e"],
+  &[data-handle="w"] { cursor: ew-resize; }
+  &[data-handle="nw"],
+  &[data-handle="se"] { cursor: nwse-resize; }
+  &[data-handle="ne"],
+  &[data-handle="sw"] { cursor: nesw-resize; }
+}

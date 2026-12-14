@@ -1,0 +1,62 @@
+@use "@editor/ui-kit/styles/mixins";
+
+.button,
+.switch {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--editor-radius-control);
+  color: var(--editor-color-text);
+  font-size: 14px;
+  font-weight: 500;
+
+  &:hover {
+    background: var(--editor-color-hover);
+  }
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 8px;
+}
+
+.track {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--editor-color-border-strong);
+  transition: background-color 150ms ease;
+
+  .switch[aria-checked="true"] & {
+    // The tool colour (`sign-initials-feature.ts`).
+    background: #774fff;
+  }
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  transition: translate 150ms ease;
+
+  .switch[aria-checked="true"] & {
+    translate: 12px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .thumb {
+    transition: none;
+  }
+}

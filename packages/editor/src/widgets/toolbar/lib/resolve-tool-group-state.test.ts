@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
-import type { ToolModeEntry } from "@/shared/config/feature-definition";
+import type { ToolModeEntry } from "@/shared/config/navigation";
 import { resolveToolGroupState } from "./resolve-tool-group-state";
 
 const modeList: ToolModeEntry[] = [
-  { id: "highlight-text", labelKey: "highlight.textMode" },
-  { id: "highlight-area", labelKey: "highlight.areaMode" },
+  { feature: { id: "highlight-text", tool: {} }, labelKey: "highlight.textMode" },
+  { feature: { id: "highlight-area", tool: {} }, labelKey: "highlight.areaMode" },
 ];
 
 it("opens the first mode the first time", () => {
@@ -12,11 +12,11 @@ it("opens the first mode the first time", () => {
 });
 
 it("reopens the last used mode", () => {
-  expect(resolveToolGroupState(modeList, "add-text", "highlight-area")?.currentMode.id).toBe("highlight-area");
+  expect(resolveToolGroupState(modeList, "add-text", "highlight-area")?.currentMode.feature.id).toBe("highlight-area");
 });
 
 it("falls back to the first mode when the remembered one was switched off by the host", () => {
-  expect(resolveToolGroupState(modeList.slice(0, 1), null, "highlight-area")?.currentMode.id).toBe("highlight-text");
+  expect(resolveToolGroupState(modeList.slice(0, 1), null, "highlight-area")?.currentMode.feature.id).toBe("highlight-text");
 });
 
 it("is active only while one of its modes is the active tool", () => {

@@ -64,6 +64,42 @@ describe("document state", () => {
     expect(state.pageById["page-1"]?.markList).toEqual([]);
   });
 
+  it("resizes a mark into a new box and refuses to resize text", () => {
+    const newObjectId = counter();
+    let state = createInitialState(fakePdfSource([["Title"]]));
+
+    state = applyPrimitive(state, { kind: "insert-mark-object", pageId: "page-1", mark: blueBoxShape }, newObjectId);
+    state = applyPrimitive(
+      state,
+      { kind: "resize-mark-object", pageId: "page-1", objectId: "shape-1", frame: { position: { x: 1, y: 2 }, width: 60, height: 100 } },
+      newObjectId,
+    );
+
+    expect(state.pageById["page-1"]?.markList).toEqual([
+      { ...blueBoxShape, id: "shape-1", position: { x: 1, y: 2 }, start: { x: 0, y: 0 }, end: { x: 60, y: 100 } },
+    ]);
+    expect(() =>
+      applyPrimitive(
+        state,
+        { kind: "resize-mark-object", pageId: "page-1", objectId: "pdf-text-1-0", frame: { position: { x: 0, y: 0 }, width: 10, height: 10 } },
+        newObjectId,
+      ),
+    ).toThrow();
+  });
+
+  it("turns a mark and refuses to turn text", () => {
+    const newObjectId = counter();
+    let state = createInitialState(fakePdfSource([["Title"]]));
+
+    state = applyPrimitive(state, { kind: "insert-mark-object", pageId: "page-1", mark: blueBoxShape }, newObjectId);
+    state = applyPrimitive(state, { kind: "rotate-mark-object", pageId: "page-1", objectId: "shape-1", rotation: 45 }, newObjectId);
+
+    expect(state.pageById["page-1"]?.markList[0]?.rotation).toBe(45);
+    expect(() =>
+      applyPrimitive(state, { kind: "rotate-mark-object", pageId: "page-1", objectId: "pdf-text-1-0", rotation: 45 }, newObjectId),
+    ).toThrow();
+  });
+
   it("refuses a patch meant for another type", () => {
     const newObjectId = counter();
     const state = applyPrimitive(

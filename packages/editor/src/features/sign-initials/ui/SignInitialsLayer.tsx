@@ -1,0 +1,55 @@
+import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useDocumentValue } from "@/entities/document/ui/use-document-value";
+import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { useReadPageSizeList } from "@/entities/document/ui/use-read-page-size-list";
+import type { PlacedBox } from "@/entities/signature/model/place-signature";
+import { SignaturePlacementLayer } from "@/entities/signature/ui/SignaturePlacementLayer";
+import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
+import { useScale } from "@/entities/viewport/ui/use-scale";
+import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import type { PageLayerProps } from "@/shared/config/feature-definition";
+import { useText } from "@/shared/i18n/use-text";
+import { commitInitials, INITIALS_HEIGHT } from "../model/commit-initials";
+import { placeOnEveryPage } from "../model/place-on-every-page";
+import { SIGN_INITIALS_TOOL_ID } from "./sign-initials-tool-id";
+import { useSavedInitials } from "./use-saved-initials";
+
+/** While the initials tool is active and initials are saved: they follow the pointer, a click places them here or everywhere. */
+export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
+  const isActive = useIsToolActive(SIGN_INITIALS_TOOL_ID);
+  const saved = useSavedInitials((state) => state.saved);
+  const isAllPages = useSavedInitials((state) => state.isAllPages);
+  const pageWidth = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.width ?? 0);
+  const pageHeight = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.height ?? 0);
+  const readPageSizeList = useReadPageSizeList();
+  const applyChange = useApplyChange();
+  const pageIndex = usePageIndex(pageId);
+  const track = useTrack();
+  const scale = useScale();
+  const text = useText();
+
+  if (!isActive || saved === null) return null;
+
+  const page = { width: pageWidth, height: pageHeight };
+
+  const handlePlace = (box: PlacedBox) => {
+    const drawing = saved.drawing;
+    let placementList = [{ pageId, box }];
+
+    if (isAllPages) placementList = placeOnEveryPage(drawing, { box, page }, INITIALS_HEIGHT, readPageSizeList());
+
+    void commitInitials({ commitChange: applyChange, track }, { placementList, drawing }, { pageIndex, allPages: isAllPages });
+  };
+
+  return (
+    <SignaturePlacementLayer
+      toPagePoint={toPagePoint}
+      page={page}
+      scale={scale}
+      drawing={saved.drawing}
+      height={INITIALS_HEIGHT}
+      cursorTip={text(isAllPages ? "signInitials.cursorTipAllPages" : "signInitials.cursorTip")}
+      onPlace={handlePlace}
+    />
+  );
+}

@@ -6,6 +6,11 @@ $color-muted: #687182;
 $color-ink: #1b2330;
 $radius: 8px;
 $font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+$panel-width: 320px;
+// Room on the left for the toggle once the panel is collapsed.
+$collapsed-gutter: 56px;
+$duration: 200ms;
+$ease: cubic-bezier(0.32, 0.72, 0, 1);
 
 @mixin focus-ring {
   &:focus-visible {
@@ -30,20 +35,144 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+// The panel is laid over the page's left edge and the stage keeps clear of it with padding: collapsing animates
+// that padding (the editor follows the new width) and slides the panel out, so nothing reflows mid-way but the stage.
 .host {
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
+  position: relative;
+  display: flex;
   height: 100vh;
+  padding-left: $panel-width;
+  transition: padding-left $duration $ease;
+
+  &--collapsed {
+    padding-left: $collapsed-gutter;
+  }
 
   &__panel {
+    position: fixed;
+    z-index: 20;
+    top: 0;
+    bottom: 0;
+    left: 0;
     display: flex;
     flex-direction: column;
     gap: 20px;
+    width: $panel-width;
     min-height: 0;
     padding: 20px;
     overflow: auto;
     border-right: 1px solid $color-border;
     background: $color-surface;
+    outline: none;
+    transition:
+      transform $duration $ease,
+      top $duration $ease,
+      bottom $duration $ease,
+      left $duration $ease,
+      border-radius $duration $ease,
+      box-shadow $duration $ease,
+      visibility 0s linear 0s;
+  }
+
+  // Collapsed: out of sight and out of the tab order once it has slid away.
+  &--collapsed &__panel {
+    top: 8px;
+    bottom: 8px;
+    left: $collapsed-gutter;
+    border: 1px solid $color-border;
+    border-radius: 12px;
+    visibility: hidden;
+    transform: translateX(calc(-100% - #{$collapsed-gutter} - 8px));
+    transition:
+      transform $duration $ease,
+      top $duration $ease,
+      bottom $duration $ease,
+      left $duration $ease,
+      border-radius $duration $ease,
+      box-shadow $duration $ease,
+      visibility 0s linear $duration;
+  }
+
+  // Opened from the toggle: over the editor, next to the toggle, so the editor keeps its width.
+  &--collapsed#{&}--panel-open &__panel {
+    visibility: visible;
+    box-shadow:
+      0 1px 2px rgb(16 24 40 / 6%),
+      0 24px 48px -12px rgb(16 24 40 / 28%);
+    transform: none;
+    transition:
+      transform $duration $ease,
+      top $duration $ease,
+      bottom $duration $ease,
+      left $duration $ease,
+      border-radius $duration $ease,
+      box-shadow $duration $ease,
+      visibility 0s linear 0s;
+  }
+
+  &__panel-toggle {
+    @include focus-ring;
+
+    position: fixed;
+    z-index: 21;
+    top: 24px;
+    left: 12px;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    background: $color-surface;
+    color: $color-muted;
+    cursor: pointer;
+    animation: host-toggle-in $duration $ease both;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover,
+    &[aria-expanded="true"] {
+      background: #f6f7f9;
+      color: $color-text;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    // The label as a tooltip to the right; hidden while the panel it names is open.
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: calc(100% + 8px);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: $color-ink;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      content: attr(data-tooltip);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-2px, -50%);
+      transition:
+        opacity 120ms ease,
+        transform 120ms ease;
+    }
+
+    &:is(:hover, :focus-visible):not([aria-expanded="true"])::after {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
   }
 
   &__title {
@@ -235,10 +364,16 @@ body {
 
   &__stage {
     display: flex;
+    flex: 1;
     justify-content: center;
     min-width: 0;
     min-height: 0;
     padding: 24px;
+    transition: padding-left $duration $ease;
+  }
+
+  &--collapsed &__stage {
+    padding-left: 0;
   }
 
   &__container {
@@ -272,5 +407,22 @@ body {
       width: 460px;
       border-radius: 24px;
     }
+  }
+}
+
+@keyframes host-toggle-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .host,
+  .host *,
+  .host *::before,
+  .host *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

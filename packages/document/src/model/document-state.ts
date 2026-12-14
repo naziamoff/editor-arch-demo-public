@@ -10,6 +10,7 @@ import type {
   PageObjectType,
   TextObject,
 } from "./primitive";
+import { resizeMark, rotateMark } from "./mark-rule";
 
 /** A text object as the core keeps it: what the editor sees, plus which of the file's runs it came from. */
 export interface DocumentText extends TextObject {
@@ -118,6 +119,16 @@ export function applyPrimitive(state: DocumentState, primitive: DocumentPrimitiv
         const patch = primitive.patch as MarkPatch<MarkObject>;
 
         return { ...page, markList: replaceObject(page.markList, mark.id, (current) => ({ ...current, ...patch }) as MarkObject) };
+      }
+      case "resize-mark-object": {
+        if (!hasObject(page.markList, primitive.objectId)) throw missing(pageId, primitive.objectId);
+
+        return { ...page, markList: replaceObject(page.markList, primitive.objectId, (mark) => resizeMark(mark, primitive.frame)) };
+      }
+      case "rotate-mark-object": {
+        if (!hasObject(page.markList, primitive.objectId)) throw missing(pageId, primitive.objectId);
+
+        return { ...page, markList: replaceObject(page.markList, primitive.objectId, (mark) => rotateMark(mark, primitive.rotation)) };
       }
       case "move-object": {
         const move = <O extends { id: ObjectId; position: unknown }>(object: O): O => ({ ...object, position: primitive.position });

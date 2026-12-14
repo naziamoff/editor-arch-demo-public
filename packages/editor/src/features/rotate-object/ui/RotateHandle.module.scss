@@ -1,0 +1,39 @@
+// The same frame as the resize handles': 3.75px out from the box, in screen pixels divided by the zoom.
+.frame {
+  --rotate-frame-offset: calc(3.75px / var(--rotate-scale, 1));
+  --rotate-stem: calc(20px / var(--rotate-scale, 1));
+  --rotate-handle-size: calc(11px / var(--rotate-scale, 1));
+
+  position: absolute;
+  inset: calc(-1 * var(--rotate-frame-offset));
+  pointer-events: none;
+}
+
+.stem {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: calc(1.5px / var(--rotate-scale, 1));
+  height: var(--rotate-stem);
+  background: var(--editor-color-accent);
+  transform: translateX(-50%);
+}
+
+.handle {
+  position: absolute;
+  bottom: calc(100% + var(--rotate-stem));
+  left: 50%;
+  width: var(--rotate-handle-size);
+  height: var(--rotate-handle-size);
+  box-sizing: border-box;
+  border: calc(1.5px / var(--rotate-scale, 1)) solid var(--editor-color-accent);
+  border-radius: 50%;
+  background: var(--editor-color-surface);
+  transform: translate(-50%, 50%);
+  cursor: grab;
+  pointer-events: auto;
+
+  &:active {
+    cursor: grabbing;
+  }
+}

@@ -1,8 +1,7 @@
 import type { FeatureDefinition } from "@/shared/config/feature-definition";
 import { HistoryButtons } from "./HistoryButtons";
 
-export const historyFeature: FeatureDefinition = {
+export const historyFeature = {
   id: "history",
-  toolbarGroup: "history",
   ToolbarItem: HistoryButtons,
-};
+} satisfies FeatureDefinition;

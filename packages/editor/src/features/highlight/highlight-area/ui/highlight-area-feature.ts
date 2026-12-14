@@ -3,10 +3,8 @@ import { HighlightAreaLayer } from "./HighlightAreaLayer";
 import { HighlightAreaOptions } from "./HighlightAreaOptions";
 import { HIGHLIGHT_AREA_TOOL_ID } from "./highlight-area-tool-id";
 
-export const highlightAreaFeature: FeatureDefinition = {
+export const highlightAreaFeature = {
   id: HIGHLIGHT_AREA_TOOL_ID,
-  toolbarGroup: "tools",
-  toolGroup: "highlight",
-  toolMode: { labelKey: "highlight.areaMode", ToolOptions: HighlightAreaOptions },
+  tool: { ToolOptions: HighlightAreaOptions },
   PageLayer: HighlightAreaLayer,
-};
+} satisfies FeatureDefinition;

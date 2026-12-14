@@ -8,6 +8,7 @@ import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useActivatedObject } from "@/entities/selection/ui/use-activated-object";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
+import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import { EDITOR_EVENTS } from "@/shared/analytics/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
@@ -18,7 +19,7 @@ import { TextCover } from "@/shared/ui/TextCover";
 import { commitNewText, commitOwnTextEdit } from "../model/commit-text";
 import { buildAddTextPayload, createDraft, type AddTextDraft } from "../model/draft";
 import styles from "./AddTextLayer.module.scss";
-import { ADD_TEXT_TOOL_ID } from "./AddTextToolButton";
+import { ADD_TEXT_TOOL_ID } from "./add-text-tool-id";
 
 interface EditOwnTarget {
   pageId: string;
@@ -41,6 +42,7 @@ interface CommittingText {
 
 export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(ADD_TEXT_TOOL_ID);
+  const { activateTool } = useToolActions();
   const commitChange = useCommitChange();
   const measureInsertText = useMeasureInsertText();
   const [committingList, holdUntilPainted] = usePendingList<CommittingText>();
@@ -93,6 +95,8 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (activatedOwnText === null) return;
 
     processedActivationRef.current = activatedObject;
+    // Text added in this session reopens for editing: the tool comes on with it, so the caret's page takes clicks.
+    if (!isActive) activateTool(ADD_TEXT_TOOL_ID);
     setEditTarget({
       pageId: activatedObject.pageId,
       objectId: activatedOwnText.id,
@@ -103,7 +107,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     });
     setEditDraftText(activatedOwnText.text);
     track(EDITOR_EVENTS.text.editStarted, { pageIndex, origin: "added" });
-  }, [activatedObject, activatedOwnText, activatedBounds, pageId, pageIndex, track]);
+  }, [activatedObject, activatedOwnText, activatedBounds, pageId, pageIndex, track, isActive, activateTool]);
 
   const updateDraft = (nextDraft: AddTextDraft | null) => {
     draftRef.current = nextDraft;

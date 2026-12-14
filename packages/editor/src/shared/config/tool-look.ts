@@ -1,0 +1,91 @@
+import {
+  CalendarBlankIcon,
+  HighlighterIcon,
+  PencilSimpleIcon,
+  SignatureIcon,
+  TextAaIcon,
+  TextTIcon,
+} from "@phosphor-icons/react";
+import type { ComponentType } from "react";
+import type { TextKey } from "../i18n/text-dictionary";
+import { ShapesIcon } from "../ui/ShapesIcon";
+
+/** A toolbar icon: drawn in Phosphor's duotone weight, whose shade the toolbar tints with the tool colour. */
+export type ToolIcon = ComponentType<{ weight?: "duotone" }>;
+
+/**
+ * How a tool's button looks. A surface hands a look to each tool it places in its toolbar; the feature behind the
+ * tool knows none of this, so two surfaces may show one feature differently.
+ */
+export interface ToolLook {
+  labelKey: TextKey;
+  /** Second line of the tooltip: what the tool does. */
+  descriptionKey: TextKey;
+  Icon: ToolIcon;
+  /** Tint of the icon's duotone shade. */
+  color: string;
+  /** Shown in the tooltip only. */
+  shortcutKey?: string;
+}
+
+/** One button over several tools (its modes): a look of its own, and a name for the mode switch. */
+export interface ToolGroupLook extends ToolLook {
+  modeLabelKey: TextKey;
+}
+
+export const ADD_TEXT_LOOK: ToolLook = {
+  labelKey: "addText.toolLabel",
+  descriptionKey: "addText.toolDescription",
+  Icon: TextTIcon,
+  color: "#2F7BFF",
+  shortcutKey: "T",
+};
+
+export const SHAPES_LOOK: ToolLook = {
+  labelKey: "shapes.toolLabel",
+  descriptionKey: "shapes.toolDescription",
+  Icon: ShapesIcon,
+  color: "#FC4600",
+  shortcutKey: "S",
+};
+
+export const DRAW_LOOK: ToolLook = {
+  labelKey: "draw.toolLabel",
+  descriptionKey: "draw.toolDescription",
+  Icon: PencilSimpleIcon,
+  color: "#00A143",
+  shortcutKey: "D",
+};
+
+export const HIGHLIGHT_LOOK: ToolGroupLook = {
+  labelKey: "highlight.toolLabel",
+  descriptionKey: "highlight.toolDescription",
+  modeLabelKey: "highlight.modeLabel",
+  Icon: HighlighterIcon,
+  color: "#F5B800",
+  shortcutKey: "U",
+};
+
+export const SIGN_SIGNATURE_LOOK: ToolLook = {
+  labelKey: "signSignature.toolLabel",
+  descriptionKey: "signSignature.toolDescription",
+  Icon: SignatureIcon,
+  color: "#2F7BFF",
+  shortcutKey: "S",
+};
+
+export const SIGN_INITIALS_LOOK: ToolLook = {
+  labelKey: "signInitials.toolLabel",
+  descriptionKey: "signInitials.toolDescription",
+  Icon: TextAaIcon,
+  color: "#774FFF",
+  shortcutKey: "I",
+};
+
+export const SIGN_DATE_LOOK: ToolLook = {
+  labelKey: "signDate.toolLabel",
+  descriptionKey: "signDate.toolDescription",
+  Icon: CalendarBlankIcon,
+  color: "#FC4600",
+  shortcutKey: "D",
+};
