@@ -15,7 +15,7 @@ import { ViewportStoreProvider } from "@/entities/viewport/ui/ViewportStoreProvi
 import { AnalyticsProvider } from "@/shared/analytics/AnalyticsProvider";
 import type { Track } from "@/shared/analytics/event-catalog";
 import type { EnabledFeatureMap } from "@/shared/config/feature-definition";
-import type { ReportError } from "@/shared/error-reporting/editor-error";
+import type { ReportError } from "@/shared/error-reporting/editor-operation";
 import { ErrorReportingProvider } from "@/shared/error-reporting/ErrorReportingProvider";
 import { FeatureStoreRegistryProvider } from "@/shared/feature-store/FeatureStoreRegistryProvider";
 import { useIsNarrow } from "@/shared/hooks/use-is-narrow";

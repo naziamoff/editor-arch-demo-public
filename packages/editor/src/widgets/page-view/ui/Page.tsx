@@ -11,6 +11,7 @@ import type {
   PageLayerEntry,
   PagePoint,
 } from "@/shared/config/feature-definition";
+import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
 import { useText } from "@/shared/i18n/use-text";
 import { orderPageObjectList } from "../lib/order-page-object-list";
@@ -80,7 +81,9 @@ export const Page = memo(function Page({ pageId, pageLayerList, objectInteractio
           />
         ))}
         {pageLayerList.map(({ id, PageLayer }) => (
-          <PageLayer key={id} pageId={pageId} toPagePoint={toPagePoint} />
+          <FeatureErrorBoundary key={id} featureId={id} slot="PageLayer">
+            <PageLayer pageId={pageId} toPagePoint={toPagePoint} />
+          </FeatureErrorBoundary>
         ))}
       </div>
       {selectedPageObject !== undefined && selectedBounds !== undefined && objectBarItemList.length > 0 && (

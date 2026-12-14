@@ -1,22 +1,9 @@
 import { useMemo } from "react";
-import { useReportError } from "@/shared/error-reporting/ErrorReportingProvider";
 import { useDocumentSession } from "./DocumentSessionProvider";
 
+/** A refused step rejects, so the history feature skips its analytics event; the session has already reported it. */
 export function useHistoryActions() {
   const session = useDocumentSession();
-  const reportError = useReportError();
 
-  return useMemo(() => {
-    const step = async (direction: "undo" | "redo") => {
-      try {
-        await (direction === "undo" ? session.undo() : session.redo());
-      } catch (cause) {
-        reportError({ code: "history.step-failed", cause, context: { direction } });
-        // The history feature relies on the rejection to skip its analytics event.
-        throw cause;
-      }
-    };
-
-    return { undo: () => step("undo"), redo: () => step("redo") };
-  }, [session, reportError]);
+  return useMemo(() => ({ undo: () => session.undo(), redo: () => session.redo() }), [session]);
 }

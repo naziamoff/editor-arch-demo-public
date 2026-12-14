@@ -4,6 +4,10 @@ import { splitDocument } from "@editor/document/operations/split";
 import { pdflibPageEngine } from "@editor/engine-writer/pdflib-page-engine";
 import type { HeadlessExecutor } from "./contract/headless";
 
+export type * from "./contract/failure";
+/** Turns the error a headless call rejected with into the same failure `onError` reports carry. */
+export { describeFailure, EditorError } from "./error-reporting/describe-failure";
+
 const PDF_TYPE = "application/pdf";
 
 async function toPdfFile(file: File): Promise<PdfFile> {

@@ -1,8 +1,6 @@
 import { useEffect, type RefObject } from "react";
 import type { PageId } from "@editor/document/model/primitive";
-import { useReportError } from "@/shared/error-reporting/ErrorReportingProvider";
 import { usePagePaintTracker, useRenderPage } from "./RendererProvider";
-import { useDocumentSession } from "./DocumentSessionProvider";
 
 /** Copies a finished render onto the visible canvas in one synchronous step, so no blank frame is ever shown. */
 function presentBuffer(canvas: HTMLCanvasElement, buffer: HTMLCanvasElement): void {
@@ -34,8 +32,6 @@ export function usePageCanvas(
 ): void {
   const renderPage = useRenderPage();
   const paintTracker = usePagePaintTracker();
-  const reportError = useReportError();
-  const session = useDocumentSession();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -53,17 +49,15 @@ export function usePageCanvas(
         presentBuffer(canvas, buffer);
         paintTracker.markPainted(pageId, contentRevision);
       },
-      (error: unknown) => {
+      () => {
         if (controller.signal.aborted) return;
 
-        const pageIndex = session.getSnapshot().pageIdList.indexOf(pageId);
-
-        reportError({ code: "page.render-failed", cause: error, context: { pageIndex, scale } });
-        // Release anyone waiting on this revision: the canvas will not get any closer to it.
+        // `renderPage` has reported the failure. Release anyone waiting on this revision: the canvas will not get
+        // any closer to it.
         paintTracker.markPainted(pageId, contentRevision);
       },
     );
 
     return () => controller.abort();
-  }, [renderPage, paintTracker, reportError, session, pageId, canvasRef, scale, contentRevision]);
+  }, [renderPage, paintTracker, pageId, canvasRef, scale, contentRevision]);
 }

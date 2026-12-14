@@ -7,6 +7,7 @@ import { SignaturePlacementLayer } from "@/entities/signature/ui/SignaturePlacem
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useRunAction } from "@/shared/error-reporting/use-run-action";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
 import { commitInitials, INITIALS_HEIGHT } from "../model/commit-initials";
@@ -25,6 +26,7 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
   const track = useTrack();
+  const runAction = useRunAction();
   const scale = useScale();
   const text = useText();
 
@@ -38,7 +40,9 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     if (isAllPages) placementList = placeOnEveryPage(drawing, { box, page }, INITIALS_HEIGHT, readPageSizeList());
 
-    void commitInitials({ commitChange: applyChange, track }, { placementList, drawing }, { pageIndex, allPages: isAllPages });
+    runAction(
+      commitInitials({ commitChange: applyChange, track }, { placementList, drawing }, { pageIndex, allPages: isAllPages }),
+    );
   };
 
   return (

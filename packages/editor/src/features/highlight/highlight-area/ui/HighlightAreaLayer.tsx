@@ -5,6 +5,7 @@ import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { usePresetColor } from "@/entities/tool-preset/ui/use-preset-color";
 import { usePresetColorIndex } from "@/entities/tool-preset/ui/use-preset-color-index";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useRunAction } from "@/shared/error-reporting/use-run-action";
 import type { PageLayerProps, PagePoint } from "@/shared/config/feature-definition";
 import { toRect } from "@/shared/lib/rect";
 import { buildHighlightAreaPayload } from "../model/build-highlight-area-payload";
@@ -22,6 +23,7 @@ export function HighlightAreaLayer({ pageId, toPagePoint }: PageLayerProps) {
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
   const track = useTrack();
+  const runAction = useRunAction();
   const color = usePresetColor("highlighter");
   const colorIndex = usePresetColorIndex("highlighter");
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -49,7 +51,7 @@ export function HighlightAreaLayer({ pageId, toPagePoint }: PageLayerProps) {
     setDrag(null);
 
     if (payload !== null) {
-      void commitHighlightArea({ commitChange: applyChange, track }, payload, { pageIndex, colorIndex });
+      runAction(commitHighlightArea({ commitChange: applyChange, track }, payload, { pageIndex, colorIndex }));
     }
   };
 

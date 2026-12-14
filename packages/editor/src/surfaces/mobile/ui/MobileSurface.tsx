@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { historyFeature } from "@/features/history/ui/history-feature";
 import type { SurfaceProps } from "@/shared/config/feature-definition";
+import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
 import { useText } from "@/shared/i18n/use-text";
 import {
   selectEnabledFeatureList,
@@ -46,7 +47,13 @@ export function MobileSurface({ enabledFeatureMap }: SurfaceProps) {
           functionalList={functionalList}
           ariaLabel={text("toolbar.tools")}
           // One capsule on a narrow screen: history comes first, before Select.
-          start={isFeatureEnabled(historyFeature, enabledFeatureMap) ? <historyFeature.ToolbarItem /> : undefined}
+          start={
+            isFeatureEnabled(historyFeature, enabledFeatureMap) ? (
+              <FeatureErrorBoundary featureId={historyFeature.id} slot="ToolbarItem">
+                <historyFeature.ToolbarItem />
+              </FeatureErrorBoundary>
+            ) : undefined
+          }
         />
       </footer>
     </div>

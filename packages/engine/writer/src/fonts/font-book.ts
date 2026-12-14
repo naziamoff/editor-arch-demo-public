@@ -87,10 +87,8 @@ export function createFontBook(document: PDFDocument, loadFont: LoadFont | undef
       if (loadFont === undefined) throw new Error("the writer was opened without a font loader");
       bytes = await loadFont(file);
     } catch (cause) {
-      throw new EngineError(
-        `font ${file.file} could not be loaded: ${cause instanceof Error ? cause.message : String(cause)}`,
-        { reason: "font-unavailable", font: file.file, scripts },
-      );
+      // The loader's own error stays in `cause`: it says why (a 404, a font that was never fetched).
+      throw new EngineError(`font ${file.file} could not be loaded`, { reason: "font-unavailable", font: file.file, scripts }, { cause });
     }
 
     await registerFontkit();

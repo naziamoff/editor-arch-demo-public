@@ -1,13 +1,21 @@
 import type { EventCatalogEntry } from "@editor/editor/shared/analytics/define-catalog";
 import type { EventMap } from "@editor/editor/shared/analytics/event-catalog";
 import type { EnabledFeatureMap } from "@editor/editor/shared/config/feature-definition";
-import type { EngineFailureReason } from "@editor/engine-contract/engine-failure";
-import type { EditorErrorCode, ErrorContext, ErrorSeverity } from "@editor/editor/shared/error-reporting/editor-error";
+import type {
+  EditorOperation,
+  ErrorFacts,
+  ErrorSeverity,
+} from "@editor/editor/shared/error-reporting/editor-operation";
 import type { Locale } from "@editor/editor/shared/i18n/text-dictionary";
+import type { EditorFailure } from "./failure";
 
 export type { FieldSpec } from "@editor/editor/shared/analytics/define-catalog";
-export type { EditorErrorCode, ErrorContext, ErrorSeverity } from "@editor/editor/shared/error-reporting/editor-error";
-export type { EngineFailureReason } from "@editor/engine-contract/engine-failure";
+export type {
+  EditorOperation,
+  ErrorFacts,
+  ErrorSeverity,
+} from "@editor/editor/shared/error-reporting/editor-operation";
+export type * from "./failure";
 
 /** One row of the catalog as data: name, when it fires, payload fields. */
 export type EditorEventCatalogEntry = EventCatalogEntry;
@@ -23,26 +31,35 @@ export type EditorEventName = keyof EditorEventMap;
  */
 export type EditorAnalytics = { [TName in EditorEventName]?: (payload: EditorEventMap[TName]) => void };
 
+/** One operation the editor did before a failure; the failed one ends the list of the next report. */
+export interface Breadcrumb {
+  operation: EditorOperation;
+  ok: boolean;
+  facts: ErrorFacts;
+  msSinceMount: number;
+}
+
 /**
- * A failure the editor caught: the user's action did not happen or the editor could not start.
- * Failures of calls the host makes itself (`exportDocument`, headless) reject that call instead.
+ * A failure the editor caught: the user's action did not happen, or the editor could not start. Says what failed
+ * (`operation`) and why (`code`, `chain`), never with text from the document except in foreign links of `chain`.
+ * Failures of calls the host makes itself (`exportDocument`, headless) reject that call instead; `describeFailure`
+ * turns their error into the same `EditorFailure`.
+ *
+ * Group by `operation` + `code`; a host on Sentry:
+ * `captureException(report.error, { level, tags: { operation, code }, contexts: { editor: report.facts } })`,
+ * with `report.breadcrumbs` as breadcrumbs.
  */
-export interface EditorErrorReport {
-  /** Stable across releases: group and alert by it. */
-  code: EditorErrorCode;
-  /** `fatal`: the editor cannot be used; `error`: one action failed; `warning`: the editor works, something looks wrong. */
+export interface EditorErrorReport extends EditorFailure {
+  /** What the user or the editor was doing, e.g. `"change.apply"`. Stable across releases. */
+  operation: EditorOperation;
+  /** Set by the operation: `fatal` the editor cannot be used, `error` one action failed, `warning` it looks wrong. */
   severity: ErrorSeverity;
-  /** Why, when the engine said so: `"no-glyph"`, `"invalid-pdf"`… Absent when the cause is unknown. */
-  reason?: EngineFailureReason;
-  /** The editor's own words for the code and reason, never text from the document. */
+  /** The operation and the cause, e.g. `"Applying a change to the document failed: font-unavailable (font=…)"`. */
   message: string;
-  /**
-   * Numbers, flags and the editor's own identifiers, e.g. `{ changeType: "edit-text", font: "Helvetica",
-   * scripts: "latin,cyrillic" }`: `font` and `scripts` come from the engine along with `reason`.
-   */
-  context: ErrorContext;
-  /** The original stack under the editor's message, for the host's monitoring: `captureException(report.cause)`. */
-  cause: Error;
+  /** The operation's facts (`changeType`, `pageIndex`) and those of every link of ours in `chain`. */
+  facts: ErrorFacts;
+  /** The last operations before this one, oldest first. */
+  breadcrumbs: Breadcrumb[];
 }
 
 export interface EditorOptions {

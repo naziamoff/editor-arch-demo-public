@@ -4,16 +4,16 @@ import { EditorApp } from "@editor/editor/app/ui/EditorApp";
 import type { RenderPage } from "@editor/editor/entities/document/ui/RendererProvider";
 import { toEventCatalogEntryList } from "@editor/editor/shared/analytics/define-catalog";
 import { EDITOR_EVENTS, eventCatalog, type Track } from "@editor/editor/shared/analytics/event-catalog";
-import type { ReportError } from "@editor/editor/shared/error-reporting/editor-error";
 import { createPdfjsReader } from "@editor/engine-reader-pdfjs/create-pdfjs-reader";
 import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-writer/fonts/load-bundled-font";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
-import { toErrorReport } from "./error-reporting/to-error-report";
+import { createErrorReporter } from "./error-reporting/create-error-reporter";
+import { withReporting } from "./error-reporting/with-reporting";
 
 export type * from "./contract/editor";
-export { EditorError } from "./error-reporting/to-error-report";
+export { describeFailure, EditorError } from "./error-reporting/describe-failure";
 
 /** Every event name, in the catalog's shape: the host keys its handlers with them, `[EDITOR_EVENTS.text.added]: …`. */
 export { EDITOR_EVENTS };
@@ -34,7 +34,11 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     isDev: import.meta.env.DEV,
   });
   const track: Track = emitEvent;
-  const reportError: ReportError = (occurrence) => options.onError(toErrorReport(occurrence));
+  const reporter = createErrorReporter({
+    onError: (report) => options.onError(report),
+    now: () => Math.round(performance.now() - mountedAt),
+  });
+  const { reportError } = reporter;
   const root = createRoot(container);
   let isDestroyed = false;
   let isFirstPageShown = false;
@@ -48,6 +52,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
       writer,
       source,
       onBytesChange: (nextBytes) => reader.refresh(nextBytes),
+      onDiagnostic: (error) => reportError(error, { operation: "document.recover" }),
     });
 
     return { session, reader };
@@ -57,7 +62,18 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     if (isDestroyed) return;
 
     const renderPage: RenderPage = async (pageId, canvas, renderOptions) => {
-      await reader.renderPage(pageId, canvas, renderOptions);
+      try {
+        await reader.renderPage(pageId, canvas, renderOptions);
+      } catch (error) {
+        // A render a newer one superseded is not a failure: the page is being drawn again.
+        if (!renderOptions.signal?.aborted) {
+          const pageIndex = session.getSnapshot().pageIdList.indexOf(pageId);
+
+          reportError(error, { operation: "page.render", facts: { pageIndex, scale: renderOptions.scale } });
+        }
+
+        throw error;
+      }
 
       if (!isFirstPageShown) {
         isFirstPageShown = true;
@@ -67,7 +83,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
 
     root.render(
       <EditorApp
-        session={session}
+        session={withReporting(session, reporter)}
         renderPage={renderPage}
         locale={options.locale}
         enabledFeatureMap={options.features ?? {}}
@@ -75,14 +91,17 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
         reportError={reportError}
       />,
     );
-    track(EDITOR_EVENTS.document.opened, { pageCount: session.getSnapshot().pageIdList.length });
+    const pageCount = session.getSnapshot().pageIdList.length;
+
+    reporter.recordSuccess("document.load", { pageCount });
+    track(EDITOR_EVENTS.document.opened, { pageCount });
   };
 
   // `exportDocument` still rejects with the cause: the host called it and catches it itself.
   void bootstrapPromise.then(renderEditor, (cause: unknown) => {
     if (isDestroyed) return;
 
-    reportError({ code: "document.load-failed", cause, context: { byteLength: options.file.size } });
+    reportError(cause, { operation: "document.load", facts: { byteLength: options.file.size } });
   });
 
   return {

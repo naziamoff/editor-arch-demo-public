@@ -1,4 +1,11 @@
-import { EDITOR_EVENTS, editorEventCatalog, mountEditor, type EditorAnalytics } from "@editor/sdk/editor";
+import {
+  describeFailure,
+  EDITOR_EVENTS,
+  editorEventCatalog,
+  mountEditor,
+  type EditorAnalytics,
+  type EditorFailure,
+} from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
 import "./host.scss";
 
@@ -115,6 +122,14 @@ function readEnabledFeatureMap(): Record<string, boolean> {
   );
 }
 
+function logChain(failure: EditorFailure): void {
+  failure.chain.forEach((frame, index) => {
+    const where = frame.origin === "ours" ? frame.layer : "foreign";
+
+    log(`  ${"  ".repeat(index)}└ [${where}] ${frame.code}: ${frame.message}`);
+  });
+}
+
 function log(message: string): void {
   const item = document.createElement("li");
   const time = document.createElement("time");
@@ -189,10 +204,18 @@ async function mount(): Promise<void> {
     locale: localeSelect.value === "en" ? "en" : "uk",
     features: readEnabledFeatureMap(),
     analytics,
-    // A real host forwards it to its monitoring: Sentry.captureException(report.cause, { level, tags: { code } }).
+    // A real host forwards it to its monitoring, e.g. Sentry:
+    //   report.breadcrumbs.forEach(({ operation, ok, facts }) =>
+    //     Sentry.addBreadcrumb({ category: "editor", message: operation, level: ok ? "info" : "error", data: facts }));
+    //   Sentry.captureException(report.error, {
+    //     level: report.severity, tags: { operation: report.operation, code: report.code }, contexts: { editor: report.facts },
+    //   });
+    // Sentry reads `report.error.cause` itself and shows the chain as linked exceptions.
     onError: (report) => {
-      log(`збій редактора [${report.severity}] ${report.code}: ${report.message} ${JSON.stringify(report.context)}`);
-      console.error(report.cause);
+      log(`збій редактора [${report.severity}] ${report.operation} → ${report.code}: ${report.message}`);
+      logChain(report);
+      log(`  до збою: ${report.breadcrumbs.map(({ operation, ok }) => `${operation}${ok ? "" : " ✗"}`).join(", ") || "—"}`);
+      console.error(report.error);
     },
   });
   setMounted(true);
@@ -258,7 +281,18 @@ exportButton.addEventListener("click", async () => {
     return;
   }
 
-  const exportedFile = await editorHandle.exportDocument();
+  let exportedFile: File;
+
+  try {
+    exportedFile = await editorHandle.exportDocument();
+  } catch (error) {
+    // The host called it, so the failure comes back to it as a rejection, not through onError.
+    const failure = describeFailure(error);
+
+    log(`експорт не вдався: ${failure.message}`);
+    logChain(failure);
+    return;
+  }
 
   setCurrentFile(exportedFile, "export");
   log(`хост отримав файл ${exportedFile.name}, ${exportedFile.size} байт`);
@@ -276,7 +310,10 @@ splitButton.addEventListener("click", async () => {
     partList.forEach(downloadFile);
   } catch (error) {
     // A user's own file may have fewer than 3 pages for the fixed ranges above.
-    log(`headless-поділ не вдався: ${error instanceof Error ? error.message : String(error)}`);
+    const failure = describeFailure(error);
+
+    log(`headless-поділ не вдався: ${failure.message}`);
+    logChain(failure);
   }
 });
 

@@ -1,6 +1,7 @@
 /**
  * Why an engine refused to open a file or apply a primitive: a stable code plus fields that are safe to send
  * to the host's monitoring. Never the document's text: `scripts` says which writing systems the text used.
+ * An engine's error carries it as `failure`, and as the `fault` every layer's error has (see `fault.ts`).
  */
 export type EngineFailureReason =
   /** No face has a glyph for some of the text: not the document's, the standard one or the catalogue's. */
@@ -29,15 +30,4 @@ export interface EngineFailure {
   font?: string;
   /** Writing systems in the text that failed, e.g. ["latin", "cyrillic"]. */
   scripts?: string[];
-}
-
-/** Engines throw an `Error` with a `failure` field; this reads it back without knowing which engine threw. */
-export function engineFailureOf(error: unknown): EngineFailure | null {
-  if (typeof error !== "object" || error === null || !("failure" in error)) return null;
-
-  const { failure } = error;
-
-  if (typeof failure !== "object" || failure === null || !("reason" in failure)) return null;
-
-  return typeof failure.reason === "string" ? (failure as EngineFailure) : null;
 }

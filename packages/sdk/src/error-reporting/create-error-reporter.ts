@@ -1,0 +1,64 @@
+import { editorOperationCatalog, type ReportError } from "@editor/editor/shared/error-reporting/editor-operation";
+import type { Breadcrumb, EditorErrorReport } from "../contract/editor";
+import { describeFailure } from "./describe-failure";
+
+/** Enough to see what led up to a failure, small enough to send with every report. */
+const BREADCRUMB_LIMIT = 30;
+
+export interface ErrorReporter {
+  reportError: ReportError;
+  /** Notes an operation that succeeded, for the breadcrumbs of a later report. */
+  recordSuccess(operation: Breadcrumb["operation"], facts?: Breadcrumb["facts"]): void;
+}
+
+interface ErrorReporterOptions {
+  onError(report: EditorErrorReport): void;
+  /** Milliseconds since the editor was mounted, to date the breadcrumbs. */
+  now(): number;
+}
+
+/**
+ * The one sink of an editor instance. Turns each failure into the host's report, adds the breadcrumbs, and sends
+ * an error at most once: it bubbles up from the owner that reported it to `runAction`, which reports it again.
+ */
+export function createErrorReporter({ onError, now }: ErrorReporterOptions): ErrorReporter {
+  const reportedSet = new WeakSet<object>();
+  const breadcrumbList: Breadcrumb[] = [];
+
+  const record = (breadcrumb: Breadcrumb) => {
+    breadcrumbList.push(breadcrumb);
+
+    if (breadcrumbList.length > BREADCRUMB_LIMIT) breadcrumbList.shift();
+  };
+
+  return {
+    reportError: (error, { operation, facts = {} }) => {
+      if (typeof error === "object" && error !== null) {
+        if (reportedSet.has(error)) return;
+
+        reportedSet.add(error);
+      }
+
+      const { severity, description } = editorOperationCatalog[operation];
+      const failure = describeFailure(error, description);
+      const report: EditorErrorReport = {
+        ...failure,
+        operation,
+        severity,
+        message: `${description} failed: ${failure.message}`,
+        facts: { ...facts, ...failure.facts },
+        breadcrumbs: [...breadcrumbList],
+      };
+
+      record({ operation, ok: false, facts, msSinceMount: now() });
+
+      try {
+        onError(report);
+      } catch (hostError) {
+        // The host's own handler failed: it is the host's bug, and must not turn into another editor failure.
+        console.error("Host onError failed", hostError);
+      }
+    },
+    recordSuccess: (operation, facts = {}) => record({ operation, ok: true, facts, msSinceMount: now() }),
+  };
+}

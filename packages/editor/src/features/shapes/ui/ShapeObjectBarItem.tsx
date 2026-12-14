@@ -2,6 +2,7 @@ import type { ShapeKind, ShapePatch } from "@editor/document/model/primitive";
 import { isClosedShape } from "@editor/geometry/shape-path";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useRunAction } from "@/shared/error-reporting/use-run-action";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { restyleShape } from "../model/commit-shape";
 import { ShapeKindSwitch, ShapeStyleControls } from "./ShapeStyleControls";
@@ -13,13 +14,14 @@ const OPEN_KIND_LIST: ShapeKind[] = ["line", "arrow"];
 export function ShapeObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   const applyChange = useApplyChange();
   const track = useTrack();
+  const runAction = useRunAction();
 
   if (pageObject.type !== "shape") {
     return null;
   }
 
   const restyle = (patch: ShapePatch) =>
-    void restyleShape({ commitChange: applyChange, track }, { pageId, objectId: pageObject.id, patch });
+    runAction(restyleShape({ commitChange: applyChange, track }, { pageId, objectId: pageObject.id, patch }));
 
   return (
     <>

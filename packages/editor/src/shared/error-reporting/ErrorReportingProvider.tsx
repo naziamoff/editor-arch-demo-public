@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { ReportError } from "./editor-error";
+import type { ReportError } from "./editor-operation";
 
 const ReportErrorContext = createContext<ReportError | null>(null);
 

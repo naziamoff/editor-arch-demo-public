@@ -8,6 +8,7 @@ import type { DocumentPrimitive } from "@editor/document/model/primitive";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import { readPageContent } from "@editor/engine-writer/content-stream-io";
 import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
+import { describeFailure } from "./error-reporting/describe-failure";
 
 // The core keeps the document and its history; the writer only sets text and paints. These check the two together,
 // as the sdk wires them, on the bundled sample: three pages, each with one 20 pt run "Sample page N".
@@ -217,9 +218,30 @@ describe("document session with the real writer", () => {
         { kind: "edit-text-object", pageId: "page-1", objectId, text: "Changed" },
         { kind: "insert-text-object", pageId: "page-2", position: { x: 40, y: 100 }, text: "Привіт", fontSize: 14 },
       ]),
-    ).rejects.toMatchObject({ failure: { reason: "font-unavailable" } });
+    ).rejects.toMatchObject({
+      fault: { layer: "document", code: "page-rebuild-failed" },
+      cause: { failure: { reason: "font-unavailable" } },
+    });
 
     expect(session.getSnapshot()).toBe(snapshotBefore);
     expect(await pageContent(await session.exportBytes(), 0)).toBe(original);
+  });
+
+  it("rejects with the chain down to why the font was missing, which the host reads as one failure", async () => {
+    const session = await openSampleSession();
+    const error = await session
+      .applyChange(applyList, [
+        { kind: "insert-text-object", pageId: "page-2", position: { x: 40, y: 100 }, text: "Привіт", fontSize: 14 },
+      ])
+      .catch((rejection: unknown) => rejection);
+    const failure = describeFailure(error);
+
+    expect(failure.code).toBe("font-unavailable");
+    expect(failure.chain).toMatchObject([
+      { origin: "ours", layer: "document", code: "page-rebuild-failed", facts: { pageIndex: 1 } },
+      { origin: "ours", layer: "engine", code: "font-unavailable", facts: { scripts: "cyrillic" } },
+      { origin: "foreign", code: "Error", message: "the writer was opened without a font loader" },
+    ]);
+    expect(JSON.stringify(failure.chain)).not.toContain("Привіт");
   });
 });
