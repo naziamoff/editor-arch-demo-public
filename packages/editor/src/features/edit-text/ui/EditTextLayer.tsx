@@ -12,6 +12,7 @@ import { useText } from "@/shared/i18n/use-text";
 import { availableLineWidth } from "@/shared/lib/wrap-text-to-lines";
 import { TextCover } from "@/shared/ui/TextCover";
 import { EVENTS, editTextEvents } from "../config/events";
+import { editTextTexts } from "../config/texts";
 import { commitTextEdit } from "../model/commit-edit";
 import type { EditTextTarget } from "../model/edit-text-store";
 import { useEditTextStore } from "./use-edit-text-store";
@@ -30,7 +31,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
   const [committingList, holdUntilPainted] = usePendingList<CommittingEdit>();
   const pageIndex = usePageIndex(pageId);
   const track = useTrack(editTextEvents);
-  const text = useText();
+  const text = useText(editTextTexts);
   const activatedObject = useActivatedObject();
   const processedActivationRef = useRef<typeof activatedObject>(null);
 

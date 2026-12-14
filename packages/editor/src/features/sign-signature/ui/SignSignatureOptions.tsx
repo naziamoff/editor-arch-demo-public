@@ -1,10 +1,11 @@
 import { useEffect } from "react";
-import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import { SavedSignaturePreview } from "@/entities/signature/ui/SavedSignaturePreview";
 import { SignatureDialog } from "@/entities/signature/ui/SignatureDialog";
+import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import { useText } from "@/shared/i18n/use-text";
-import styles from "./SignSignatureOptions.module.scss";
+import { signSignatureTexts } from "../config/texts";
 import { useSavedSignature, useSavedSignatureStore } from "./use-saved-signature";
+import styles from "./SignSignatureOptions.module.scss";
 
 const SOURCE_LIST = ["draw", "type", "upload"] as const;
 
@@ -17,7 +18,7 @@ export function SignSignatureOptions() {
   const saved = useSavedSignature((state) => state.saved);
   const isDialogOpen = useSavedSignature((state) => state.isDialogOpen);
   const { deactivateTool } = useToolActions();
-  const text = useText();
+  const text = useText(signSignatureTexts);
 
   useEffect(() => {
     if (store.getState().saved === null) store.getState().openDialog();
@@ -37,8 +38,8 @@ export function SignSignatureOptions() {
       </button>
       <SignatureDialog
         isOpen={isDialogOpen}
-        titleKey="signature.dialogTitle"
-        typePlaceholderKey="signature.typePlaceholder"
+        title={text("signSignature.dialogTitle")}
+        typePlaceholder={text("signSignature.typePlaceholder")}
         sourceList={SOURCE_LIST}
         onUse={(result) => store.getState().save(result)}
         onClose={handleClose}

@@ -1,9 +1,11 @@
 import { TextAaIcon } from "@phosphor-icons/react";
 import { NumberField } from "@editor/ui-kit/NumberField";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
+import { sharedTexts } from "@/shared/config/texts";
 import { useLocale } from "@/shared/i18n/TextProvider";
 import { useText } from "@/shared/i18n/use-text";
 import { DATE_FORMAT_LIST, FONT_SIZE_PRESET_LIST, MAX_FONT_SIZE, MIN_FONT_SIZE } from "../config/date-format";
+import { signDateTexts } from "../config/texts";
 import { formatDate } from "../model/format-date";
 import { useSignDateSettings, useSignDateSettingsStore } from "./use-sign-date-settings";
 import { useToday } from "./use-today";
@@ -14,7 +16,8 @@ export function SignDateOptions() {
   const { change } = useSignDateSettingsStore().getState();
   const locale = useLocale();
   const today = useToday();
-  const text = useText();
+  const text = useText(signDateTexts);
+  const sharedText = useText(sharedTexts);
 
   return (
     <>
@@ -35,7 +38,7 @@ export function SignDateOptions() {
         min={MIN_FONT_SIZE}
         max={MAX_FONT_SIZE}
         presetList={FONT_SIZE_PRESET_LIST}
-        presetListLabel={text("numberField.presets")}
+        presetListLabel={sharedText("numberField.presets")}
         leadIcon={<TextAaIcon />}
         onChange={(fontSize) => change({ fontSize })}
       />

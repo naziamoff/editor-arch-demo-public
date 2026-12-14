@@ -3,11 +3,12 @@ import { ToolbarButton } from "@editor/ui-kit/ToolbarButton";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useViewportActions } from "@/entities/viewport/ui/use-viewport-actions";
 import { useText } from "@/shared/i18n/use-text";
+import { zoomTexts } from "../config/texts";
 
 export function ZoomControls() {
   const scale = useScale();
   const { zoomIn, zoomOut, resetZoom } = useViewportActions();
-  const text = useText();
+  const text = useText(zoomTexts);
 
   return (
     <>

@@ -3,6 +3,7 @@ import { ToolbarDivider } from "@editor/ui-kit/ToolbarGroup";
 import { useText } from "@/shared/i18n/use-text";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
 import { DRAW_COLOR_LIST } from "../config/draw-config";
+import { drawTexts } from "../config/texts";
 import { DrawModeSwitch } from "./DrawModeSwitch";
 import { InkSizeControls } from "./InkStyleControls";
 import { useDrawSettings, useDrawSettingsStore } from "./use-draw-settings";
@@ -12,7 +13,7 @@ export function DrawOptions() {
   const { change } = useDrawSettingsStore().getState();
   const settings = useDrawSettings();
   const pickerText = useColorPickerText();
-  const text = useText();
+  const text = useText(drawTexts);
 
   return (
     <>

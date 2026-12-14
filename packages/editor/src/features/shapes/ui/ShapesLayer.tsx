@@ -9,6 +9,7 @@ import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
 import { shapesEvents } from "../config/events";
+import { shapesTexts } from "../config/texts";
 import { buildShapeFields, clickEnds, constrainEnd } from "../model/build-shape";
 import { commitShape } from "../model/commit-shape";
 import { SHAPES_TOOL_ID } from "./shapes-tool-id";
@@ -32,7 +33,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
   const pageIndex = usePageIndex(pageId);
   const track = useTrack(shapesEvents);
   const scale = useScale();
-  const text = useText();
+  const text = useText(shapesTexts);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [hoverPoint, setHoverPoint] = useState<Point | null>(null);
 

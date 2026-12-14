@@ -25,6 +25,7 @@ import type { Locale } from "@/shared/i18n/text-dictionary";
 import { DesktopSurface } from "@/surfaces/desktop/ui/DesktopSurface";
 import { MobileSurface } from "@/surfaces/mobile/ui/MobileSurface";
 import { PAGE_OBJECT_TYPE_REGISTRY } from "../config/page-object-type-registry";
+import { TEXT_DICTIONARY } from "../config/text-dictionary";
 import styles from "./EditorApp.module.scss";
 
 const MOBILE_MAX_WIDTH = 560;
@@ -53,7 +54,7 @@ export function EditorApp({ session, renderPage, locale, enabledFeatureMap, emit
   return (
     <ErrorReportingProvider reportError={reportError}>
       <AnalyticsProvider emitEvent={emitEvent}>
-        <TextProvider locale={locale}>
+        <TextProvider locale={locale} dictionary={TEXT_DICTIONARY}>
           <DocumentSessionProvider session={session}>
             <PageObjectTypeRegistryProvider registry={PAGE_OBJECT_TYPE_REGISTRY}>
               <RendererProvider renderPage={renderPage}>

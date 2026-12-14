@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Point, SignatureStroke } from "@editor/document/model/primitive";
 import { inkPathData } from "@editor/geometry/ink-path";
 import { useText } from "@/shared/i18n/use-text";
+import { signatureTexts } from "../config/texts";
 import { drawingFromStrokes } from "../model/build-drawing";
 import { DEFAULT_SIGNATURE_COLOR, PAD_STROKE_WIDTH } from "../model/signature-config";
 import type { SignatureResult } from "../model/signature-result";
@@ -17,7 +18,7 @@ interface DrawPadProps {
 
 /** Sign with the mouse, a finger or a pen. Lines are smoothed as the draw tool smooths them, and kept as vectors. */
 export function DrawPad({ onChange }: DrawPadProps) {
-  const text = useText();
+  const text = useText(signatureTexts);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [strokeList, setStrokeList] = useState<SignatureStroke[]>([]);
   const [color, setColor] = useState(DEFAULT_SIGNATURE_COLOR);

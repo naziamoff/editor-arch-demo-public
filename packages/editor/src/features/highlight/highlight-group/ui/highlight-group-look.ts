@@ -1,6 +1,9 @@
 import { HighlighterIcon } from "@phosphor-icons/react";
 import type { ToolGroupLook } from "@/shared/config/tool-look";
-import type { TextKey } from "@/shared/i18n/text-dictionary";
+import type { TextKeyOf } from "@/shared/i18n/text-dictionary";
+import { highlightGroupTexts } from "../config/texts";
+
+type HighlightGroupTextKey = TextKeyOf<typeof highlightGroupTexts>;
 
 /**
  * Highlight text and highlight area are two modes behind one toolbar button. The group folder itself holds no code,
@@ -8,7 +11,7 @@ import type { TextKey } from "@/shared/i18n/text-dictionary";
  */
 export const HIGHLIGHT_GROUP_ID = "highlight";
 
-export const HIGHLIGHT_GROUP_LOOK: ToolGroupLook = {
+export const HIGHLIGHT_GROUP_LOOK: ToolGroupLook<HighlightGroupTextKey> = {
   labelKey: "highlight.toolLabel",
   descriptionKey: "highlight.toolDescription",
   modeLabelKey: "highlight.modeLabel",
@@ -17,6 +20,6 @@ export const HIGHLIGHT_GROUP_LOOK: ToolGroupLook = {
   shortcutKey: "U",
 };
 
-export const HIGHLIGHT_TEXT_MODE_LABEL_KEY: TextKey = "highlight.textMode";
+export const HIGHLIGHT_TEXT_MODE_LABEL_KEY: HighlightGroupTextKey = "highlight.textMode";
 
-export const HIGHLIGHT_AREA_MODE_LABEL_KEY: TextKey = "highlight.areaMode";
+export const HIGHLIGHT_AREA_MODE_LABEL_KEY: HighlightGroupTextKey = "highlight.areaMode";

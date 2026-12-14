@@ -8,6 +8,7 @@ import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
 import { signSignatureEvents } from "../config/events";
+import { signSignatureTexts } from "../config/texts";
 import { commitSignature, SIGNATURE_HEIGHT } from "../model/commit-signature";
 import { SIGN_SIGNATURE_TOOL_ID } from "./sign-signature-tool-id";
 import { useSavedSignature } from "./use-saved-signature";
@@ -22,7 +23,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
   const pageIndex = usePageIndex(pageId);
   const track = useTrack(signSignatureEvents);
   const scale = useScale();
-  const text = useText();
+  const text = useText(signSignatureTexts);
 
   if (!isActive || saved === null) return null;
 

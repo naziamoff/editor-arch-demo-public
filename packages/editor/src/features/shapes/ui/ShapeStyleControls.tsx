@@ -5,6 +5,7 @@ import { CornerRadiusIcon, StrokeWidthIcon } from "@editor/ui-kit/FieldIcons";
 import { NumberField } from "@editor/ui-kit/NumberField";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
 import { ToolbarDivider } from "@editor/ui-kit/ToolbarGroup";
+import { sharedTexts } from "@/shared/config/texts";
 import { useText } from "@/shared/i18n/use-text";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
 import {
@@ -13,6 +14,7 @@ import {
   STROKE_WIDTH_PRESET_LIST,
   STROKE_WIDTH_RANGE,
 } from "../config/shape-config";
+import { shapesTexts } from "../config/texts";
 import { ShapeKindIcon } from "./ShapeKindIcon";
 
 interface ShapeKindSwitchProps {
@@ -22,7 +24,7 @@ interface ShapeKindSwitchProps {
 }
 
 export function ShapeKindSwitch({ kindList, shapeKind, onChange }: ShapeKindSwitchProps) {
-  const text = useText();
+  const text = useText(shapesTexts);
 
   return (
     <SegmentedControl
@@ -42,10 +44,11 @@ interface ShapeStyleControlsProps {
 
 /** Fill (closed shapes only), stroke, stroke width and corner radius (rectangles only): the same in the tool and the bar. */
 export function ShapeStyleControls({ shapeKind, style, onChange }: ShapeStyleControlsProps) {
-  const text = useText();
+  const text = useText(shapesTexts);
   const fillText = useColorPickerText(true);
   const strokeText = useColorPickerText();
-  const presetListLabel = text("numberField.presets");
+  const sharedText = useText(sharedTexts);
+  const presetListLabel = sharedText("numberField.presets");
 
   return (
     <>

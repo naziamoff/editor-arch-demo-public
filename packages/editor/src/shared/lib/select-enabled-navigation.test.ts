@@ -6,9 +6,9 @@ import { selectEnabledNavigation } from "./select-enabled-navigation";
 import { featureIdListOf } from "./testing/feature-id-list-of";
 
 const Icon = () => null;
-const look: ToolLook = { labelKey: "toolbar.select", descriptionKey: "toolbar.selectDescription", Icon, color: "#000" };
-const groupLook: ToolGroupLook = { ...look, modeLabelKey: "toolbar.tools" };
-const blockOf = (id: string): FunctionalDefinition => ({ id, labelKey: "toolbar.tools", descriptionKey: "toolbar.view", Icon, color: "#000", ink: "#000" });
+const look: ToolLook = { labelKey: "tool.label", descriptionKey: "tool.description", Icon, color: "#000" };
+const groupLook: ToolGroupLook = { ...look, modeLabelKey: "group.modeLabel" };
+const blockOf = (id: string): FunctionalDefinition => ({ id, labelKey: "block.label", descriptionKey: "block.description", Icon, color: "#000", ink: "#000" });
 const EDIT_FUNCTIONAL = blockOf("edit");
 const SIGN_FUNCTIONAL = blockOf("sign");
 
@@ -22,8 +22,8 @@ const navigation: FunctionalEntry[] = [
         id: "highlight",
         look: groupLook,
         modeList: [
-          { feature: { id: "highlight-text", tool: {} }, labelKey: "toolbar.changes" },
-          { feature: { id: "highlight-area", tool: {} }, labelKey: "toolbar.view" },
+          { feature: { id: "highlight-text", tool: {} }, labelKey: "mode.text" },
+          { feature: { id: "highlight-area", tool: {} }, labelKey: "mode.area" },
         ],
       },
     ],

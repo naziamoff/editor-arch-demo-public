@@ -6,6 +6,7 @@ import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
 import { drawEvents } from "../config/events";
+import { drawTexts } from "../config/texts";
 import { restyleInk } from "../model/commit-ink";
 import { InkSizeControls } from "./InkStyleControls";
 
@@ -14,7 +15,7 @@ export function InkObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   const applyChange = useApplyChange();
   const track = useTrack(drawEvents);
   const pickerText = useColorPickerText();
-  const text = useText();
+  const text = useText(drawTexts);
 
   if (pageObject.type !== "ink") {
     return null;
