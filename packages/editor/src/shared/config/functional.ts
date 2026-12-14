@@ -1,10 +1,13 @@
-import { PencilSimpleLineIcon, SignatureIcon } from "@phosphor-icons/react";
 import type { TextKey } from "../i18n/text-dictionary";
-import type { FunctionalId } from "./functional-id";
 import type { ToolIcon } from "./tool-look";
 
+/**
+ * A block of tools: an item in the rail, with the tools the toolbar shows while it is active. Which blocks the editor
+ * has is the functional entity's (`entities/functional/config/functional-list.ts`); which of them a surface shows,
+ * and with which tools, is the surface's navigation.
+ */
 export interface FunctionalDefinition {
-  id: FunctionalId;
+  id: string;
   labelKey: TextKey;
   /** The rail's tooltip: what the block is for. */
   descriptionKey: TextKey;
@@ -17,22 +20,3 @@ export interface FunctionalDefinition {
   /** First-time hint under the toolbar; Edit, the block the editor opens in, has none. */
   hint?: { titleKey: TextKey; textKey: TextKey };
 }
-
-export const EDIT_FUNCTIONAL: FunctionalDefinition = {
-  id: "edit",
-  labelKey: "functional.edit.label",
-  descriptionKey: "functional.edit.description",
-  Icon: PencilSimpleLineIcon,
-  color: "#774FFF",
-  ink: "#6440F0",
-};
-
-export const SIGN_FUNCTIONAL: FunctionalDefinition = {
-  id: "sign",
-  labelKey: "functional.sign.label",
-  descriptionKey: "functional.sign.description",
-  Icon: SignatureIcon,
-  color: "#4C70E6",
-  ink: "#3555D1",
-  hint: { titleKey: "functional.sign.hintTitle", textKey: "functional.sign.hint" },
-};

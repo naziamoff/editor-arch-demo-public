@@ -1,5 +1,5 @@
 import { useStore } from "zustand";
-import type { FunctionalId } from "@/shared/config/functional-id";
+import type { FunctionalId } from "../model/functional-store";
 import { useFunctionalStore } from "./FunctionalStoreProvider";
 
 /** The block whose first-time hint is showing, or null. */

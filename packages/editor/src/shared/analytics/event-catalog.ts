@@ -89,7 +89,7 @@ export const eventCatalog = defineCatalog({
   functional: {
     switched: {
       when: "користувач перейшов до іншого блоку інструментів (панеллю навігації чи перемикачем на mobile)",
-      payload: { from: ["edit", "sign"], to: ["edit", "sign"] },
+      payload: { from: "string", to: "string" },
     },
   },
   signDate: {
