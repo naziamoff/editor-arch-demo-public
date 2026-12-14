@@ -9,6 +9,7 @@ import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeReg
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
+import { resizeObjectEvents } from "../config/events";
 import { handleListFor, resizeTurnedFrame, type ResizeHandle } from "../model/resize-frame";
 import { resizeObject } from "../model/resize-object";
 import { ResizeHandles } from "./ResizeHandles";
@@ -23,7 +24,7 @@ function isSameFrame(a: ObjectFrame, b: ObjectFrame): boolean {
  */
 export function useObjectResize({ pageId, pageObject, isSelected }: ObjectInteractionOptions): ObjectInteraction {
   const commitChange = useCommitChange();
-  const track = useTrack();
+  const track = useTrack(resizeObjectEvents);
   const pageIndex = usePageIndex(pageId);
   const scale = useScale();
   const bounds = useObjectBounds(pageId, pageObject.id);

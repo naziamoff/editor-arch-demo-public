@@ -3,11 +3,12 @@ import { measureCharOffsets } from "@/entities/document/lib/measure-char-offsets
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
-import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { usePresetColor } from "@/entities/tool-preset/ui/use-preset-color";
 import { usePresetColorIndex } from "@/entities/tool-preset/ui/use-preset-color-index";
+import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
+import { highlightTextEvents } from "../config/events";
 import { commitHighlightText } from "../model/commit-highlight-text";
 import { CARET_START_TOLERANCE, caretAt, toSelectionRectList, toTextRunList, type TextCaret } from "../model/text-range";
 import { HIGHLIGHT_TEXT_TOOL_ID } from "./highlight-text-tool-id";
@@ -23,7 +24,7 @@ export function HighlightTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const page = useDocumentValue((snapshot) => snapshot.pageById[pageId]);
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const track = useTrack(highlightTextEvents);
   const color = usePresetColor("highlighter");
   const colorIndex = usePresetColorIndex("highlighter");
   const [selection, setSelection] = useState<Selection | null>(null);

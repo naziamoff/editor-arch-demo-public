@@ -104,12 +104,13 @@ module.exports = {
       from: { path: "^packages/sdk/src/headless\\.ts$" },
       to: { path: "(node_modules/react|^packages/(editor|ui-kit|engine/reader-pdfjs)/)", reachable: true },
     },
+    // app is the root of the editor's assembly: it may import every layer below it, features included, because
+    // what concerns all slices together (the event catalog, the dictionary, the object type registry) is merged there.
     forbidLayerImport("shared", ["entities", "features", "widgets", "surfaces", "app"]),
     forbidLayerImport("entities", ["features", "widgets", "surfaces", "app"]),
     forbidLayerImport("features", ["widgets", "surfaces", "app"]),
     forbidLayerImport("widgets", ["features", "surfaces", "app"]),
     forbidLayerImport("surfaces", ["app"]),
-    forbidLayerImport("app", ["features", "widgets"]),
     {
       name: "slice-group-has-no-code",
       comment: "Папка-група лише об'єднує слайси: спільний код групи йде в entity чи shared, а не в саму папку.",

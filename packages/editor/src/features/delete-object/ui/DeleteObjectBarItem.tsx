@@ -8,6 +8,7 @@ import { useSelectionActions } from "@/entities/selection/ui/use-selection-actio
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
+import { deleteObjectEvents } from "../config/events";
 import { deleteObject } from "../model/delete-object";
 import { isDeleteShortcut } from "../model/is-delete-shortcut";
 
@@ -16,7 +17,7 @@ export function DeleteObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) 
   const { clearSelection } = useSelectionActions();
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const track = useTrack(deleteObjectEvents);
   const text = useText();
   const objectId = pageObject.id;
 

@@ -9,6 +9,7 @@ import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
 import { useLocale } from "@/shared/i18n/TextProvider";
 import { useText } from "@/shared/i18n/use-text";
+import { signDateEvents } from "../config/events";
 import { commitDate } from "../model/commit-date";
 import { formatDate } from "../model/format-date";
 import { SIGN_DATE_TOOL_ID } from "./sign-date-tool-id";
@@ -33,7 +34,7 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
   const settings = useSignDateSettings();
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const track = useTrack(signDateEvents);
   const scale = useScale();
   const locale = useLocale();
   const today = useToday();

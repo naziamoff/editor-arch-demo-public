@@ -5,13 +5,14 @@ import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
+import { drawEvents } from "../config/events";
 import { restyleInk } from "../model/commit-ink";
 import { InkSizeControls } from "./InkStyleControls";
 
 /** The selected drawing's colour, thickness and opacity: each change is one undo step. The brush stays. */
 export function InkObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   const applyChange = useApplyChange();
-  const track = useTrack();
+  const track = useTrack(drawEvents);
   const pickerText = useColorPickerText();
   const text = useText();
 

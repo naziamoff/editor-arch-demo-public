@@ -1,10 +1,10 @@
 import type { CommitChange } from "@/entities/document/model/commit-change";
-import { EDITOR_EVENTS, type Track } from "@/shared/analytics/event-catalog";
+import { EVENTS, type EventTrack } from "../config/events";
 import { highlightTextChange, type HighlightTextPayload } from "./highlight-text-change";
 
 interface CommitHighlightTextDeps {
   commitChange: CommitChange;
-  track: Track;
+  track: EventTrack;
 }
 
 export async function commitHighlightText(
@@ -13,5 +13,5 @@ export async function commitHighlightText(
   analytics: { pageIndex: number; colorIndex: number },
 ) {
   await commitChange(highlightTextChange, payload);
-  track(EDITOR_EVENTS.highlight.textAdded, { ...analytics, lineCount: payload.rectList.length });
+  track(EVENTS.highlight.textAdded, { ...analytics, lineCount: payload.rectList.length });
 }

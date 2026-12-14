@@ -1,9 +1,9 @@
+import type { EventMap } from "@editor/editor/app/config/event-catalog";
 import type { EventCatalogEntry } from "@editor/editor/shared/analytics/define-catalog";
-import type { EventMap } from "@editor/editor/shared/analytics/event-catalog";
 import type { EnabledFeatureMap } from "@editor/editor/shared/config/feature-definition";
-import type { EngineFailureReason } from "@editor/engine-contract/engine-failure";
 import type { EditorErrorCode, ErrorContext, ErrorSeverity } from "@editor/editor/shared/error-reporting/editor-error";
 import type { Locale } from "@editor/editor/shared/i18n/text-dictionary";
+import type { EngineFailureReason } from "@editor/engine-contract/engine-failure";
 
 export type { FieldSpec } from "@editor/editor/shared/analytics/define-catalog";
 export type { EditorErrorCode, ErrorContext, ErrorSeverity } from "@editor/editor/shared/error-reporting/editor-error";
