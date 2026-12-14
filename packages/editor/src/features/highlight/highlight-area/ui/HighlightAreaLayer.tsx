@@ -1,12 +1,13 @@
 import { useState, type PointerEvent } from "react";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
-import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { usePresetColor } from "@/entities/tool-preset/ui/use-preset-color";
 import { usePresetColorIndex } from "@/entities/tool-preset/ui/use-preset-color-index";
+import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { PageLayerProps, PagePoint } from "@/shared/config/feature-definition";
 import { toRect } from "@/shared/lib/rect";
+import { highlightAreaEvents } from "../config/events";
 import { buildHighlightAreaPayload } from "../model/build-highlight-area-payload";
 import { commitHighlightArea } from "../model/commit-highlight-area";
 import { HIGHLIGHT_AREA_TOOL_ID } from "./highlight-area-tool-id";
@@ -21,7 +22,7 @@ export function HighlightAreaLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(HIGHLIGHT_AREA_TOOL_ID);
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const track = useTrack(highlightAreaEvents);
   const color = usePresetColor("highlighter");
   const colorIndex = usePresetColorIndex("highlighter");
   const [drag, setDrag] = useState<Drag | null>(null);

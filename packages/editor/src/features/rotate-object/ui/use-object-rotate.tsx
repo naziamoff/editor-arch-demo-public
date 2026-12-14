@@ -7,8 +7,9 @@ import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeReg
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
-import { pointerAngle, rotationAt } from "../model/rotation-angle";
+import { rotateObjectEvents } from "../config/events";
 import { rotateObject } from "../model/rotate-object";
+import { pointerAngle, rotationAt } from "../model/rotation-angle";
 import { RotateHandle } from "./RotateHandle";
 
 /**
@@ -17,7 +18,7 @@ import { RotateHandle } from "./RotateHandle";
  */
 export function useObjectRotate({ pageId, pageObject, isSelected }: ObjectInteractionOptions): ObjectInteraction {
   const commitChange = useCommitChange();
-  const track = useTrack();
+  const track = useTrack(rotateObjectEvents);
   const pageIndex = usePageIndex(pageId);
   const scale = useScale();
   const bounds = useObjectBounds(pageId, pageObject.id);

@@ -3,10 +3,11 @@ import type { Point } from "@editor/document/model/primitive";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { InkGraphic } from "@/entities/page-object/ui/InkGraphic";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
-import { InkGraphic } from "@/entities/page-object/ui/InkGraphic";
+import { drawEvents } from "../config/events";
 import { appendPoint, buildInkFields } from "../model/build-stroke";
 import { commitInk, eraseInk } from "../model/commit-ink";
 import { findInkAt } from "../model/find-ink-at";
@@ -28,7 +29,7 @@ export function DrawLayer({ pageId, toPagePoint }: PageLayerProps) {
   const objectList = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.objectList);
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const track = useTrack(drawEvents);
   // The stroke lives in a ref while drawing; the preview catches up once per frame.
   const strokeRef = useRef<Point[] | null>(null);
   const frameRef = useRef<number | null>(null);

@@ -3,8 +3,8 @@ import { useFunctionalStore } from "@/entities/functional/ui/FunctionalStoreProv
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
-import { EDITOR_EVENTS } from "@/shared/analytics/event-catalog";
 import type { FunctionalDefinition } from "@/shared/config/functional";
+import { EVENTS, functionalRailEvents } from "../config/events";
 
 /**
  * Goes to another block of tools. The active tool belongs to the block being left, so it goes back to Select, and
@@ -14,7 +14,7 @@ export function useSwitchFunctional() {
   const store = useFunctionalStore();
   const { deactivateTool } = useToolActions();
   const { clearSelection } = useSelectionActions();
-  const track = useTrack();
+  const track = useTrack(functionalRailEvents);
 
   return useCallback(
     ({ id: functionalId, hint }: FunctionalDefinition) => {
@@ -25,7 +25,7 @@ export function useSwitchFunctional() {
       deactivateTool();
       clearSelection();
       store.getState().switchFunctional(functionalId, { hasHint: hint !== undefined });
-      track(EDITOR_EVENTS.functional.switched, { from, to: functionalId });
+      track(EVENTS.functional.switched, { from, to: functionalId });
     },
     [store, deactivateTool, clearSelection, track],
   );

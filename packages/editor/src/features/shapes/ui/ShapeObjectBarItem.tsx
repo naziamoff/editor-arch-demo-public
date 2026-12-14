@@ -3,6 +3,7 @@ import { isClosedShape } from "@editor/geometry/shape-path";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
+import { shapesEvents } from "../config/events";
 import { restyleShape } from "../model/commit-shape";
 import { ShapeKindSwitch, ShapeStyleControls } from "./ShapeStyleControls";
 
@@ -12,7 +13,7 @@ const OPEN_KIND_LIST: ShapeKind[] = ["line", "arrow"];
 /** The selected shape's look: each change is one undo step. The kind switches within its family only. */
 export function ShapeObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   const applyChange = useApplyChange();
-  const track = useTrack();
+  const track = useTrack(shapesEvents);
 
   if (pageObject.type !== "shape") {
     return null;

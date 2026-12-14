@@ -1,10 +1,10 @@
 import type { CommitChange } from "@/entities/document/model/commit-change";
-import { EDITOR_EVENTS, type Track } from "@/shared/analytics/event-catalog";
+import { EVENTS, type EventTrack } from "../config/events";
 import { highlightAreaChange, type HighlightAreaPayload } from "./highlight-area-change";
 
 interface CommitHighlightAreaDeps {
   commitChange: CommitChange;
-  track: Track;
+  track: EventTrack;
 }
 
 /** `colorIndex` is the colour's place in the highlighter palette: the event never carries the colour itself. */
@@ -14,5 +14,5 @@ export async function commitHighlightArea(
   analytics: { pageIndex: number; colorIndex: number },
 ) {
   await commitChange(highlightAreaChange, payload);
-  track(EDITOR_EVENTS.highlight.areaAdded, analytics);
+  track(EVENTS.highlight.areaAdded, analytics);
 }
