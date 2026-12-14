@@ -3,8 +3,9 @@ import { SavedSignaturePreview } from "@/entities/signature/ui/SavedSignaturePre
 import { SignatureDialog } from "@/entities/signature/ui/SignatureDialog";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import { useText } from "@/shared/i18n/use-text";
-import styles from "./SignInitialsOptions.module.scss";
+import { signInitialsTexts } from "../config/texts";
 import { useSavedInitials, useSavedInitialsStore } from "./use-saved-initials";
+import styles from "./SignInitialsOptions.module.scss";
 
 // Initials are short: an uploaded scan of two letters is not worth a tab.
 const SOURCE_LIST = ["draw", "type"] as const;
@@ -19,7 +20,7 @@ export function SignInitialsOptions() {
   const isDialogOpen = useSavedInitials((state) => state.isDialogOpen);
   const isAllPages = useSavedInitials((state) => state.isAllPages);
   const { deactivateTool } = useToolActions();
-  const text = useText();
+  const text = useText(signInitialsTexts);
 
   useEffect(() => {
     if (store.getState().saved === null) store.getState().openDialog();
@@ -51,8 +52,8 @@ export function SignInitialsOptions() {
       </button>
       <SignatureDialog
         isOpen={isDialogOpen}
-        titleKey="signInitials.dialogTitle"
-        typePlaceholderKey="signInitials.typePlaceholder"
+        title={text("signInitials.dialogTitle")}
+        typePlaceholder={text("signInitials.typePlaceholder")}
         sourceList={SOURCE_LIST}
         onUse={(result) => store.getState().save(result)}
         onClose={handleClose}

@@ -1,4 +1,5 @@
 import { useText } from "@/shared/i18n/use-text";
+import { signatureTexts } from "../config/texts";
 import { SIGNATURE_COLOR_LIST } from "../model/signature-config";
 import styles from "./SignatureDialog.module.scss";
 
@@ -8,7 +9,7 @@ interface InkColorSwitchProps {
 }
 
 export function InkColorSwitch({ color, onChange }: InkColorSwitchProps) {
-  const text = useText();
+  const text = useText(signatureTexts);
 
   return (
     <div className={styles.inks} role="radiogroup" aria-label={text("signature.colorLabel")}>

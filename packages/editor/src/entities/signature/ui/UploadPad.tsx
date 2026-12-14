@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import type { SignatureDrawing } from "@editor/document/model/primitive";
-import type { TextKey } from "@/shared/i18n/text-dictionary";
+import type { TextKeyOf } from "@/shared/i18n/text-dictionary";
 import { useText } from "@/shared/i18n/use-text";
-import { SignatureGraphic } from "./SignatureGraphic";
+import { signatureTexts } from "../config/texts";
 import { placedSize } from "../model/build-drawing";
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPE_LIST } from "../model/signature-config";
 import type { SignatureResult } from "../model/signature-result";
+import { SignatureGraphic } from "./SignatureGraphic";
 import { tracePicture } from "./trace-picture";
 import styles from "./SignatureDialog.module.scss";
 
@@ -18,10 +19,10 @@ interface UploadPadProps {
 
 /** A PNG or JPEG of a signature, up to 5 MB: its ink is traced into outlines and shown as it will be placed. */
 export function UploadPad({ onChange }: UploadPadProps) {
-  const text = useText();
+  const text = useText(signatureTexts);
   const inputRef = useRef<HTMLInputElement>(null);
   const [drawing, setDrawing] = useState<SignatureDrawing | null>(null);
-  const [errorKey, setErrorKey] = useState<TextKey | null>(null);
+  const [errorKey, setErrorKey] = useState<TextKeyOf<typeof signatureTexts> | null>(null);
   const [isReading, setIsReading] = useState(false);
 
   useEffect(() => onChange(drawing === null ? null : { drawing, source: "upload" }), [drawing, onChange]);

@@ -2,8 +2,10 @@ import { Fragment } from "react";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeRegistryProvider";
+import { sharedTexts } from "@/shared/config/texts";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
 import { useText } from "@/shared/i18n/use-text";
+import { thumbnailsTexts } from "../config/texts";
 import { THUMBNAIL_WIDTH, toThumbnailScale } from "../lib/thumbnail-scale";
 import styles from "./Thumbnails.module.scss";
 
@@ -15,8 +17,9 @@ interface ThumbnailProps {
 export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
   const page = useDocumentValue((snapshot) => snapshot.pageById[pageId]);
   const renderCount = useRenderCount();
-  const text = useText();
+  const text = useText(thumbnailsTexts);
   const pageObjectTypeOf = usePageObjectTypeOf();
+  const sharedText = useText(sharedTexts);
 
   if (page === undefined) {
     return null;
@@ -61,7 +64,7 @@ export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
         </span>
       </div>
       <span className={styles.renderCount}>
-        {text("pageView.renderCount")}: {renderCount}
+        {sharedText("common.renderCount")}: {renderCount}
       </span>
     </div>
   );

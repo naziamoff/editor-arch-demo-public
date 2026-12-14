@@ -12,6 +12,7 @@ import { isFeatureEnabled, selectEnabledNavigation } from "@/shared/lib/select-e
 import { FunctionalSwitch } from "@/widgets/functional-rail/ui/FunctionalSwitch";
 import { useKeepFunctionalAvailable } from "@/widgets/functional-rail/ui/use-keep-functional-available";
 import { PageView } from "@/widgets/page-view/ui/PageView";
+import { toolbarTexts } from "@/widgets/toolbar/config/texts";
 import { Toolbar } from "@/widgets/toolbar/ui/Toolbar";
 import { mobileFeatureList } from "../lib/feature-list";
 import { mobileNavigation } from "../lib/navigation";
@@ -29,7 +30,7 @@ export function MobileSurface({ enabledFeatureMap }: SurfaceProps) {
     () => selectEnabledNavigation(mobileNavigation, enabledFeatureMap),
     [enabledFeatureMap],
   );
-  const text = useText();
+  const toolbarText = useText(toolbarTexts);
 
   useKeepFunctionalAvailable(functionalList);
 
@@ -44,7 +45,7 @@ export function MobileSurface({ enabledFeatureMap }: SurfaceProps) {
         <FunctionalSwitch functionalList={functionalList} />
         <Toolbar
           functionalList={functionalList}
-          ariaLabel={text("toolbar.tools")}
+          ariaLabel={toolbarText("toolbar.tools")}
           // One capsule on a narrow screen: history comes first, before Select.
           start={isFeatureEnabled(historyFeature, enabledFeatureMap) ? <historyFeature.ToolbarItem /> : undefined}
         />

@@ -16,6 +16,7 @@ import { useText } from "@/shared/i18n/use-text";
 import { availableLineWidth, wrapTextToLines } from "@/shared/lib/wrap-text-to-lines";
 import { TextCover } from "@/shared/ui/TextCover";
 import { EVENTS, addTextTrackedEvents } from "../config/events";
+import { addTextTexts } from "../config/texts";
 import { commitNewText, commitOwnTextEdit } from "../model/commit-text";
 import { buildAddTextPayload, createDraft, type AddTextDraft } from "../model/draft";
 import { ADD_TEXT_TOOL_ID } from "./add-text-tool-id";
@@ -49,7 +50,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const { selectObject, activateObject } = useSelectionActions();
   const pageIndex = usePageIndex(pageId);
   const track = useTrack(addTextTrackedEvents);
-  const text = useText();
+  const text = useText(addTextTexts);
   const [draft, setDraft] = useState<AddTextDraft | null>(null);
   const draftRef = useRef<AddTextDraft | null>(null);
 

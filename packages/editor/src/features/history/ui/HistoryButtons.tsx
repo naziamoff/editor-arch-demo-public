@@ -5,6 +5,7 @@ import { useHistoryActions } from "@/entities/document/ui/use-history-actions";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import { useText } from "@/shared/i18n/use-text";
 import { historyEvents } from "../config/events";
+import { historyTexts } from "../config/texts";
 import { stepHistory } from "../model/step-history";
 
 export function HistoryButtons() {
@@ -12,7 +13,7 @@ export function HistoryButtons() {
   const canRedo = useDocumentValue((snapshot) => snapshot.canRedo);
   const { undo, redo } = useHistoryActions();
   const track = useTrack(historyEvents);
-  const text = useText();
+  const text = useText(historyTexts);
 
   return (
     <>

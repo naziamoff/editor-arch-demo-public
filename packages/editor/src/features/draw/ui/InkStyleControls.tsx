@@ -1,8 +1,10 @@
 import type { InkPatch, InkStyle } from "@editor/document/model/primitive";
 import { OpacityIcon, StrokeWidthIcon } from "@editor/ui-kit/FieldIcons";
 import { NumberField } from "@editor/ui-kit/NumberField";
+import { sharedTexts } from "@/shared/config/texts";
 import { useText } from "@/shared/i18n/use-text";
 import { OPACITY_PRESET_LIST, OPACITY_RANGE, WIDTH_PRESET_LIST, WIDTH_RANGE } from "../config/draw-config";
+import { drawTexts } from "../config/texts";
 
 interface InkSizeControlsProps {
   style: InkStyle;
@@ -13,8 +15,9 @@ interface InkSizeControlsProps {
 
 /** Thickness and opacity: the same in the tool's options and in the selected drawing's bar. */
 export function InkSizeControls({ style, hasOpacity, onChange }: InkSizeControlsProps) {
-  const text = useText();
-  const presetListLabel = text("numberField.presets");
+  const text = useText(drawTexts);
+  const sharedText = useText(sharedTexts);
+  const presetListLabel = sharedText("numberField.presets");
 
   return (
     <>

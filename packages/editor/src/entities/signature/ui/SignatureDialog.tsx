@@ -1,14 +1,15 @@
 import { useCallback, useState } from "react";
 import { Dialog } from "@editor/ui-kit/Dialog";
-import type { TextKey } from "@/shared/i18n/text-dictionary";
+import type { TextKeyOf } from "@/shared/i18n/text-dictionary";
 import { useText } from "@/shared/i18n/use-text";
+import { signatureTexts } from "../config/texts";
 import type { SignatureResult, SignatureSource } from "../model/signature-result";
 import { DrawPad } from "./DrawPad";
 import { TypePad } from "./TypePad";
 import { UploadPad } from "./UploadPad";
 import styles from "./SignatureDialog.module.scss";
 
-const TAB_LABEL_KEY: Record<SignatureSource, TextKey> = {
+const TAB_LABEL_KEY: Record<SignatureSource, TextKeyOf<typeof signatureTexts>> = {
   draw: "signature.tab.draw",
   type: "signature.tab.type",
   upload: "signature.tab.upload",
@@ -16,9 +17,10 @@ const TAB_LABEL_KEY: Record<SignatureSource, TextKey> = {
 
 interface SignatureDialogProps {
   isOpen: boolean;
-  titleKey: TextKey;
+  /** In the caller's words: "Your signature", "Your initials". */
+  title: string;
   /** Shown in the typed styles until something is typed: a name, or initials. */
-  typePlaceholderKey: TextKey;
+  typePlaceholder: string;
   /** The ways to make it, in tab order. */
   sourceList: readonly SignatureSource[];
   onUse: (result: SignatureResult) => void;
@@ -29,8 +31,8 @@ interface SignatureDialogProps {
  * Makes a signature: draw it, type it in a handwriting style, or upload a picture of it. Every way gives vectors,
  * cropped to the ink; "Use" hands them over.
  */
-export function SignatureDialog({ isOpen, titleKey, typePlaceholderKey, sourceList, onUse, onClose }: SignatureDialogProps) {
-  const text = useText();
+export function SignatureDialog({ isOpen, title, typePlaceholder, sourceList, onUse, onClose }: SignatureDialogProps) {
+  const text = useText(signatureTexts);
   const [source, setSource] = useState<SignatureSource>(sourceList[0] ?? "draw");
   const [result, setResult] = useState<SignatureResult | null>(null);
   const handleChange = useCallback((next: SignatureResult | null) => setResult(next), []);
@@ -43,7 +45,7 @@ export function SignatureDialog({ isOpen, titleKey, typePlaceholderKey, sourceLi
   return (
     <Dialog
       isOpen={isOpen}
-      title={text(titleKey)}
+      title={title}
       closeLabel={text("signature.close")}
       onClose={onClose}
       footer={
@@ -80,7 +82,7 @@ export function SignatureDialog({ isOpen, titleKey, typePlaceholderKey, sourceLi
       </div>
       <div id="signature-tab-panel" role="tabpanel" aria-labelledby={`signature-tab-${source}`}>
         {source === "draw" && <DrawPad onChange={handleChange} />}
-        {source === "type" && <TypePad placeholder={text(typePlaceholderKey)} onChange={handleChange} />}
+        {source === "type" && <TypePad placeholder={typePlaceholder} onChange={handleChange} />}
         {source === "upload" && <UploadPad onChange={handleChange} />}
       </div>
     </Dialog>

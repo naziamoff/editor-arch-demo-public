@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useText } from "@/shared/i18n/use-text";
+import { signatureTexts } from "../config/texts";
 import { DEFAULT_SIGNATURE_COLOR, HANDWRITING_STYLE_LIST } from "../model/signature-config";
 import type { SignatureResult } from "../model/signature-result";
 import { InkColorSwitch } from "./InkColorSwitch";
@@ -13,7 +14,7 @@ interface TypePadProps {
 
 /** Type a name and pick one of three handwriting styles; the text is traced into outlines as it is shown. */
 export function TypePad({ placeholder, onChange }: TypePadProps) {
-  const text = useText();
+  const text = useText(signatureTexts);
   const [value, setValue] = useState("");
   const [styleId, setStyleId] = useState(HANDWRITING_STYLE_LIST[0]?.id ?? "");
   const [color, setColor] = useState(DEFAULT_SIGNATURE_COLOR);
