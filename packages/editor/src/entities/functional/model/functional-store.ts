@@ -1,5 +1,8 @@
 import { createStore } from "zustand/vanilla";
-import { DEFAULT_FUNCTIONAL_ID, type FunctionalId } from "@/shared/config/functional-id";
+import { DEFAULT_FUNCTIONAL_ID } from "../config/functional-id";
+
+/** A block of tools, by its id: `FunctionalDefinition.id`. */
+export type FunctionalId = string;
 
 export interface FunctionalState {
   activeFunctionalId: FunctionalId;
