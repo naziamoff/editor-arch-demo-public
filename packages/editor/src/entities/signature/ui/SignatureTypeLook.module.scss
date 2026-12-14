@@ -1,0 +1,9 @@
+// A signature's box on the page (next to the page view's own `.object`), and its mark on a thumbnail.
+
+.signatureBox {
+  background: transparent;
+}
+
+.signatureMark {
+  position: absolute;
+}

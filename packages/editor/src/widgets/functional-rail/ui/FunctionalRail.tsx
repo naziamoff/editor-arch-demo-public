@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-functional-id";
 import type { FunctionalEntry } from "@/shared/config/navigation";
 import { useText } from "@/shared/i18n/use-text";
+import { functionalRailTexts } from "../config/texts";
 import { nextFunctionalIndex } from "../lib/next-functional-index";
 import { useSwitchFunctional } from "./use-switch-functional";
 import styles from "./FunctionalRail.module.scss";
@@ -21,7 +22,9 @@ interface FunctionalRailProps {
 export function FunctionalRail({ functionalList }: FunctionalRailProps) {
   const activeFunctionalId = useActiveFunctionalId();
   const switchFunctional = useSwitchFunctional();
-  const text = useText();
+  const text = useText(functionalRailTexts);
+  /** Block names come with the block, in its owner's keys. */
+  const blockText = useText();
   const itemRefList = useRef<(HTMLButtonElement | null)[]>([]);
 
   const activeIndex = Math.max(0, functionalList.findIndex((entry) => entry.functional.id === activeFunctionalId));
@@ -72,9 +75,9 @@ export function FunctionalRail({ functionalList }: FunctionalRailProps) {
             <span className={styles.tile} aria-hidden>
               <Icon weight="duotone" />
             </span>
-            <span className={styles.label}>{text(labelKey)}</span>
+            <span className={styles.label}>{blockText(labelKey)}</span>
             <span id={`functional-tip-${functionalId}`} role="tooltip" className={styles.tooltip}>
-              {text(descriptionKey)}
+              {blockText(descriptionKey)}
             </span>
           </button>
         );

@@ -4,6 +4,7 @@ import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-funct
 import { useFunctionalHint } from "@/entities/functional/ui/use-functional-hint";
 import type { FunctionalEntry, NavigationToolEntry } from "@/shared/config/navigation";
 import { useText } from "@/shared/i18n/use-text";
+import { toolbarTexts } from "../config/texts";
 import { FunctionalHint } from "./FunctionalHint";
 import { SelectToolButton } from "./SelectToolButton";
 import { ToolButton, ToolGroupButton } from "./ToolButton";
@@ -32,7 +33,7 @@ function ToolItem({ tool }: { tool: NavigationToolEntry }) {
  * (`useToolSwap`).
  */
 export function Toolbar({ functionalList, ariaLabel, start }: ToolbarProps) {
-  const text = useText();
+  const text = useText(toolbarTexts);
   const activeFunctionalId = useActiveFunctionalId();
   const hintFunctionalId = useFunctionalHint();
   const { shownValue: shownFunctionalId, phase, capsuleRef } = useToolSwap(activeFunctionalId);

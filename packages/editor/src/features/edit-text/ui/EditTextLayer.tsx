@@ -6,16 +6,17 @@ import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useActivatedObject } from "@/entities/selection/ui/use-activated-object";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
-import { EDITOR_EVENTS } from "@/shared/analytics/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
 import { useText } from "@/shared/i18n/use-text";
 import { availableLineWidth } from "@/shared/lib/wrap-text-to-lines";
 import { TextCover } from "@/shared/ui/TextCover";
+import { EVENTS, editTextEvents } from "../config/events";
+import { editTextTexts } from "../config/texts";
 import { commitTextEdit } from "../model/commit-edit";
 import type { EditTextTarget } from "../model/edit-text-store";
-import styles from "./EditTextLayer.module.scss";
 import { useEditTextStore } from "./use-edit-text-store";
+import styles from "./EditTextLayer.module.scss";
 
 interface CommittingEdit {
   target: EditTextTarget;
@@ -29,8 +30,8 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
   const commitChange = useCommitChange();
   const [committingList, holdUntilPainted] = usePendingList<CommittingEdit>();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
-  const text = useText();
+  const track = useTrack(editTextEvents);
+  const text = useText(editTextTexts);
   const activatedObject = useActivatedObject();
   const processedActivationRef = useRef<typeof activatedObject>(null);
 
@@ -77,7 +78,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
       },
       activatedTextObject.text,
     );
-    track(EDITOR_EVENTS.text.editStarted, { pageIndex, origin: "file" });
+    track(EVENTS.text.editStarted, { pageIndex, origin: "file" });
   }, [activatedObject, activatedTextObject, activatedBounds, pageId, pageIndex, editTextStore, track]);
 
   const pageWidth = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.width ?? 0);

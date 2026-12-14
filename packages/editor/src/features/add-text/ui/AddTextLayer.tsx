@@ -10,16 +10,17 @@ import { useSelectionActions } from "@/entities/selection/ui/use-selection-actio
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
-import { EDITOR_EVENTS } from "@/shared/analytics/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
 import { useText } from "@/shared/i18n/use-text";
 import { availableLineWidth, wrapTextToLines } from "@/shared/lib/wrap-text-to-lines";
 import { TextCover } from "@/shared/ui/TextCover";
+import { EVENTS, addTextTrackedEvents } from "../config/events";
+import { addTextTexts } from "../config/texts";
 import { commitNewText, commitOwnTextEdit } from "../model/commit-text";
 import { buildAddTextPayload, createDraft, type AddTextDraft } from "../model/draft";
-import styles from "./AddTextLayer.module.scss";
 import { ADD_TEXT_TOOL_ID } from "./add-text-tool-id";
+import styles from "./AddTextLayer.module.scss";
 
 interface EditOwnTarget {
   pageId: string;
@@ -48,8 +49,8 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const [committingList, holdUntilPainted] = usePendingList<CommittingText>();
   const { selectObject, activateObject } = useSelectionActions();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
-  const text = useText();
+  const track = useTrack(addTextTrackedEvents);
+  const text = useText(addTextTexts);
   const [draft, setDraft] = useState<AddTextDraft | null>(null);
   const draftRef = useRef<AddTextDraft | null>(null);
 
@@ -106,7 +107,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
       originalBounds: activatedBounds,
     });
     setEditDraftText(activatedOwnText.text);
-    track(EDITOR_EVENTS.text.editStarted, { pageIndex, origin: "added" });
+    track(EVENTS.text.editStarted, { pageIndex, origin: "added" });
   }, [activatedObject, activatedOwnText, activatedBounds, pageId, pageIndex, track, isActive, activateTool]);
 
   const updateDraft = (nextDraft: AddTextDraft | null) => {
@@ -168,7 +169,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   };
 
   const cancelDraft = () => {
-    track(EDITOR_EVENTS.text.draftCancelled, { pageIndex, hadText: (draftRef.current?.text.trim() ?? "") !== "" });
+    track(EVENTS.text.draftCancelled, { pageIndex, hadText: (draftRef.current?.text.trim() ?? "") !== "" });
     updateDraft(null);
   };
 

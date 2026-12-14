@@ -1,25 +1,28 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { Track } from "./event-catalog";
+import type { CatalogSpec, EmitEvent, Track } from "./define-catalog";
 
-const TrackContext = createContext<Track | null>(null);
+const EmitEventContext = createContext<EmitEvent | null>(null);
 
 interface AnalyticsProviderProps {
-  /** This editor instance's tracker: two editors on one page each send to their own host. */
-  track: Track;
+  /** This editor instance's sink: two editors on one page each send to their own host. */
+  emitEvent: EmitEvent;
   children: ReactNode;
 }
 
-export function AnalyticsProvider({ track, children }: AnalyticsProviderProps) {
-  return <TrackContext.Provider value={track}>{children}</TrackContext.Provider>;
+export function AnalyticsProvider({ emitEvent, children }: AnalyticsProviderProps) {
+  return <EmitEventContext.Provider value={emitEvent}>{children}</EmitEventContext.Provider>;
 }
 
-/** `track` of this editor instance: `track(EDITOR_EVENTS.text.added, { pageIndex, length, lineCount })`. */
-export function useTrack(): Track {
-  const track = useContext(TrackContext);
+/**
+ * `track` of this editor instance, typed by the slice's own catalog: `useTrack(addTextEvents)` then
+ * `track(EVENTS.text.added, { pageIndex, length, lineCount })`.
+ */
+export function useTrack<TCatalog extends CatalogSpec>(_catalog: TCatalog): Track<TCatalog> {
+  const emitEvent = useContext(EmitEventContext);
 
-  if (track === null) {
+  if (emitEvent === null) {
     throw new Error("AnalyticsProvider is missing");
   }
 
-  return track;
+  return emitEvent;
 }

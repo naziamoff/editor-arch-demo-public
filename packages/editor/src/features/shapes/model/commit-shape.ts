@@ -1,11 +1,11 @@
 import type { ShapePatch } from "@editor/document/model/primitive";
 import type { CommitChange } from "@/entities/document/model/commit-change";
-import { EDITOR_EVENTS, type Track } from "@/shared/analytics/event-catalog";
+import { EVENTS, type EventTrack } from "../config/events";
 import { insertShapeChange, restyleShapeChange, type InsertShapePayload, type RestyleShapePayload } from "./shape-changes";
 
 interface CommitShapeDeps {
   commitChange: CommitChange;
-  track: Track;
+  track: EventTrack;
 }
 
 export async function commitShape(
@@ -14,7 +14,7 @@ export async function commitShape(
   analytics: { pageIndex: number; isClick: boolean },
 ) {
   await commitChange(insertShapeChange, payload);
-  track(EDITOR_EVENTS.shape.added, { ...analytics, shapeKind: payload.shape.shapeKind });
+  track(EVENTS.shape.added, { ...analytics, shapeKind: payload.shape.shapeKind });
 }
 
 /** One control of the bar changes one property: one undo step, one event. */
@@ -22,6 +22,6 @@ export async function restyleShape({ commitChange, track }: CommitShapeDeps, pay
   await commitChange(restyleShapeChange, payload);
 
   for (const property of Object.keys(payload.patch) as (keyof ShapePatch)[]) {
-    track(EDITOR_EVENTS.shape.restyled, { property });
+    track(EVENTS.shape.restyled, { property });
   }
 }

@@ -5,10 +5,11 @@ import { useObjectBounds } from "@/entities/document/ui/use-object-bounds";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { resizePageObject } from "@/entities/page-object/model/resize-page-object";
-import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
+import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeRegistryProvider";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
+import { resizeObjectEvents } from "../config/events";
 import { handleListFor, resizeTurnedFrame, type ResizeHandle } from "../model/resize-frame";
 import { resizeObject } from "../model/resize-object";
 import { ResizeHandles } from "./ResizeHandles";
@@ -23,13 +24,14 @@ function isSameFrame(a: ObjectFrame, b: ObjectFrame): boolean {
  */
 export function useObjectResize({ pageId, pageObject, isSelected }: ObjectInteractionOptions): ObjectInteraction {
   const commitChange = useCommitChange();
-  const track = useTrack();
+  const track = useTrack(resizeObjectEvents);
   const pageIndex = usePageIndex(pageId);
   const scale = useScale();
   const bounds = useObjectBounds(pageId, pageObject.id);
   // The box the object is shown in while a handle is dragged, and after the drop until the core has the new one.
   const [displayFrame, setDisplayFrame] = useState<ObjectFrame | null>(null);
   const displayFrameRef = useRef<ObjectFrame | null>(null);
+  const pageObjectTypeOf = usePageObjectTypeOf();
   const resizeMode = pageObjectTypeOf(pageObject).resizeMode;
 
   if (resizeMode === null || bounds === null) return {};

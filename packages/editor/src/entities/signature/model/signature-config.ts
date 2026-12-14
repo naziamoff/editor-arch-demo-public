@@ -1,7 +1,8 @@
-import type { TextKey } from "@/shared/i18n/text-dictionary";
+import type { TextKeyOf } from "@/shared/i18n/text-dictionary";
+import type { signatureTexts } from "../config/texts";
 
 /** The inks offered in the dialog. */
-export const SIGNATURE_COLOR_LIST: readonly { color: string; labelKey: TextKey }[] = [
+export const SIGNATURE_COLOR_LIST: readonly { color: string; labelKey: TextKeyOf<typeof signatureTexts> }[] = [
   { color: "#15161b", labelKey: "signature.color.black" },
   { color: "#2f55d4", labelKey: "signature.color.blue" },
   { color: "#b42318", labelKey: "signature.color.red" },

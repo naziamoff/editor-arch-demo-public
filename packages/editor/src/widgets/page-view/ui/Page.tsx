@@ -1,6 +1,7 @@
 import { memo, useCallback, useRef } from "react";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageCanvas } from "@/entities/document/ui/use-page-canvas";
+import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeRegistryProvider";
 import { useSelectedObjectIdOnPage } from "@/entities/selection/ui/use-selected-object-id-on-page";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useScale } from "@/entities/viewport/ui/use-scale";
@@ -11,6 +12,7 @@ import type {
   PageLayerEntry,
   PagePoint,
 } from "@/shared/config/feature-definition";
+import { sharedTexts } from "@/shared/config/texts";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
 import { useText } from "@/shared/i18n/use-text";
 import { orderPageObjectList } from "../lib/order-page-object-list";
@@ -30,9 +32,10 @@ export const Page = memo(function Page({ pageId, pageLayerList, objectInteractio
   const contentRevision = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.contentRevision ?? 0);
   const scale = useScale();
   const { clearSelection } = useSelectionActions();
+  const pageObjectTypeOf = usePageObjectTypeOf();
   const selectedObjectId = useSelectedObjectIdOnPage(pageId);
   const renderCount = useRenderCount();
-  const text = useText();
+  const text = useText(sharedTexts);
   const sheetRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -71,7 +74,7 @@ export const Page = memo(function Page({ pageId, pageLayerList, objectInteractio
         style={{ width: page.width, height: page.height, transform: `scale(${scale})` }}
         onMouseDown={clearSelection}
       >
-        {orderPageObjectList(page.objectList).map((pageObject) => (
+        {orderPageObjectList(page.objectList, (pageObject) => pageObjectTypeOf(pageObject).layer).map((pageObject) => (
           <PageObjectView
             key={pageObject.id}
             pageId={pageId}
@@ -93,7 +96,7 @@ export const Page = memo(function Page({ pageId, pageLayerList, objectInteractio
         />
       )}
       <span className={styles.renderCount} data-render-count={renderCount}>
-        {pageId} · {text("pageView.renderCount")}: {renderCount}
+        {pageId} · {text("common.renderCount")}: {renderCount}
       </span>
     </div>
   );

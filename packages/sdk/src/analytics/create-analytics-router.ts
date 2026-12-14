@@ -17,7 +17,7 @@ export function createAnalyticsRouter(analytics: EditorAnalytics | undefined, { 
 
   return (name, payload) => {
     if (!knownNameSet.has(name)) {
-      const message = `Event "${name}" is not in the catalog: add it to shared/analytics/event-catalog.ts`;
+      const message = `Event "${name}" is not in the catalog: declare it in the sending slice's config/events.ts and merge it in app/config/event-catalog.ts`;
 
       if (isDev) throw new Error(message);
 

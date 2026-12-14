@@ -14,8 +14,10 @@ import { isFeatureEnabled, selectEnabledNavigation } from "@/shared/lib/select-e
 import { FunctionalRail } from "@/widgets/functional-rail/ui/FunctionalRail";
 import { useKeepFunctionalAvailable } from "@/widgets/functional-rail/ui/use-keep-functional-available";
 import { PageView } from "@/widgets/page-view/ui/PageView";
+import { thumbnailsTexts } from "@/widgets/thumbnails/config/texts";
 import { PagesToggle } from "@/widgets/thumbnails/ui/PagesToggle";
 import { Thumbnails } from "@/widgets/thumbnails/ui/Thumbnails";
+import { toolbarTexts } from "@/widgets/toolbar/config/texts";
 import { Toolbar } from "@/widgets/toolbar/ui/Toolbar";
 import { desktopFeatureList } from "../lib/feature-list";
 import { desktopNavigation } from "../lib/navigation";
@@ -40,7 +42,8 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
   const isHistoryEnabled = isFeatureEnabled(historyFeature, enabledFeatureMap);
   const isZoomEnabled = isFeatureEnabled(zoomFeature, enabledFeatureMap);
   const [isPagesOpen, setIsPagesOpen] = useState(true);
-  const text = useText();
+  const toolbarText = useText(toolbarTexts);
+  const pagesText = useText(thumbnailsTexts);
 
   useKeepFunctionalAvailable(functionalList);
 
@@ -56,16 +59,16 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
         />
         <div className={styles.toolbarRow}>
           <div className={styles.start}>
-            <ToolbarGroup ariaLabel={text("pages.label")}>
+            <ToolbarGroup ariaLabel={pagesText("pages.label")}>
               <PagesToggle isOpen={isPagesOpen} onToggle={() => setIsPagesOpen((isOpen) => !isOpen)} />
             </ToolbarGroup>
           </div>
           <div className={styles.center}>
-            <Toolbar functionalList={functionalList} ariaLabel={text("toolbar.tools")} />
+            <Toolbar functionalList={functionalList} ariaLabel={toolbarText("toolbar.tools")} />
           </div>
           <div className={styles.end}>
             {isHistoryEnabled && (
-              <ToolbarGroup ariaLabel={text("toolbar.changes")}>
+              <ToolbarGroup ariaLabel={toolbarText("toolbar.changes")}>
                 <historyFeature.ToolbarItem />
               </ToolbarGroup>
             )}
@@ -73,7 +76,7 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
         </div>
         <div className={styles.bottomRow}>
           {isZoomEnabled && (
-            <ToolbarGroup ariaLabel={text("toolbar.view")}>
+            <ToolbarGroup ariaLabel={toolbarText("toolbar.view")}>
               <zoomFeature.ToolbarItem />
             </ToolbarGroup>
           )}

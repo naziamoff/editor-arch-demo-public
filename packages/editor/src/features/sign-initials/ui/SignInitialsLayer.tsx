@@ -9,6 +9,8 @@ import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
+import { signInitialsEvents } from "../config/events";
+import { signInitialsTexts } from "../config/texts";
 import { commitInitials, INITIALS_HEIGHT } from "../model/commit-initials";
 import { placeOnEveryPage } from "../model/place-on-every-page";
 import { SIGN_INITIALS_TOOL_ID } from "./sign-initials-tool-id";
@@ -24,9 +26,9 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
   const readPageSizeList = useReadPageSizeList();
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const track = useTrack(signInitialsEvents);
   const scale = useScale();
-  const text = useText();
+  const text = useText(signInitialsTexts);
 
   if (!isActive || saved === null) return null;
 

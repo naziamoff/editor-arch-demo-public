@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
 import { useText } from "@/shared/i18n/use-text";
 import { DRAW_MODE_LIST, type DrawMode } from "../config/draw-config";
+import { drawTexts } from "../config/texts";
 import styles from "./DrawOptions.module.scss";
 
 const ICON_BY_MODE = { pen: PenIcon, marker: PaintBrushIcon, highlighter: HighlighterIcon, eraser: EraserIcon };
@@ -15,7 +16,7 @@ interface DrawModeSwitchProps {
 }
 
 export function DrawModeSwitch({ mode, color, onChange }: DrawModeSwitchProps) {
-  const text = useText();
+  const text = useText(drawTexts);
 
   return (
     <div className={styles.modeSwitch} style={{ "--editor-brush-color": color } as CSSProperties}>

@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import type { ObjectBounds, PageObject, PageObjectOfType, PageObjectType } from "@editor/document/model/primitive";
 
 /**
- * How the editor shows one object type. The page and the thumbnails read it from the registry and hold no branch
- * by type. Methods, not function properties: an entry for one type then also fits `PageObjectTypeEntry<PageObject>`.
+ * How the editor shows one object type. The page and the thumbnails read it from the registry (`usePageObjectTypeOf`)
+ * and hold no branch by type. Methods, not function properties: an entry for one type then also fits `PageObjectTypeEntry<PageObject>`.
  */
 export interface PageObjectTypeEntry<O extends PageObject> {
   /**
@@ -30,5 +30,11 @@ export interface PageObjectTypeEntry<O extends PageObject> {
 
 export type PageObjectResizeMode = "free" | "keep-ratio";
 
-/** One entry per object type: a type without an entry fails to compile. */
+/**
+ * What the slice that draws an object type gives: everything but its layer. Which type is drawn above which is a
+ * question about all types together, so the app's registry sets the layers.
+ */
+export type PageObjectTypeLook<O extends PageObject> = Omit<PageObjectTypeEntry<O>, "layer">;
+
+/** One entry per object type: a type without an entry fails to compile. The app builds it and provides it. */
 export type PageObjectTypeRegistry = { readonly [T in PageObjectType]: PageObjectTypeEntry<PageObjectOfType<T>> };

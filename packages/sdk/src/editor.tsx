@@ -1,9 +1,9 @@
 import { createRoot } from "react-dom/client";
 import { createDocumentSession } from "@editor/document/model/document-session";
+import { EDITOR_EVENTS, eventCatalog, type EditorTrack } from "@editor/editor/app/config/event-catalog";
 import { EditorApp } from "@editor/editor/app/ui/EditorApp";
 import type { RenderPage } from "@editor/editor/entities/document/ui/RendererProvider";
 import { toEventCatalogEntryList } from "@editor/editor/shared/analytics/define-catalog";
-import { EDITOR_EVENTS, eventCatalog, type Track } from "@editor/editor/shared/analytics/event-catalog";
 import type { ReportError } from "@editor/editor/shared/error-reporting/editor-error";
 import { createPdfjsReader } from "@editor/engine-reader-pdfjs/create-pdfjs-reader";
 import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
@@ -33,7 +33,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     knownNameList: editorEventCatalog.map((entry) => entry.name),
     isDev: import.meta.env.DEV,
   });
-  const track: Track = emitEvent;
+  const track: EditorTrack = emitEvent;
   const reportError: ReportError = (occurrence) => options.onError(toErrorReport(occurrence));
   const root = createRoot(container);
   let isDestroyed = false;
@@ -71,7 +71,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
         renderPage={renderPage}
         locale={options.locale}
         enabledFeatureMap={options.features ?? {}}
-        track={track}
+        emitEvent={emitEvent}
         reportError={reportError}
       />,
     );

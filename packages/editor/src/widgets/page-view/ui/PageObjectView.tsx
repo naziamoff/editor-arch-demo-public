@@ -1,10 +1,10 @@
 import { Fragment, type MouseEvent } from "react";
 import type { PageObject } from "@editor/document/model/primitive";
 import { useObjectBounds } from "@/entities/document/ui/use-object-bounds";
+import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
+import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeRegistryProvider";
 import { useIsObjectSelected } from "@/entities/selection/ui/use-is-object-selected";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
-import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
-import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import type { ObjectInteractionEntry } from "@/shared/config/feature-definition";
 import styles from "./PageView.module.scss";
 
@@ -18,6 +18,7 @@ export function PageObjectView({ pageId, pageObject, objectInteractionList }: Pa
   const isSelected = useIsObjectSelected(pageObject.id);
   const bounds = useObjectBounds(pageId, pageObject.id);
   const { selectObject, activateObject } = useSelectionActions();
+  const pageObjectTypeOf = usePageObjectTypeOf();
 
   const interactionResultList = objectInteractionList.map((entry) =>
     entry.useObjectInteraction({

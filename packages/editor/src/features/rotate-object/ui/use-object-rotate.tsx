@@ -3,12 +3,13 @@ import { useCommitChange } from "@/entities/document/ui/use-commit-change";
 import { useObjectBounds } from "@/entities/document/ui/use-object-bounds";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { rotatePageObject, rotationOf } from "@/entities/page-object/model/page-object-rotation";
-import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
+import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeRegistryProvider";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
-import { pointerAngle, rotationAt } from "../model/rotation-angle";
+import { rotateObjectEvents } from "../config/events";
 import { rotateObject } from "../model/rotate-object";
+import { pointerAngle, rotationAt } from "../model/rotation-angle";
 import { RotateHandle } from "./RotateHandle";
 
 /**
@@ -17,7 +18,7 @@ import { RotateHandle } from "./RotateHandle";
  */
 export function useObjectRotate({ pageId, pageObject, isSelected }: ObjectInteractionOptions): ObjectInteraction {
   const commitChange = useCommitChange();
-  const track = useTrack();
+  const track = useTrack(rotateObjectEvents);
   const pageIndex = usePageIndex(pageId);
   const scale = useScale();
   const bounds = useObjectBounds(pageId, pageObject.id);
@@ -26,6 +27,7 @@ export function useObjectRotate({ pageId, pageObject, isSelected }: ObjectIntera
   const displayRotationRef = useRef<number | null>(null);
   // Tells a held turn from a newer one that happens to have the same angle.
   const dropIdRef = useRef(0);
+  const pageObjectTypeOf = usePageObjectTypeOf();
   const { rotatable } = pageObjectTypeOf(pageObject);
 
   if (!rotatable || bounds === null) return {};

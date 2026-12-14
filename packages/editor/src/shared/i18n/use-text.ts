@@ -1,9 +1,17 @@
 import { useCallback } from "react";
-import { TEXT_DICTIONARY, type TextKey } from "./text-dictionary";
-import { useLocale } from "./TextProvider";
+import type { TextFragment, TextKeyOf } from "./text-dictionary";
+import { useTextTable } from "./TextProvider";
 
-export function useText() {
-  const locale = useLocale();
+/**
+ * Looks texts up in the editor's dictionary. Pass the slice's own fragment, `useText(addTextTexts)`, and the
+ * compiler checks every key against it. Without a fragment the keys are plain strings: only for keys that come
+ * from another slice, such as a tool's look the toolbar shows.
+ */
+export function useText<TFragment extends TextFragment>(fragment: TFragment): (key: TextKeyOf<TFragment>) => string;
+export function useText(): (key: string) => string;
+export function useText(_fragment?: TextFragment): (key: string) => string {
+  const table = useTextTable();
 
-  return useCallback((key: TextKey) => TEXT_DICTIONARY[locale][key], [locale]);
+  // A key with no text shows as itself: the dictionary test catches a slice the app forgot to merge.
+  return useCallback((key: string) => table[key] ?? key, [table]);
 }
