@@ -1,7 +1,7 @@
 import type { DocumentWriter } from "@editor/engine-contract/document-writer";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import type { ChangeKind } from "./change-kind";
-import { DocumentError } from "./document-error";
+import { DocumentError, rethrowAs } from "./document-error";
 import {
   applyPrimitive,
   createInitialState,
@@ -153,6 +153,20 @@ export function createDocumentSession({
     for (const pageId of pageIdList) await writer.renderPageText(pageId, toPageTextList(pageStateOf(from, pageId)));
   };
 
+  /** Hands the writer's new bytes on; an async function, so a listener that throws rejects instead. */
+  const handOnBytes = async () => {
+    await onBytesChange?.(writer.getBytes());
+  };
+
+  /**
+   * Puts the pages back as `to` has them. The refused change still rejects with its own cause, so a failure here
+   * goes to the diagnostics instead: nobody is waiting on it, and without them it would leave no trace.
+   */
+  const rollBack = (to: DocumentState, pageIdList: readonly PageId[]) =>
+    renderPages(to, pageIdList).catch((cause: unknown) => {
+      onDiagnostic?.(new DocumentError("rollback-failed", { facts: { pageCount: pageIdList.length }, cause }));
+    });
+
   /**
    * Makes `next` the document. The writer rebuilds the pages whose text differs and the new bytes go to
    * `onBytesChange`; if either fails, the pages already rebuilt go back to the current state and nothing else
@@ -165,35 +179,21 @@ export function createDocumentSession({
 
     try {
       for (const pageId of pageIdList) {
-        try {
-          await renderPages(next, [pageId]);
-        } catch (cause) {
-          throw new DocumentError("page-rebuild-failed", {
+        await renderPages(next, [pageId]).catch(
+          rethrowAs("page-rebuild-failed", {
             message: `the writer could not rebuild ${pageId}`,
             facts: { pageIndex: next.pageIdList.indexOf(pageId) },
-            cause,
-          });
-        }
-
+          }),
+        );
         renderedPageIdList.push(pageId);
       }
 
       // Must settle before publish(): subscribers (e.g. the page canvas) read the new bytes on the new revision.
       if (pageIdList.length > 0) {
-        try {
-          await onBytesChange?.(writer.getBytes());
-        } catch (cause) {
-          throw new DocumentError("bytes-refresh-failed", { facts: { pageCount: pageIdList.length }, cause });
-        }
+        await handOnBytes().catch(rethrowAs("bytes-refresh-failed", { facts: { pageCount: pageIdList.length } }));
       }
     } catch (error) {
-      try {
-        await renderPages(current, renderedPageIdList);
-      } catch (cause) {
-        // The change itself still rejects with `error`: that is the cause the user's action failed on.
-        onDiagnostic?.(new DocumentError("rollback-failed", { facts: { pageCount: renderedPageIdList.length }, cause }));
-      }
-
+      await rollBack(current, renderedPageIdList);
       throw error;
     }
 

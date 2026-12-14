@@ -28,3 +28,16 @@ export class DocumentError extends Error {
     this.fault = { layer: "document", code, facts: options.facts ?? {} };
   }
 }
+
+/**
+ * For `.catch`: rejects again with a `DocumentError` of `code` that keeps the rejection as its `cause`, so a step
+ * can say what the core was doing without a `try/catch` of its own.
+ */
+export function rethrowAs(
+  code: DocumentFaultCode,
+  options: { message?: string; facts?: SafeFacts } = {},
+): (cause: unknown) => never {
+  return (cause) => {
+    throw new DocumentError(code, { ...options, cause });
+  };
+}
