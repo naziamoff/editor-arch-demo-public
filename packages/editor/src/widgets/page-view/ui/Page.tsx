@@ -2,6 +2,7 @@ import { memo, useCallback, useRef } from "react";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageCanvas } from "@/entities/document/ui/use-page-canvas";
 import { useSelectedObjectIdOnPage } from "@/entities/selection/ui/use-selected-object-id-on-page";
+import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeRegistryProvider";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import type {
@@ -30,6 +31,7 @@ export const Page = memo(function Page({ pageId, pageLayerList, objectInteractio
   const contentRevision = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.contentRevision ?? 0);
   const scale = useScale();
   const { clearSelection } = useSelectionActions();
+  const pageObjectTypeOf = usePageObjectTypeOf();
   const selectedObjectId = useSelectedObjectIdOnPage(pageId);
   const renderCount = useRenderCount();
   const text = useText();
@@ -71,7 +73,7 @@ export const Page = memo(function Page({ pageId, pageLayerList, objectInteractio
         style={{ width: page.width, height: page.height, transform: `scale(${scale})` }}
         onMouseDown={clearSelection}
       >
-        {orderPageObjectList(page.objectList).map((pageObject) => (
+        {orderPageObjectList(page.objectList, (pageObject) => pageObjectTypeOf(pageObject).layer).map((pageObject) => (
           <PageObjectView
             key={pageObject.id}
             pageId={pageId}

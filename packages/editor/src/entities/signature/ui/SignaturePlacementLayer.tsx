@@ -1,8 +1,8 @@
 import { useState, type PointerEvent } from "react";
 import type { Point, SignatureDrawing } from "@editor/document/model/primitive";
 import type { ClientPoint, PagePoint } from "@/shared/config/feature-definition";
-import { SignatureGraphic } from "@/shared/ui/SignatureGraphic";
 import { placeAt, type PlacedBox } from "../model/place-signature";
+import { SignatureGraphic } from "./SignatureGraphic";
 import styles from "./SignaturePlacementLayer.module.scss";
 
 interface SignaturePlacementLayerProps {

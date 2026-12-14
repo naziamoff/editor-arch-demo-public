@@ -1,6 +1,6 @@
 import type { ObjectBounds, PageObject } from "@editor/document/model/primitive";
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
-import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
+import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeRegistryProvider";
 import type { ObjectBarItemEntry } from "@/shared/config/feature-definition";
 import styles from "./ObjectBar.module.scss";
 
@@ -36,6 +36,7 @@ interface ObjectBarProps {
 
 /** The selected object's own controls, floating over it at screen size whatever the zoom. */
 export function ObjectBar({ pageId, pageObject, bounds, scale, itemList }: ObjectBarProps) {
+  const pageObjectTypeOf = usePageObjectTypeOf();
   const box = shownBox(pageObject, bounds);
   const gap = BAR_GAP + (pageObjectTypeOf(pageObject).rotatable ? TURN_HANDLE_REACH : 0);
   const left = box.centerX * scale;

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import type { SignatureDrawing } from "@editor/document/model/primitive";
 import type { TextKey } from "@/shared/i18n/text-dictionary";
 import { useText } from "@/shared/i18n/use-text";
-import { SignatureGraphic } from "@/shared/ui/SignatureGraphic";
+import { SignatureGraphic } from "./SignatureGraphic";
 import { placedSize } from "../model/build-drawing";
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPE_LIST } from "../model/signature-config";
 import type { SignatureResult } from "../model/signature-result";

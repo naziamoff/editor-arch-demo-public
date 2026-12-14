@@ -3,6 +3,7 @@ import type { DocumentSession } from "@editor/document/model/document-session";
 import { DocumentSessionProvider } from "@/entities/document/ui/DocumentSessionProvider";
 import { createFunctionalStore } from "@/entities/functional/model/functional-store";
 import { FunctionalStoreProvider } from "@/entities/functional/ui/FunctionalStoreProvider";
+import { PageObjectTypeRegistryProvider } from "@/entities/page-object/ui/PageObjectTypeRegistryProvider";
 import { RendererProvider, type RenderPage } from "@/entities/document/ui/RendererProvider";
 import { createSelectionStore } from "@/entities/selection/model/selection-store";
 import { SelectionStoreProvider } from "@/entities/selection/ui/SelectionStoreProvider";
@@ -23,6 +24,7 @@ import type { Locale } from "@/shared/i18n/text-dictionary";
 import { TextProvider } from "@/shared/i18n/TextProvider";
 import { DesktopSurface } from "@/surfaces/desktop/ui/DesktopSurface";
 import { MobileSurface } from "@/surfaces/mobile/ui/MobileSurface";
+import { PAGE_OBJECT_TYPE_REGISTRY } from "../config/page-object-type-registry";
 import styles from "./EditorApp.module.scss";
 
 const MOBILE_MAX_WIDTH = 560;
@@ -53,23 +55,25 @@ export function EditorApp({ session, renderPage, locale, enabledFeatureMap, trac
       <AnalyticsProvider track={track}>
         <TextProvider locale={locale}>
           <DocumentSessionProvider session={session}>
-            <RendererProvider renderPage={renderPage}>
-              <ToolStoreProvider store={toolStore}>
-                <ToolPresetStoreProvider store={toolPresetStore}>
-                  <SelectionStoreProvider store={selectionStore}>
-                    <ViewportStoreProvider store={viewportStore}>
-                      <FunctionalStoreProvider store={functionalStore}>
-                        <FeatureStoreRegistryProvider>
-                          <div ref={rootRef} className={styles.editor}>
-                            <Surface enabledFeatureMap={enabledFeatureMap} />
-                          </div>
-                        </FeatureStoreRegistryProvider>
-                      </FunctionalStoreProvider>
-                    </ViewportStoreProvider>
-                  </SelectionStoreProvider>
-                </ToolPresetStoreProvider>
-              </ToolStoreProvider>
-            </RendererProvider>
+            <PageObjectTypeRegistryProvider registry={PAGE_OBJECT_TYPE_REGISTRY}>
+              <RendererProvider renderPage={renderPage}>
+                <ToolStoreProvider store={toolStore}>
+                  <ToolPresetStoreProvider store={toolPresetStore}>
+                    <SelectionStoreProvider store={selectionStore}>
+                      <ViewportStoreProvider store={viewportStore}>
+                        <FunctionalStoreProvider store={functionalStore}>
+                          <FeatureStoreRegistryProvider>
+                            <div ref={rootRef} className={styles.editor}>
+                              <Surface enabledFeatureMap={enabledFeatureMap} />
+                            </div>
+                          </FeatureStoreRegistryProvider>
+                        </FunctionalStoreProvider>
+                      </ViewportStoreProvider>
+                    </SelectionStoreProvider>
+                  </ToolPresetStoreProvider>
+                </ToolStoreProvider>
+              </RendererProvider>
+            </PageObjectTypeRegistryProvider>
           </DocumentSessionProvider>
         </TextProvider>
       </AnalyticsProvider>
