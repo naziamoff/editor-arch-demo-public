@@ -190,11 +190,6 @@ async function mount(): Promise<void> {
     locale: localeSelect.value === "en" ? "en" : "uk",
     features: readEnabledFeatureMap(),
     analytics,
-    // A real host forwards it to its monitoring: Sentry.captureException(report.cause, { level, tags: { code } }).
-    onError: (report) => {
-      log(`збій редактора [${report.severity}] ${report.code}: ${report.message} ${JSON.stringify(report.context)}`);
-      console.error(report.cause);
-    },
   });
   setMounted(true);
   log(`редактор змонтовано з файлом ${file.name}`);

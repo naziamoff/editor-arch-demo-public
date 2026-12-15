@@ -132,18 +132,6 @@ Vite надрукує адресу сторінки хоста. Потрібні
 
 Компілятор не дасть надіслати подію поза каталогом, а хостові — обробити неіснуючу чи прочитати поле, якого немає; правило `no-analytics-sdk-in-editor` забороняє SDK систем аналітики в пакетах редактора.
 
-## Збої
-
-Хост передає в `mountEditor` обов'язковий `onError(report)` і сам вирішує, куди відправити звіт: `Sentry.captureException(report.cause, { level: report.severity, tags: { code: report.code } })`. Без обробника код хоста не скомпілюється.
-
-1. Коди й severity лежать в одному каталозі: `shared/error-reporting/editor-error.ts`. `message` звіту береться з каталогу, а `cause` — це `EditorError` зі стеком оригінальної помилки без її тексту, бо повідомлення рушія можуть цитувати документ. Це робить `packages/sdk/src/error-reporting/to-error-report.ts`.
-2. Ловимо на межі, а не у фічах:
-    - `document.load-failed` — sdk, коли файл не відкрився;
-    - `change.apply-failed` і `history.step-failed` — `entities/document` (`useApplyChange`, `useCommitChange`, `useHistoryActions`). Після звіту помилка летить далі, щоб model фічі не надіслала подію аналітики;
-    - `page.render-failed` — `usePageCanvas`.
-3. Якщо рушій знає причину, вона доходить до хоста. Writer і reader кидають помилку з полем `failure` (`EngineFailure` з `engine-contract/src/engine-failure.ts`): стабільний `reason` (`"no-glyph"`, `"font-unavailable"`, `"invalid-pdf"`, `"password-required"`…), шрифт і писемності тексту (`["latin", "cyrillic"]`), але не сам текст. Sdk кладе `reason` у звіт, а шрифт і писемності — у `context`.
-4. Що хост викликав сам (`exportDocument`, headless), те й відхиляється з помилкою, а через `onError` не дублюється.
-
 ## Стилі
 
 - Кожен компонент має свій `*.module.scss` поруч. Глобальних стилів у пакетах редактора немає.
