@@ -10,7 +10,6 @@ import { loadBundledFont } from "@editor/engine-writer/fonts/load-bundled-font";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
-import sdkPackage from "../package.json";
 import { withReporting } from "./error-reporting/with-reporting";
 
 export type * from "./contract/editor";
@@ -41,7 +40,6 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     onError: (report) => options.onError(report),
     now: () => Math.round(performance.now() - mountedAt),
     context: () => ({
-      editor: { version: sdkPackage.version },
       document: {
         byteLength: options.file.size,
         ...(openSession === null ? {} : { pageCount: openSession.getSnapshot().pageIdList.length }),

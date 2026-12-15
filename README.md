@@ -157,8 +157,8 @@ change.apply → font-unavailable: Applying a change to the document failed: fon
     - `action.unhandled` — `useRunAction`, яким фічі запускають дію з обробника подій. Вже відрепорчену помилку reporter не надсилає вдруге, тож це лише страховка від unhandled rejection на сторінці хоста. Усередині слота фічі звіт знає `featureId` і `slot`.
 4. Reporter (`create-error-reporter.ts`) — один на екземпляр редактора.
     - Пам'ятає останні 10 операцій з результатом, фактами і `code` невдалих: це `report.breadcrumbs`.
-    - Ту саму `operation` + `code` надсилає раз на хвилину; притримані рахує в `repeated` наступного звіту, тож причина, що падає на кожне натискання, не заливає моніторинг.
-    - Кожен звіт несе `editor.version` і `document: {byteLength, pageCount}`.
+    - Надсилає кожен збій: стримувати повтори, якщо треба, — справа хоста та його моніторингу.
+    - Кожен звіт несе `document: {byteLength, pageCount}`.
 5. Що хост викликав сам (`exportDocument`, headless), те й відхиляється з помилкою, а через `onError` не дублюється. `describeFailure(error)` з `@editor/sdk/editor` і `@editor/sdk/headless` перетворює її на той самий опис. Headless теж кидає наші помилки: файл, який pdf-lib не відкрив, — `[engine] invalid-pdf (byteLength, fileIndex для merge)` або `password-required` з помилкою pdf-lib у `cause`; діапазон без жодної сторінки документа — `[document] page-range-empty (partIndex, from, to, pageCount)` замість порожньої частини. Без жодної нашої ланки `message` повторює слова чужого кореня: `unexpected: TypeError: x is undefined`.
 
 ## Стилі

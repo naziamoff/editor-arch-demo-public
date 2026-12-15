@@ -20,7 +20,7 @@ function setup() {
   const reporter = createErrorReporter({
     onError: (report) => reportList.push(report),
     now: () => 0,
-    context: () => ({ editor: { version: "1.2.3" }, document: { byteLength: 100 } }),
+    context: () => ({ document: { byteLength: 100 } }),
   });
 
   return { session: withReporting(session, reporter), reportList };

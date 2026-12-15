@@ -31,7 +31,7 @@ export function printReport(report: EditorErrorReport): void {
   console.log(
     `%c${report.message}`,
     MUTED,
-    { repeated: report.repeated, editor: report.editor.version, document: report.document },
+    { document: report.document },
   );
 
   console.log("%cЛанцюжок причин, від дії до кореня:", RESET);

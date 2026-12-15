@@ -62,13 +62,6 @@ export interface EditorErrorReport extends EditorFailure {
   facts: ErrorFacts;
   /** The last operations before this one, oldest first. */
   breadcrumbs: Breadcrumb[];
-  /**
-   * How many reports of the same `operation` + `code` were held back since the last one sent: the editor sends
-   * one a minute of each, so a cause that fails every keystroke does not flood the host's monitoring.
-   */
-  repeated: number;
-  /** Which build of the editor sent it. */
-  editor: { version: string };
   /** The open file: its size, and its page count once it has opened. */
   document: { byteLength: number; pageCount?: number };
 }
