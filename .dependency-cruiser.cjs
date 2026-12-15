@@ -33,18 +33,12 @@ module.exports = {
       to: { path: "^packages/", pathNot: "^packages/sdk/src/(editor|headless)\\.tsx?$" },
     },
     {
-      name: "reader-pdfjs-is-created-only-in-sdk",
-      comment: "pdfjs-reader імпортує лише пакет sdk, він сам і тести.",
+      name: "engine-is-created-only-in-sdk",
+      comment:
+        "Рушії (пакет на бібліотеку: pdfjs, pdflib…) імпортує лише пакет sdk; рушій сам себе — теж. Решта бачить порти з engine-contract. Що рушії не бачать одне одного, тримає engine-sees-only-itself-and-engine-contract.",
       severity: "error",
-      from: { path: "^(apps|packages)/", pathNot: "^packages/(sdk/|engine/reader-pdfjs/)" },
-      to: { path: "^packages/engine/reader-pdfjs/" },
-    },
-    {
-      name: "writer-is-created-only-in-sdk",
-      comment: "writer імпортує лише пакет sdk, він сам і тести.",
-      severity: "error",
-      from: { path: "^(apps|packages)/", pathNot: "^packages/(sdk/|engine/writer/)" },
-      to: { path: "^packages/engine/writer/" },
+      from: { path: "^(apps|packages)/", pathNot: "^packages/(sdk|engine)/" },
+      to: { path: "^packages/engine/" },
     },
     {
       name: "engine-sees-only-itself-and-engine-contract",
@@ -102,7 +96,8 @@ module.exports = {
       comment: "Headless-вхід не досягає React і коду інтерфейсу навіть транзитивно.",
       severity: "error",
       from: { path: "^packages/sdk/src/headless\\.ts$" },
-      to: { path: "(node_modules/react|^packages/(editor|ui-kit|engine/reader-pdfjs)/)", reachable: true },
+      // Reader-и малюють у canvas. Рушій може мати і reader, і page engine, тож межа — модуль reader-а, а не пакет.
+      to: { path: "(node_modules/react|^packages/(editor|ui-kit)/|^packages/engine/[^/]+/src/create-[^/]+-reader\\.ts$)", reachable: true },
     },
     forbidLayerImport("shared", ["entities", "features", "widgets", "surfaces", "app"]),
     forbidLayerImport("entities", ["features", "widgets", "surfaces", "app"]),

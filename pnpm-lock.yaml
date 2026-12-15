@@ -83,7 +83,7 @@ importers:
 
   packages/engine-contract: {}
 
-  packages/engine/reader-pdfjs:
+  packages/engine/pdfjs:
     dependencies:
       pdfjs-dist:
         specifier: 4.10.38
@@ -93,7 +93,7 @@ importers:
         specifier: workspace:*
         version: link:../../engine-contract
 
-  packages/engine/writer:
+  packages/engine/pdflib:
     dependencies:
       '@pdf-lib/fontkit':
         specifier: 1.1.1
@@ -125,12 +125,12 @@ importers:
       '@editor/engine-contract':
         specifier: workspace:*
         version: link:../engine-contract
-      '@editor/engine-reader-pdfjs':
+      '@editor/engine-pdfjs':
         specifier: workspace:*
-        version: link:../engine/reader-pdfjs
-      '@editor/engine-writer':
+        version: link:../engine/pdfjs
+      '@editor/engine-pdflib':
         specifier: workspace:*
-        version: link:../engine/writer
+        version: link:../engine/pdflib
       react:
         specifier: 19.3.1
         version: 19.3.1

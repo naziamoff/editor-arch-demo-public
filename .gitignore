@@ -4,4 +4,4 @@ dist
 /.idea/editor-arch-demo 3.iml
 /.idea/modules.xml
 /.idea/vcs.xml
-packages/engine/writer/fonts/
+packages/engine/pdflib/fonts/

@@ -19,8 +19,8 @@
       "@editor/document/*": ["./packages/document/src/*"],
       "@editor/geometry/*": ["./packages/geometry/src/*"],
       "@editor/engine-contract/*": ["./packages/engine-contract/src/*"],
-      "@editor/engine-reader-pdfjs/*": ["./packages/engine/reader-pdfjs/src/*"],
-      "@editor/engine-writer/*": ["./packages/engine/writer/src/*"],
+      "@editor/engine-pdfjs/*": ["./packages/engine/pdfjs/src/*"],
+      "@editor/engine-pdflib/*": ["./packages/engine/pdflib/src/*"],
       "@/*": ["./packages/editor/src/*"]
     }
   },

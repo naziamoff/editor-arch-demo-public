@@ -3,16 +3,16 @@ import { fileURLToPath } from "node:url";
 import { runnerImport } from "vite";
 
 /**
- * Downloads the font catalogue (`packages/engine/writer/src/text-shaping/catalogue.ts`) into
- * `packages/engine/writer/fonts/`, which git ignores: the files weigh 168 MB, CJK most of it.
+ * Downloads the font catalogue (`packages/engine/pdflib/src/text-shaping/catalogue.ts`) into
+ * `packages/engine/pdflib/fonts/`, which git ignores: the files weigh 168 MB, CJK most of it.
  * The writer bundles whatever is there as assets and loads a file only when text needs it.
  *
  *   pnpm fonts:fetch               every family
  *   pnpm fonts:fetch arimo tinos   only these families
  */
 
-const FONT_DIR = fileURLToPath(new URL("../packages/engine/writer/fonts/", import.meta.url));
-const CATALOGUE = fileURLToPath(new URL("../packages/engine/writer/src/text-shaping/catalogue.ts", import.meta.url));
+const FONT_DIR = fileURLToPath(new URL("../packages/engine/pdflib/fonts/", import.meta.url));
+const CATALOGUE = fileURLToPath(new URL("../packages/engine/pdflib/src/text-shaping/catalogue.ts", import.meta.url));
 const PARALLEL = 6;
 const WEIGHT_LIST = ["regular", "bold", "italic", "boldItalic"];
 

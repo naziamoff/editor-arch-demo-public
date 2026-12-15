@@ -7,8 +7,8 @@ import { createDocumentSession, type DocumentSession } from "@editor/document/mo
 import type { DocumentPrimitive } from "@editor/document/model/primitive";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
-import { readPageContent } from "@editor/engine-writer/content-stream-io";
-import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
+import { readPageContent } from "@editor/engine-pdflib/content-stream-io";
+import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 import type { EditorErrorReport } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
 import { describeFailure } from "./error-reporting/describe-failure";
