@@ -1,5 +1,5 @@
 {
-  "name": "@editor/engine-writer",
+  "name": "@editor/engine-pdflib",
   "private": true,
   "version": "0.0.0",
   "type": "module",

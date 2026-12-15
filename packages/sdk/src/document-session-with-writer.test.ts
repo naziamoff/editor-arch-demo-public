@@ -6,8 +6,8 @@ import type { ChangeKind } from "@editor/document/model/change-kind";
 import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
 import type { DocumentPrimitive } from "@editor/document/model/primitive";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
-import { readPageContent } from "@editor/engine-writer/content-stream-io";
-import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
+import { readPageContent } from "@editor/engine-pdflib/content-stream-io";
+import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 
 // The core keeps the document and its history; the writer only sets text and paints. These check the two together,
 // as the sdk wires them, on the bundled sample: three pages, each with one 20 pt run "Sample page N".
