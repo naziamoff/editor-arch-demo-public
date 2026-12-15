@@ -38,7 +38,8 @@ export interface DocumentSession {
   undo(): Promise<void>;
   redo(): Promise<void>;
   exportBytes(): Promise<Uint8Array>;
-  measureInsertTextWidth(pageId: PageId, text: string, fontSize: number): number;
+  /** How wide `text` would be as new text on the page: asks the writer, which may run off the main thread. */
+  measureInsertTextWidth(pageId: PageId, text: string, fontSize: number): Promise<number>;
   subscribe(listener: () => void): () => void;
   getSnapshot(): DocumentSnapshot;
   destroy(): void;
@@ -56,17 +57,42 @@ function toTextObject({ sourceIndex: _sourceIndex, ...text }: DocumentText): Tex
   return text;
 }
 
-function readPage(writer: DocumentWriter, page: PageState, contentRevision: number): PageSnapshot {
-  const pageId = page.info.id;
+/**
+ * The box of each text, for every text list the writer set or the file came with. Keyed by the list itself: lists
+ * are never changed in place, so a page whose text did not change keeps the boxes it had, with no writer call.
+ */
+type TextBoundsByList = WeakMap<readonly DocumentText[], ReadonlyMap<ObjectId, ObjectBounds>>;
+
+/** The file's own runs before any change: the reader measured them, so they take the boxes it gave. */
+function recordSourceBounds(boundsByList: TextBoundsByList, state: DocumentState, source: PdfSource): void {
+  for (const [pageIndex, pageId] of state.pageIdList.entries()) {
+    const runList = source.pageList[pageIndex]?.textRunList ?? [];
+    const textList = pageStateOf(state, pageId).textList;
+
+    boundsByList.set(
+      textList,
+      new Map(textList.map((text) => {
+        const run = text.sourceIndex === null ? undefined : runList[text.sourceIndex];
+
+        return [text.id, { width: run?.width ?? 0, height: run?.height ?? 0 }];
+      })),
+    );
+  }
+}
+
+function readPage(boundsByList: TextBoundsByList, page: PageState, contentRevision: number): PageSnapshot {
   // Text edited down to nothing stays in the state (the writer still has to clear it from the page) but is not shown.
   const visibleTextList = page.textList.filter((text) => text.text.trim().length > 0);
+  const textBoundsById = boundsByList.get(page.textList);
   const boundsById: Record<ObjectId, ObjectBounds> = {};
+
+  if (textBoundsById === undefined) throw new Error(`no text boxes for page ${page.info.id}: the writer never set its text`);
 
   for (const mark of page.markList) boundsById[mark.id] = markBounds(mark);
   for (const text of visibleTextList) {
-    const { sourceIndex, position, fontSize } = text;
+    const bounds = textBoundsById.get(text.id);
 
-    boundsById[text.id] = writer.measureText(pageId, { sourceIndex, text: text.text, fontSize, position });
+    if (bounds !== undefined) boundsById[text.id] = bounds;
   }
 
   return {
@@ -104,10 +130,13 @@ export function createDocumentSession({ writer, source, onBytesChange }: Documen
   let nextObjectNumber = 1;
   const newObjectId: NewObjectId = (type) => `${type}-${nextObjectNumber++}`;
   let state = createInitialState(source);
+  const boundsByList: TextBoundsByList = new WeakMap();
+
+  recordSourceBounds(boundsByList, state, source);
 
   let snapshot: DocumentSnapshot = {
     pageIdList: [...state.pageIdList],
-    pageById: Object.fromEntries(state.pageIdList.map((pageId) => [pageId, readPage(writer, pageStateOf(state, pageId), 0)])),
+    pageById: Object.fromEntries(state.pageIdList.map((pageId) => [pageId, readPage(boundsByList, pageStateOf(state, pageId), 0)])),
     canUndo: false,
     canRedo: false,
     revision: 0,
@@ -122,7 +151,7 @@ export function createDocumentSession({ writer, source, onBytesChange }: Documen
 
       if (page === previous.pageById[pageId] || currentPage === undefined) continue;
 
-      pageById[pageId] = readPage(writer, page, currentPage.contentRevision + (renderedPageIdSet.has(pageId) ? 1 : 0));
+      pageById[pageId] = readPage(boundsByList, page, currentPage.contentRevision + (renderedPageIdSet.has(pageId) ? 1 : 0));
     }
 
     snapshot = {
@@ -136,7 +165,15 @@ export function createDocumentSession({ writer, source, onBytesChange }: Documen
   };
 
   const renderPages = async (from: DocumentState, pageIdList: readonly PageId[]) => {
-    for (const pageId of pageIdList) await writer.renderPageText(pageId, toPageTextList(pageStateOf(from, pageId)));
+    for (const pageId of pageIdList) {
+      const textList = pageStateOf(from, pageId).textList;
+      const boundsList = await writer.renderPageText(pageId, toPageTextList(pageStateOf(from, pageId)));
+
+      boundsByList.set(
+        textList,
+        new Map(textList.map((text, index) => [text.id, boundsList[index] ?? { width: 0, height: 0 }])),
+      );
+    }
   };
 
   /**
@@ -213,8 +250,8 @@ export function createDocumentSession({ writer, source, onBytesChange }: Documen
           }),
         ),
       ),
-    measureInsertTextWidth: (pageId, text, fontSize) =>
-      writer.measureText(pageId, { sourceIndex: null, text, fontSize, position: { x: 0, y: 0 } }).width,
+    measureInsertTextWidth: async (pageId, text, fontSize) =>
+      (await writer.measureText(pageId, { sourceIndex: null, text, fontSize, position: { x: 0, y: 0 } })).width,
     subscribe: (listener) => {
       listenerSet.add(listener);
 

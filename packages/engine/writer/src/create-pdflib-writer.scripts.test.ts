@@ -146,7 +146,7 @@ describe.skipIf(
 
       expect(await readBack(bytes)).toBe("abcHi Привіт");
       expect(await pageFontNames(bytes)).toEqual(expect.arrayContaining(["EdOverlay", "EdSub-arimo-regular"]));
-      expect(writer.measureText("page-1", addedText("Привіт", { x: 0, y: 0 })).width).not.toBe([..."Привіт"].length * 14 * 0.55);
+      expect((await writer.measureText("page-1", addedText("Привіт", { x: 0, y: 0 }))).width).not.toBe([..."Привіт"].length * 14 * 0.55);
     });
 
     it("adds Arabic, shaped and drawn right to left", async () => {

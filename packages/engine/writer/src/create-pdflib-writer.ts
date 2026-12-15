@@ -558,12 +558,15 @@ function changedTextOf(entryList: TextEntry[]): string {
 }
 
 /** Rebuilds the page from the original to show exactly `textList`; `rebuildPage` throws before it changes the page. */
-async function renderPageText(state: WriterState, pageId: PageId, textList: readonly PageText[]): Promise<void> {
+async function renderPageText(state: WriterState, pageId: PageId, textList: readonly PageText[]): Promise<ObjectBounds[]> {
   const page = pageOf(state, pageId);
   const entryList = textList.map((text) => toEntry(page, text));
 
   await rebuildPage(state, page, entryList, changedTextOf(entryList));
   await refreshCurrentBytes(state);
+
+  // Measured after the rebuild: the faces it loaded are what the text was set in.
+  return entryList.map((entry) => textBounds(entry, overlayWidthOf(state)));
 }
 
 /** drawSvgPath flips y around its origin: put the origin at the page's top-left corner, as in view space. */
@@ -665,7 +668,7 @@ function createWriter(state: WriterState): DocumentWriter {
   return {
     getBytes: () => state.currentBytes,
     renderPageText: (pageId, textList) => renderPageText(state, pageId, textList),
-    measureText: (pageId, text) => textBounds(toEntry(pageOf(state, pageId), text), overlayWidthOf(state)),
+    measureText: async (pageId, text) => textBounds(toEntry(pageOf(state, pageId), text), overlayWidthOf(state)),
     save: (paint) => bakeExportBytes(state, paint),
     close: () => undefined,
   };

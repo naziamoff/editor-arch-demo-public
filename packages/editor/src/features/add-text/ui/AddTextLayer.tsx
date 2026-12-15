@@ -116,14 +116,20 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
 
   const commitDraft = () => {
     const currentDraft = draftRef.current;
-    const payload = currentDraft === null
-      ? null
-      : buildAddTextPayload(pageId, currentDraft, pageWidth, (line) => measureInsertText(pageId, line, currentDraft.fontSize));
 
-    if (currentDraft !== null && payload !== null) {
+    // The preview holds while the writer measures the lines and then sets them.
+    if (currentDraft !== null && currentDraft.text.trim().length > 0) {
+      const commit = async () => {
+        const payload = await buildAddTextPayload(pageId, currentDraft, pageWidth, (line) =>
+          measureInsertText(pageId, line, currentDraft.fontSize),
+        );
+
+        if (payload !== null) await commitNewText({ commitChange, track }, payload, pageIndex);
+      };
+
       holdUntilPainted(
         { position: currentDraft.position, fontSize: currentDraft.fontSize, text: currentDraft.text, originalBounds: null },
-        commitNewText({ commitChange, track }, payload, pageIndex),
+        commit(),
       );
     }
 
@@ -144,21 +150,21 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
       return;
     }
 
+    const commit = async () => {
+      const lineList = await wrapTextToLines(trimmed, availableLineWidth(pageWidth, target.position.x), (line) =>
+        measureInsertText(target.pageId, line, target.fontSize),
+      );
+
+      await commitOwnTextEdit(
+        { commitChange, track },
+        { pageId: target.pageId, objectId: target.objectId, lineList, position: target.position, fontSize: target.fontSize },
+        pageIndex,
+      );
+    };
+
     holdUntilPainted(
       { position: target.position, fontSize: target.fontSize, text: draftText, originalBounds: target.originalBounds },
-      commitOwnTextEdit(
-        { commitChange, track },
-        {
-          pageId: target.pageId,
-          objectId: target.objectId,
-          lineList: wrapTextToLines(trimmed, availableLineWidth(pageWidth, target.position.x), (line) =>
-            measureInsertText(target.pageId, line, target.fontSize),
-          ),
-          position: target.position,
-          fontSize: target.fontSize,
-        },
-        pageIndex,
-      ),
+      commit(),
     );
     setEditTarget(null);
   };

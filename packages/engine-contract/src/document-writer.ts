@@ -79,12 +79,17 @@ export interface DocumentWriter {
   /** The file as it stands: the same array until `renderPageText` rewrites a page. */
   getBytes(): Uint8Array;
   /**
-   * Rebuilds the page from the file's original content so it shows exactly `textList`. All or nothing: if it
-   * throws, the page and the bytes stay as they were.
+   * Rebuilds the page from the file's original content so it shows exactly `textList`, and returns the box each
+   * entry takes as it was set, in the same order. All or nothing: if it throws, the page and the bytes stay as they
+   * were. A file run nobody changed keeps the box the reader gave it (`PdfSourceTextRun`), so a page never rebuilt
+   * needs no writer to be measured.
    */
-  renderPageText(pageId: PageId, textList: readonly PageText[]): Promise<void>;
-  /** The box the text takes on the page, as the writer sets it. */
-  measureText(pageId: PageId, text: PageText): ObjectBounds;
+  renderPageText(pageId: PageId, textList: readonly PageText[]): Promise<ObjectBounds[]>;
+  /**
+   * The box the text would take on the page, as the writer would set it. Asynchronous like every other call, so
+   * the writer can run off the main thread: what is already on the page comes back from `renderPageText`.
+   */
+  measureText(pageId: PageId, text: PageText): Promise<ObjectBounds>;
   /** The file as it stands, with `paint` painted over a copy of its pages. The live document stays as it was. */
   save(paint: PaintByPageId): Promise<Uint8Array>;
   close(): void;

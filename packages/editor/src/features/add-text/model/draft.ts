@@ -14,19 +14,19 @@ export function createDraft(position: Point): AddTextDraft {
   return { position, text: "", fontSize: DEFAULT_FONT_SIZE };
 }
 
-export function buildAddTextPayload(
+export async function buildAddTextPayload(
   pageId: PageId,
   draft: AddTextDraft,
   pageWidth: number,
   measureWidth: MeasureWidth,
-): AddTextPayload | null {
+): Promise<AddTextPayload | null> {
   const text = draft.text.trim();
 
   if (text.length === 0) {
     return null;
   }
 
-  const lineList = wrapTextToLines(text, availableLineWidth(pageWidth, draft.position.x), measureWidth);
+  const lineList = await wrapTextToLines(text, availableLineWidth(pageWidth, draft.position.x), measureWidth);
 
   return { pageId, position: draft.position, lineList, fontSize: draft.fontSize };
 }
