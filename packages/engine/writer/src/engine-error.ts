@@ -19,13 +19,15 @@ export class EngineError extends Error {
   }
 }
 
-function toFault({ reason, font, scripts }: EngineFailure): Fault {
+function toFault({ reason, font, scripts, fileIndex, byteLength }: EngineFailure): Fault {
   return {
     layer: "engine",
     code: reason,
     facts: {
       ...(font === undefined ? {} : { font }),
       ...(scripts === undefined || scripts.length === 0 ? {} : { scripts: scripts.join(",") }),
+      ...(fileIndex === undefined ? {} : { fileIndex }),
+      ...(byteLength === undefined ? {} : { byteLength }),
     },
   };
 }

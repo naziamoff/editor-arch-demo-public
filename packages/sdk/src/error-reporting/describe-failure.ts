@@ -77,6 +77,13 @@ function toErrorChain(causeList: readonly unknown[], frameList: readonly CauseFr
   return cause;
 }
 
+// No error of ours to name it: the foreign root's own words are all there is, and foreign messages go as they are.
+function unexpectedMessage(root: CauseFrame | undefined): string {
+  if (root === undefined) return "unexpected";
+
+  return root.message === "" ? `unexpected: ${root.code}` : `unexpected: ${root.code}: ${root.message}`;
+}
+
 export class EditorError extends Error {
   override name = "EditorError";
 }
@@ -89,7 +96,7 @@ export function describeFailure(error: unknown, title?: string): EditorFailure {
   const root = ours.at(-1);
   const code = (root?.code ?? "unexpected") as EditorFaultCode;
   const facts = Object.assign({}, ...ours.map((frame) => frame.facts)) as SafeFacts;
-  const message = root?.message ?? `unexpected: ${chain.at(-1)?.code ?? "non-error"}`;
+  const message = root?.message ?? unexpectedMessage(chain.at(-1));
   const top = new EditorError(title === undefined ? message : `${title}: ${code}`, { cause: toErrorChain(causeList, chain) });
 
   // No frames of its own: the outermost link right under it has the same ones, and printing them twice only hides

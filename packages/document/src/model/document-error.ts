@@ -12,7 +12,8 @@ export type DocumentFaultCode =
   /** The pages were rebuilt, but the new bytes could not be handed on (the reader could not reopen them). */
   | "bytes-refresh-failed"
   /** After a refused change, the writer could not put back the pages it had already rebuilt. */
-  | "rollback-failed";
+  | "rollback-failed"
+  | "page-range-empty";
 
 /**
  * What the core throws. The message is for developers and may name ids; the host is only sent `fault`.

@@ -52,7 +52,7 @@ it("builds the host's error as a chain of copies, each with its original stack",
 it("calls a failure with no error of ours in it unexpected, and says what was thrown", () => {
   expect(describeFailure(new TypeError("x is undefined"))).toMatchObject({
     code: "unexpected",
-    message: "unexpected: TypeError",
+    message: "unexpected: TypeError: x is undefined",
     chain: [{ origin: "foreign", code: "TypeError", message: "x is undefined" }],
   });
   expect(describeFailure("Invalid PDF structure").chain).toEqual([

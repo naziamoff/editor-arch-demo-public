@@ -33,6 +33,7 @@ import { collectStreams, writeForms, type FormPlace } from "./page-rewrite/page-
 import { fallbackFace } from "./page-rewrite/standard-faces";
 import { copyBytes } from "./copy-bytes";
 import { EngineError } from "./engine-error";
+import { loadPdf } from "./load-pdf";
 import { createFontBook, showInFace, type FontBook, type LoadFont } from "./fonts/font-book";
 import {
   fontFile,
@@ -672,7 +673,7 @@ function createWriter(state: WriterState): DocumentWriter {
 }
 
 export async function openPdflibWriter({ bytes, source, loadFont }: OpenPdflibWriterOptions): Promise<DocumentWriter> {
-  const pdfLibDoc = await PDFDocument.load(bytes);
+  const pdfLibDoc = await loadPdf(bytes);
   const pageByIndex = pdfLibDoc
     .getPages()
     .map((page, index) => buildPageState(page, index, source?.pageList[index]));
