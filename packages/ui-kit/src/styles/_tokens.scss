@@ -1,20 +1,23 @@
+@use "colors";
+
 @mixin theme {
-  --editor-color-surface: #ffffff;
+  --editor-color-surface: #{colors.$editor-surface-color};
   --editor-color-surface-raised: #f3f4f7;
-  --editor-color-well: #ecedf1;
+  --editor-color-well: #{colors.$editor-well-color};
   --editor-color-canvas: #f5f6f9;
   --editor-color-canvas-dot: #dcdee5;
-  --editor-color-border: rgb(20 22 40 / 12%);
+  --editor-color-border: #{colors.$editor-border-color};
   --editor-color-border-strong: #b4b7c2;
-  --editor-color-text: #15161b;
-  --editor-color-text-2: #575966;
-  --editor-color-muted: #696b79;
-  --editor-color-hover: rgb(20 22 40 / 5%);
-  --editor-color-pressed: rgb(20 22 40 / 8%);
-  --editor-color-accent: #2f7bff;
+  --editor-color-text: #{colors.$editor-text-color};
+  --editor-color-text-2: #{colors.$editor-text-secondary-color};
+  --editor-color-muted: #{colors.$editor-text-tertiary-color};
+  --editor-color-hover: #{colors.$editor-hover-color};
+  --editor-color-pressed: #{colors.$editor-tool-active-color};
+  // Selection handles, text frames and focus rings: the selection color of the tokens.
+  --editor-color-accent: #{colors.$editor-selection-color};
   --editor-color-accent-strong: #1f5fd6;
   --editor-color-accent-soft: #e8f0ff;
-  --editor-color-danger: #d93036;
+  --editor-color-danger: #{colors.$editor-danger-color};
 
   --editor-radius-control: 8px;
   --editor-radius-small: 4px;

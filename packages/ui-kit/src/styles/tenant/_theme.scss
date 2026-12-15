@@ -1,0 +1,9 @@
+// Tenant theme: the editor's color tokens mapped to a tenant's tokens. Empty here, so the editor runs standalone.
+//
+// The consumer repository points the `@editor/tenant-theme` alias at its own file with the same keys as
+// standalone/_colors.scss, and controls that mapping:
+//
+//   $editor-accent-color: $some-token;
+//   $editor-primary-color: $some-another-token;
+//
+// Any key it leaves out keeps its standalone value. A key that is not an editor token fails the build.

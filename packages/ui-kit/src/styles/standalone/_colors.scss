@@ -1,0 +1,32 @@
+// Standalone mode: the editor's own color tokens, not tied to any tenant.
+// They apply wherever the tenant theme (@editor/tenant-theme) leaves a key out, and in local development.
+// Values come from the Edit concept (concept.css, :root): the neutral gray theme.
+
+$editor-chrome-color: #f4f4f7;
+$editor-stage-color: #e7e8ed;
+$editor-surface-color: #ffffff;
+$editor-well-color: #ecedf1;
+
+$editor-text-color: #15161b;
+$editor-text-secondary-color: #575966;
+$editor-text-tertiary-color: #696b79;
+$editor-border-color: rgb(20 22 40 / 12%);
+$editor-hover-color: rgb(20 22 40 / 5%);
+
+// The interface accent: the tool in use, pressed buttons, focus.
+$editor-accent-color: #15161b;
+$editor-accent-light-color: #e9eaef;
+$editor-accent-text-color: #15161b;
+// The tool in use. In gray 12% of the near-black accent reads too dark, so it is one step over hover.
+$editor-tool-active-color: rgb(20 22 40 / 8%);
+
+// The main button (Save).
+$editor-primary-color: #15161b;
+$editor-primary-hover-color: #2c2d35;
+$editor-primary-text-color: #ffffff;
+
+// The selection on the page: frame, handles, caret. Never the accent, so a red brand cannot read as an error.
+$editor-selection-color: #2f7bff;
+
+$editor-success-color: #1e9e57;
+$editor-danger-color: #d93036;
