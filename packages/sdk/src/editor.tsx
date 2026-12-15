@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { createDocumentSession } from "@editor/document/model/document-session";
+import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
 import { EditorApp } from "@editor/editor/app/ui/EditorApp";
 import type { RenderPage } from "@editor/editor/entities/document/ui/RendererProvider";
 import { toEventCatalogEntryList } from "@editor/editor/shared/analytics/define-catalog";
@@ -10,6 +10,7 @@ import { loadBundledFont } from "@editor/engine-writer/fonts/load-bundled-font";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
+import sdkPackage from "../package.json";
 import { withReporting } from "./error-reporting/with-reporting";
 
 export type * from "./contract/editor";
@@ -34,20 +35,43 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     isDev: import.meta.env.DEV,
   });
   const track: Track = emitEvent;
+  // Set once the file has opened: the page count a report carries follows the document as it changes.
+  let openSession: DocumentSession | null = null;
   const reporter = createErrorReporter({
     onError: (report) => options.onError(report),
     now: () => Math.round(performance.now() - mountedAt),
+    context: () => ({
+      editor: { version: sdkPackage.version },
+      document: {
+        byteLength: options.file.size,
+        ...(openSession === null ? {} : { pageCount: openSession.getSnapshot().pageIdList.length }),
+      },
+    }),
   });
   const { reportError } = reporter;
-  const root = createRoot(container);
+  // A throw outside every feature's boundary takes the whole tree down: the host must hear of it, not only a
+  // blank area. React no longer logs it itself once this is set; the host's onError does.
+  const root = createRoot(container, {
+    onUncaughtError: (error) => reportError(error, { operation: "editor.crash" }),
+  });
   let isDestroyed = false;
   let isFirstPageShown = false;
+  // Which step of opening the file is running, for a failure whose root says nothing of ours.
+  let loadStep: "file.read" | "reader.open" | "reader.source" | "writer.open" | "session.create" = "file.read";
 
   const bootstrapPromise = (async () => {
     const bytes = await fileToBytes(options.file);
+
+    loadStep = "reader.open";
     const reader = await createPdfjsReader(bytes);
+
+    loadStep = "reader.source";
     const source = await reader.readPdfSource();
+
+    loadStep = "writer.open";
     const writer = await openPdflibWriter({ bytes: source.rawBytes, source, loadFont: loadBundledFont });
+
+    loadStep = "session.create";
     const session = createDocumentSession({
       writer,
       source,
@@ -60,6 +84,8 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
 
   const renderEditor = ({ session, reader }: Awaited<typeof bootstrapPromise>) => {
     if (isDestroyed) return;
+
+    openSession = session;
 
     const renderPage: RenderPage = async (pageId, canvas, renderOptions) => {
       try {
@@ -101,7 +127,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
   void bootstrapPromise.then(renderEditor, (cause: unknown) => {
     if (isDestroyed) return;
 
-    reportError(cause, { operation: "document.load", facts: { byteLength: options.file.size } });
+    reportError(cause, { operation: "document.load", facts: { step: loadStep } });
   });
 
   return {

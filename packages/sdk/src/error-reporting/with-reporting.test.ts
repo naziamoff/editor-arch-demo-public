@@ -17,7 +17,11 @@ function setup() {
   const reportList: EditorErrorReport[] = [];
   const writer = createFakeWriter({ refuse: (_pageId, textList) => textList.some((text) => text.text === "refused") });
   const session = createDocumentSession({ writer, source: fakePdfSource() });
-  const reporter = createErrorReporter({ onError: (report) => reportList.push(report), now: () => 0 });
+  const reporter = createErrorReporter({
+    onError: (report) => reportList.push(report),
+    now: () => 0,
+    context: () => ({ editor: { version: "1.2.3" }, document: { byteLength: 100 } }),
+  });
 
   return { session: withReporting(session, reporter), reportList };
 }

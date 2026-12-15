@@ -24,6 +24,7 @@ function toFault({ reason, font, scripts, fileIndex, byteLength }: EngineFailure
     layer: "engine",
     code: reason,
     facts: {
+      engine: "pdflib",
       ...(font === undefined ? {} : { font }),
       ...(scripts === undefined || scripts.length === 0 ? {} : { scripts: scripts.join(",") }),
       ...(fileIndex === undefined ? {} : { fileIndex }),

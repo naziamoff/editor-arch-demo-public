@@ -15,7 +15,7 @@ export class EngineError extends Error {
     options?: { cause: unknown },
   ) {
     super(message, options);
-    this.fault = { layer: "engine", code: failure.reason, facts: {} };
+    this.fault = { layer: "engine", code: failure.reason, facts: { engine: "pdfjs" } };
   }
 }
 

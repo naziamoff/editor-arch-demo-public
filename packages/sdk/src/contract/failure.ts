@@ -16,11 +16,13 @@ export type EditorFaultCode = EngineFailureReason | DocumentFaultCode | "unexpec
 /** One link of the chain from what failed down to why. */
 export type CauseFrame =
   | {
-      /** An error of ours: `message` is built from `code` and `facts` only, so it never carries document text. */
+      /**
+       * An error of ours: `code` and `facts` say it all. Its own message is for developers and may quote the
+       * document, so it is not passed on.
+       */
       origin: "ours";
       layer: FaultLayer;
       code: string;
-      message: string;
       facts: SafeFacts;
     }
   | {
@@ -36,7 +38,10 @@ export type CauseFrame =
 /** What went wrong in a call that failed, read from the error it rejected with. */
 export interface EditorFailure {
   code: EditorFaultCode;
-  /** Who failed and on what, e.g. `"font-unavailable (font=arimo-regular.ttf, scripts=latin,cyrillic)"`. */
+  /**
+   * A line for people: the root `code`, e.g. `"font-unavailable"`, or with no error of ours the foreign root's own
+   * words, `"unexpected: TypeError: x is undefined"`. Facts stay out of it, so the same cause reads the same way.
+   */
   message: string;
   /** Facts of every link of ours together: the inner, more specific link wins a clash. */
   facts: SafeFacts;
@@ -44,7 +49,7 @@ export interface EditorFailure {
   chain: CauseFrame[];
   /**
    * For the host's monitoring, `captureException(failure.error)`: one error per link, joined by the standard
-   * `cause`, each with its original stack. Errors of ours carry the link's message instead of their own.
+   * `cause`, each with its original stack. Errors of ours carry their code instead of their own message.
    */
   error: Error;
 }

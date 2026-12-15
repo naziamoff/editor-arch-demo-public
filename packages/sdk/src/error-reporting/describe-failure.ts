@@ -4,12 +4,6 @@ import type { CauseFrame, EditorFailure, EditorFaultCode } from "../contract/fai
 /** Deeper than any chain the editor builds: guards against a cycle or a library's runaway chain. */
 const MAX_CHAIN_LENGTH = 10;
 
-function formatFacts(facts: SafeFacts): string {
-  const pairList = Object.entries(facts).map(([key, value]) => `${key}=${String(value)}`);
-
-  return pairList.length === 0 ? "" : ` (${pairList.join(", ")})`;
-}
-
 /** The errors from the one thrown down through its `cause`s. */
 function causeListOf(error: unknown): unknown[] {
   const causeList: unknown[] = [];
@@ -29,13 +23,7 @@ function toFrame(error: unknown): CauseFrame {
   const fault = faultOf(error);
 
   if (fault !== null) {
-    return {
-      origin: "ours",
-      layer: fault.layer,
-      code: fault.code,
-      message: `${fault.code}${formatFacts(fault.facts)}`,
-      facts: fault.facts,
-    };
+    return { origin: "ours", layer: fault.layer, code: fault.code, facts: fault.facts };
   }
 
   if (error instanceof Error) return { origin: "foreign", code: error.name, message: error.message };
@@ -55,7 +43,7 @@ function restack(error: unknown, header: string): string {
 
 /**
  * One error per link, from the root up, so each `cause` points at a copy: an error of ours keeps its stack but
- * not its message, which is for developers and may quote the document.
+ * not its message, which is for developers and may quote the document; its code stands in for it.
  */
 function toErrorChain(causeList: readonly unknown[], frameList: readonly CauseFrame[]): Error | undefined {
   let cause: Error | undefined;
@@ -67,10 +55,11 @@ function toErrorChain(causeList: readonly unknown[], frameList: readonly CauseFr
     if (frame === undefined) continue;
 
     const name = original instanceof Error ? original.name : "Error";
-    const link = new Error(frame.message, cause === undefined ? undefined : { cause });
+    const message = frame.origin === "ours" ? frame.code : frame.message;
+    const link = new Error(message, cause === undefined ? undefined : { cause });
 
     link.name = name;
-    link.stack = restack(original, `${name}: ${frame.message}`);
+    link.stack = restack(original, `${name}: ${message}`);
     cause = link;
   }
 
@@ -79,7 +68,7 @@ function toErrorChain(causeList: readonly unknown[], frameList: readonly CauseFr
 
 // No error of ours to name it: the foreign root's own words are all there is, and foreign messages go as they are.
 function unexpectedMessage(root: CauseFrame | undefined): string {
-  if (root === undefined) return "unexpected";
+  if (root === undefined || root.origin === "ours") return "unexpected";
 
   return root.message === "" ? `unexpected: ${root.code}` : `unexpected: ${root.code}: ${root.message}`;
 }
@@ -96,7 +85,7 @@ export function describeFailure(error: unknown, title?: string): EditorFailure {
   const root = ours.at(-1);
   const code = (root?.code ?? "unexpected") as EditorFaultCode;
   const facts = Object.assign({}, ...ours.map((frame) => frame.facts)) as SafeFacts;
-  const message = root?.message ?? unexpectedMessage(chain.at(-1));
+  const message = root?.code ?? unexpectedMessage(chain.at(-1));
   const top = new EditorError(title === undefined ? message : `${title}: ${code}`, { cause: toErrorChain(causeList, chain) });
 
   // No frames of its own: the outermost link right under it has the same ones, and printing them twice only hides

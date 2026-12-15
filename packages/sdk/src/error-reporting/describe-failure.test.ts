@@ -15,11 +15,11 @@ it("names the deepest error of ours as the cause and keeps every link down to th
   const failure = describeFailure(documentError);
 
   expect(failure.code).toBe("font-unavailable");
-  expect(failure.message).toBe("font-unavailable (font=arimo.ttf)");
+  expect(failure.message).toBe("font-unavailable");
   expect(failure.facts).toEqual({ pageIndex: 2, font: "arimo.ttf" });
   expect(failure.chain).toEqual([
-    { origin: "ours", layer: "document", code: "page-rebuild-failed", message: "page-rebuild-failed (pageIndex=2)", facts: { pageIndex: 2 } },
-    { origin: "ours", layer: "engine", code: "font-unavailable", message: "font-unavailable (font=arimo.ttf)", facts: { font: "arimo.ttf" } },
+    { origin: "ours", layer: "document", code: "page-rebuild-failed", facts: { pageIndex: 2 } },
+    { origin: "ours", layer: "engine", code: "font-unavailable", facts: { font: "arimo.ttf" } },
     { origin: "foreign", code: "TypeError", message: "Failed to fetch" },
   ]);
 });
@@ -43,7 +43,7 @@ it("builds the host's error as a chain of copies, each with its original stack",
   const documentLink = failure.error.cause as Error;
   const rootLink = documentLink.cause as Error;
 
-  expect(documentLink.message).toBe("page-rebuild-failed (pageIndex=0)");
+  expect(documentLink.message).toBe("page-rebuild-failed");
   expect(rootLink).not.toBe(root);
   expect(rootLink).toMatchObject({ name: "RangeError", message: "Invalid array length" });
   expect(rootLink.stack).toContain("describe-failure.test.ts");

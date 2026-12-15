@@ -28,7 +28,11 @@ export function printReport(report: EditorErrorReport): void {
     badge(BADGE_COLOR_BY_SEVERITY[report.severity]),
     RESET,
   );
-  console.log(`%c${report.message}`, MUTED);
+  console.log(
+    `%c${report.message}`,
+    MUTED,
+    { repeated: report.repeated, editor: report.editor.version, document: report.document },
+  );
 
   console.log("%cЛанцюжок причин, від дії до кореня:", RESET);
   console.table(
@@ -42,9 +46,9 @@ export function printReport(report: EditorErrorReport): void {
   if (report.breadcrumbs.length > 0) {
     console.log("%cДо збою:", RESET);
     console.table(
-      report.breadcrumbs.map(({ operation, ok, facts, msSinceMount }) => ({
+      report.breadcrumbs.map(({ operation, ok, code, facts, msSinceMount }) => ({
         операція: operation,
-        результат: ok ? "ok" : "✗",
+        результат: ok ? "ok" : `✗ ${code ?? ""}`,
         факти: formatFacts(facts),
         "мс від монтування": msSinceMount,
       })),

@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from "react";
 import type { ReportError } from "./editor-operation";
 import { useReportError } from "./ErrorReportingProvider";
+import { FeatureScopeContext } from "./feature-scope";
 
 interface FeatureErrorBoundaryProps {
   featureId: string;
@@ -27,13 +28,17 @@ class Boundary extends Component<BoundaryProps, { hasFailed: boolean }> {
   }
 
   override render() {
-    return this.state.hasFailed ? null : this.props.children;
+    const { featureId, slot, children } = this.props;
+
+    if (this.state.hasFailed) return null;
+
+    return <FeatureScopeContext.Provider value={{ featureId, slot }}>{children}</FeatureScopeContext.Provider>;
   }
 }
 
 /**
  * Wraps one slot of one feature: if it throws while rendering, the slot disappears and the failure is reported,
- * while the rest of the editor, other features included, keeps working.
+ * while the rest of the editor, other features included, keeps working. Inside it, `runAction` knows the feature.
  */
 export function FeatureErrorBoundary(props: FeatureErrorBoundaryProps) {
   const reportError = useReportError();

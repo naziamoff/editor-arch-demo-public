@@ -5,12 +5,15 @@
  */
 export const editorOperationCatalog = {
   "document.load": { severity: "fatal", description: "Opening the file" },
+  // React took the whole tree down: the editor's area is blank until the host mounts it again.
+  "editor.crash": { severity: "fatal", description: "Showing the editor" },
   "change.apply": { severity: "error", description: "Applying a change to the document" },
   "history.undo": { severity: "error", description: "Undoing the last change" },
   "history.redo": { severity: "error", description: "Redoing the last undone change" },
   "page.render": { severity: "warning", description: "Drawing a page" },
   "signature.trace": { severity: "warning", description: "Reading a signature from an uploaded picture" },
-  "feature.render": { severity: "error", description: "Showing a feature's controls; the feature is hidden" },
+  // Only that slot is gone; the rest of the editor works.
+  "feature.render": { severity: "error", description: "Showing a feature's controls" },
   "document.recover": { severity: "error", description: "Putting the document back after a refused change" },
   "action.unhandled": { severity: "error", description: "An action failed and nothing below it reported why" },
 } as const satisfies Record<string, { severity: ErrorSeverity; description: string }>;

@@ -125,9 +125,12 @@ function readEnabledFeatureMap(): Record<string, boolean> {
 
 function logChain(failure: EditorFailure): void {
   failure.chain.forEach((frame, index) => {
-    const where = frame.origin === "ours" ? frame.layer : "foreign";
+    const line =
+      frame.origin === "ours"
+        ? `[${frame.layer}] ${frame.code} ${JSON.stringify(frame.facts)}`
+        : `[foreign] ${frame.code}: ${frame.message}`;
 
-    log(`  ${"  ".repeat(index)}└ [${where}] ${frame.code}: ${frame.message}`);
+    log(`  ${"  ".repeat(index)}└ ${line}`);
   });
 }
 
