@@ -108,7 +108,20 @@
         </section>
 
         <section class="host__section">
-          <h2 class="host__heading">Журнал хоста</h2>
+          <div class="host__log-header">
+            <h2 class="host__heading">Журнал хоста</h2>
+            <button class="host__link" type="button" id="log-clear">Очистити</button>
+          </div>
+          <div class="host__chips" id="log-filter" role="toolbar" aria-label="Фільтр журналу">
+            <button class="host__chip" type="button" data-filter="all">Усе <span class="host__chip-count">0</span></button>
+            <button class="host__chip host__chip--analytics" type="button" data-filter="analytics">
+              Аналітика <span class="host__chip-count">0</span>
+            </button>
+            <button class="host__chip host__chip--sentry" type="button" data-filter="sentry">
+              Sentry <span class="host__chip-count">0</span>
+            </button>
+            <button class="host__chip" type="button" data-filter="host">Хост <span class="host__chip-count">0</span></button>
+          </div>
           <ol class="host__log" id="log" data-placeholder="Тут з'являться події редактора й дії хоста."></ol>
         </section>
       </aside>

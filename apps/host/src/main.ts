@@ -6,6 +6,7 @@ import {
   type EditorAnalytics,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
+import { createJournal } from "./journal/journal";
 import { printReport } from "./print-report";
 import "./host.scss";
 
@@ -30,7 +31,11 @@ const featureCheckboxList = Array.from(document.querySelectorAll<HTMLInputElemen
 const narrowCheckbox = getElement<HTMLInputElement>("narrow");
 const localeSelect = getElement<HTMLSelectElement>("locale");
 const editorThemeSelect = getElement<HTMLSelectElement>("editor-theme");
-const logList = getElement<HTMLOListElement>("log");
+const journal = createJournal(
+  getElement<HTMLOListElement>("log"),
+  getElement<HTMLElement>("log-filter"),
+  getElement<HTMLButtonElement>("log-clear"),
+);
 const fileInput = getElement<HTMLInputElement>("file-input");
 const pickFileButton = getElement<HTMLButtonElement>("pick-file");
 const resetFileButton = getElement<HTMLButtonElement>("reset-file");
@@ -50,7 +55,7 @@ const fileSourceLabelMap: Record<FileSource, string> = {
 
 // A real host calls its own analytics here: amplitude.track(name, props).
 function track(name: string, props: Record<string, unknown> = {}): void {
-  log(`подія аналітики: ${name} ${JSON.stringify(props)}`);
+  journal.analytics(name, props);
 }
 
 /**
@@ -121,28 +126,6 @@ function readEnabledFeatureMap(): Record<string, boolean> {
   return Object.fromEntries(
     featureCheckboxList.map((checkbox) => [checkbox.dataset.featureId ?? "", checkbox.checked]),
   );
-}
-
-function logChain(error: EditorError): void {
-  error.chain.forEach((frame, index) => {
-    const line =
-      frame.origin === "ours"
-        ? `[${frame.layer}] ${frame.code} ${JSON.stringify(frame.facts)}`
-        : `[foreign] ${frame.code}: ${frame.message}`;
-
-    log(`  ${"  ".repeat(index)}└ ${line}`);
-  });
-}
-
-function log(message: string): void {
-  const item = document.createElement("li");
-  const time = document.createElement("time");
-  const text = document.createElement("span");
-
-  time.textContent = new Date().toLocaleTimeString("uk-UA", { hour12: false });
-  text.textContent = message;
-  item.append(time, text);
-  logList.prepend(item);
 }
 
 /**
@@ -216,20 +199,18 @@ async function mount(): Promise<void> {
     //   });
     // Sentry reads `report.error.cause` itself and shows the chain as linked exceptions.
     onError: (report) => {
-      log(`збій редактора [${report.severity}] ${report.operation} → ${report.error.message}`);
-      logChain(report.error);
-      log(`  до збою: ${report.breadcrumbs.map(({ operation, ok }) => `${operation}${ok ? "" : " ✗"}`).join(", ") || "—"}`);
+      journal.report(report);
       printReport(report);
     },
   });
   setMounted(true);
-  log(`редактор змонтовано з файлом ${file.name}`);
+  journal.host(`редактор змонтовано з файлом ${file.name}`);
 }
 
 function destroyEditor(): void {
   editorHandle?.destroy();
   editorHandle = null;
-  log("редактор розмонтовано");
+  journal.host("редактор розмонтовано");
 }
 
 function unmount(): void {
@@ -265,18 +246,18 @@ fileInput.addEventListener("change", async () => {
   }
 
   if (!isPdfFile(file)) {
-    log(`файл ${file.name} не PDF — пропущено`);
+    journal.host(`файл ${file.name} не PDF — пропущено`);
     return;
   }
 
   setCurrentFile(file, "upload");
-  log(`хост обрав свій файл ${file.name}, ${file.size} байт`);
+  journal.host(`хост обрав свій файл ${file.name}, ${file.size} байт`);
   await applyFileChange();
 });
 
 resetFileButton.addEventListener("click", async () => {
   setCurrentFile(null, "demo");
-  log("хост повернувся до демо-файлу");
+  journal.host("хост повернувся до демо-файлу");
   await applyFileChange();
 });
 
@@ -293,13 +274,12 @@ exportButton.addEventListener("click", async () => {
     // The host called it, so the failure comes back to it as a rejection with an EditorError, not through onError.
     if (!(error instanceof EditorError)) throw error;
 
-    log(`експорт не вдався: ${error.message}`);
-    logChain(error);
+    journal.failure("host.export", error);
     return;
   }
 
   setCurrentFile(exportedFile, "export");
-  log(`хост отримав файл ${exportedFile.name}, ${exportedFile.size} байт`);
+  journal.host(`хост отримав файл ${exportedFile.name}, ${exportedFile.size} байт`);
   downloadFile(exportedFile);
 });
 
@@ -310,14 +290,16 @@ splitButton.addEventListener("click", async () => {
       { from: 2, to: 3 },
     ]);
 
-    log(`headless-поділ: ${partList.map((part) => `${part.name} (${part.size} байт)`).join(", ")}`);
+    journal.host(
+      `headless-поділ, частин: ${partList.length}`,
+      partList.map((part) => ({ name: part.name, size: part.size })),
+    );
     partList.forEach(downloadFile);
   } catch (error) {
     // A user's own file may have fewer than 3 pages for the fixed ranges above.
     if (!(error instanceof EditorError)) throw error;
 
-    log(`headless-поділ не вдався: ${error.message}`);
-    logChain(error);
+    journal.failure("host.split", error);
   }
 });
 
@@ -336,4 +318,4 @@ editorThemeSelect.addEventListener("change", () => {
 });
 
 // The same catalog as data: what an analytics table is built from.
-log(`каталог подій редактора: ${editorEventCatalog.map((entry) => entry.name).join(", ")}`);
+journal.host(`каталог подій редактора: ${editorEventCatalog.length}`, editorEventCatalog);
