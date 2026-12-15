@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
-import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
+import { usePageObjectTypeOf } from "@/entities/page-object/ui/PageObjectTypeRegistryProvider";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
 import { useText } from "@/shared/i18n/use-text";
 import { THUMBNAIL_WIDTH, toThumbnailScale } from "../lib/thumbnail-scale";
@@ -16,6 +16,7 @@ export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
   const page = useDocumentValue((snapshot) => snapshot.pageById[pageId]);
   const renderCount = useRenderCount();
   const text = useText();
+  const pageObjectTypeOf = usePageObjectTypeOf();
 
   if (page === undefined) {
     return null;

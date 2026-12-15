@@ -1,6 +1,6 @@
 import type { SignatureDrawing } from "@editor/document/model/primitive";
-import { SignatureGraphic } from "@/shared/ui/SignatureGraphic";
 import { placedSize } from "../model/build-drawing";
+import { SignatureGraphic } from "./SignatureGraphic";
 import styles from "./SavedSignaturePreview.module.scss";
 
 const HEIGHT = 24;
