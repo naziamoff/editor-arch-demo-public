@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createFakeWriter, fakePdfSource, type FakeWriterOptions } from "../testing/fake-writer";
+import type { PageText } from "@editor/engine-contract/document-writer";
 import type { ChangeKind } from "./change-kind";
 import { createDocumentSession, type DocumentSession } from "./document-session";
 import type { DocumentPrimitive } from "./primitive";
@@ -104,6 +105,149 @@ describe("changes and history", () => {
     ).rejects.toThrow(/no object nope/);
     expect(writer.renderedPageIdList).toEqual([]);
     expect(session.getSnapshot().canUndo).toBe(false);
+  });
+});
+
+/**
+ * A writer whose `renderPageText` waits until the test releases it, one call at a time, in call order, until
+ * `stopHolding` lets every later call through.
+ */
+function openHeldSession(textByPage?: string[][]) {
+  const pendingList: { pageId: string; release: () => void }[] = [];
+  let isHolding = true;
+  const fake = createFakeWriter();
+  const writer = {
+    ...fake,
+    renderPageText: async (pageId: string, textList: readonly PageText[]) => {
+      if (isHolding) await new Promise<void>((release) => pendingList.push({ pageId, release }));
+      await fake.renderPageText(pageId, textList);
+    },
+  };
+  const session = createDocumentSession({ writer, source: fakePdfSource(textByPage) });
+  const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const releaseNext = async () => {
+    await flush();
+    pendingList.shift()?.release();
+    await flush();
+  };
+
+  const stopHolding = () => {
+    isHolding = false;
+  };
+
+  return { writer: fake, session, pendingList, releaseNext, flush, stopHolding };
+}
+
+describe("operations started together", () => {
+  it("keeps both of two changes started without waiting, and undoes them one at a time", async () => {
+    const { session, releaseNext, stopHolding } = openHeldSession();
+    const first = session.applyChange(applyList, [insertText("page-1", "A")]);
+    const second = session.applyChange(applyList, [insertText("page-1", "B")]);
+
+    await releaseNext();
+    await releaseNext();
+    await Promise.all([first, second]);
+    stopHolding();
+
+    expect(readTextList(session, "page-1")).toEqual(["A", "B"]);
+
+    await session.undo();
+
+    expect(readTextList(session, "page-1")).toEqual(["A"]);
+
+    await session.undo();
+
+    expect(readTextList(session, "page-1")).toEqual([]);
+    expect(session.getSnapshot().canUndo).toBe(false);
+  });
+
+  it("asks the writer for one page at a time, never for two at once", async () => {
+    const { session, pendingList, flush, releaseNext } = openHeldSession();
+    const first = session.applyChange(applyList, [insertText("page-1", "A")]);
+    const second = session.applyChange(applyList, [insertText("page-2", "B")]);
+
+    await flush();
+
+    expect(pendingList.map((pending) => pending.pageId)).toEqual(["page-1"]);
+
+    await releaseNext();
+
+    expect(pendingList.map((pending) => pending.pageId)).toEqual(["page-2"]);
+
+    await releaseNext();
+    await Promise.all([first, second]);
+  });
+
+  it("undoes the change still in progress when undo is asked meanwhile", async () => {
+    const { session, releaseNext } = openHeldSession();
+
+    const change = session.applyChange(applyList, [insertText("page-1", "A")]);
+    const undo = session.undo();
+
+    await releaseNext();
+    await releaseNext();
+    await Promise.all([change, undo]);
+
+    expect(readTextList(session, "page-1")).toEqual([]);
+    expect(session.getSnapshot().canRedo).toBe(true);
+  });
+
+  it("exports after the changes asked before it, never a half-rebuilt document", async () => {
+    const { session, writer, releaseNext } = openHeldSession();
+
+    const change = session.applyChange(applyList, [insertText("page-1", "A"), insertHighlight("page-1")]);
+    const exported = session.exportBytes();
+
+    await releaseNext();
+    await Promise.all([change, exported]);
+
+    expect(writer.renderedPageIdList).toEqual(["page-1"]);
+    expect(Object.keys(writer.savedPaintList[0] ?? {})).toEqual(["page-1"]);
+  });
+
+  it("goes on with the next operation after one fails, and each caller gets its own outcome", async () => {
+    const { session } = openSession();
+    const failed = session.applyChange(applyList, [{ kind: "remove-object", pageId: "page-1", objectId: "nope" }]);
+    const succeeded = session.applyChange(applyList, [insertText("page-1", "A")]);
+
+    await expect(failed).rejects.toThrow(/no object nope/);
+    await expect(succeeded).resolves.toBeUndefined();
+    expect(readTextList(session, "page-1")).toEqual(["A"]);
+  });
+
+  it("reads the change's primitives when its turn comes, on the document as it is then", async () => {
+    const { session, releaseNext } = openHeldSession();
+    const insert = session.applyChange(applyList, [insertText("page-1", "A")]);
+    // Asked before the text exists: the id is looked up only once the insert is done.
+    const removeAll: ChangeKind<string> = {
+      type: "remove-all",
+      toPrimitiveList: (pageId) => readIdList(session, pageId).map((objectId) => ({ kind: "remove-object", pageId, objectId })),
+    };
+    const remove = session.applyChange(removeAll, "page-1");
+
+    await releaseNext();
+    await releaseNext();
+    await Promise.all([insert, remove]);
+
+    expect(readIdList(session, "page-1")).toEqual([]);
+  });
+
+  it("refuses, in development, an operation queued from inside another", async () => {
+    const writer = createFakeWriter();
+    let nested: Promise<void> | undefined;
+    const session: DocumentSession = createDocumentSession({
+      writer,
+      source: fakePdfSource(),
+      isDev: true,
+      onBytesChange: () => {
+        nested = session.undo();
+      },
+    });
+
+    await session.applyChange(applyList, [insertText("page-1", "A")]);
+
+    await expect(nested).rejects.toThrow(/queued from inside another/);
+    expect(readTextList(session, "page-1")).toEqual(["A"]);
   });
 });
 

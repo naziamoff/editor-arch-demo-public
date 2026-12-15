@@ -44,6 +44,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
       writer,
       source,
       onBytesChange: (nextBytes) => reader.refresh(nextBytes),
+      isDev: import.meta.env.DEV,
     });
 
     return { session, reader };
