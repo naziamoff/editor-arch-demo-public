@@ -21,13 +21,13 @@ export function HistoryButtons() {
         ariaLabel={text("history.undo")}
         icon={<ArrowCounterClockwiseIcon />}
         isDisabled={!canUndo}
-        onClick={() => fireAndForget(stepHistory({ step: undo, canStep: canUndo, track }, "undo"))}
+        onClick={() => fireAndForget(() => stepHistory({ step: undo, canStep: canUndo, track }, "undo"))}
       />
       <ToolbarButton
         ariaLabel={text("history.redo")}
         icon={<ArrowClockwiseIcon />}
         isDisabled={!canRedo}
-        onClick={() => fireAndForget(stepHistory({ step: redo, canStep: canRedo, track }, "redo"))}
+        onClick={() => fireAndForget(() => stepHistory({ step: redo, canStep: canRedo, track }, "redo"))}
       />
     </>
   );

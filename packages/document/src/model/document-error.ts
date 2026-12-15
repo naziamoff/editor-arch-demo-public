@@ -2,9 +2,9 @@ import type { Fault, SafeFacts } from "@editor/engine-contract/fault";
 
 export type DocumentFaultCode =
   /** A primitive named a page the document does not have. */
-  | "page-not-found"
+  | "unknown-page"
   /** A primitive named an object the page does not have. */
-  | "object-not-found"
+  | "unknown-object"
   /** A primitive meant for one kind of mark named a mark of another kind. */
   | "object-type-mismatch"
   /** The writer refused to rebuild a page for the new state; `cause` says why. */
@@ -30,21 +30,3 @@ export class DocumentError extends Error {
   }
 }
 
-/**
- * For `.catch`: rejects again with a `DocumentError` of `code` that keeps the rejection as its `cause`, so a step
- * can say what the core was doing without a `try/catch` of its own.
- */
-export function rethrowAsDocumentError(
-  code: DocumentFaultCode,
-  options: { message?: string; facts?: SafeFacts } = {},
-): (cause: unknown) => never {
-  const rethrow = (cause: unknown): never => {
-    const error = new DocumentError(code, { ...options, cause });
-
-    // Start the stack at the step that failed, not inside this helper (V8 only; elsewhere the helper stays on top).
-    Error.captureStackTrace?.(error, rethrow);
-    throw error;
-  };
-
-  return rethrow;
-}

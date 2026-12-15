@@ -63,7 +63,7 @@ export function HighlightTextLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     if (rectList.length > 0) {
       fireAndForget(
-        commitHighlightText({ commitChange: applyChange, track }, { pageId, rectList, color }, { pageIndex, colorIndex }),
+        () => commitHighlightText({ commitChange: applyChange, track }, { pageId, rectList, color }, { pageIndex, colorIndex }),
       );
     }
   };

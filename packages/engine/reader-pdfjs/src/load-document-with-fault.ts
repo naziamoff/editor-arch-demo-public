@@ -22,6 +22,6 @@ export function loadDocumentWithFault(bytes: Uint8Array, worker: PDFWorker): Pro
 
     throw reason === undefined
       ? cause
-      : new EngineError(`pdfjs could not open the file: ${name}`, { reason }, { cause });
+      : new EngineError(reason, { message: `pdfjs could not open the file: ${name}`, cause });
   });
 }

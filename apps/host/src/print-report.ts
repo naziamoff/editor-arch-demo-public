@@ -29,14 +29,14 @@ export function printReport(report: EditorErrorReport): void {
     RESET,
   );
   console.log(
-    `%c${report.message}`,
+    `%c${report.error.message}`,
     MUTED,
     { document: report.document },
   );
 
   console.log("%cЛанцюжок причин, від дії до кореня:", RESET);
   console.table(
-    report.chain.map((frame) =>
+    report.error.chain.map((frame) =>
       frame.origin === "ours"
         ? { шар: frame.layer, код: frame.code, факти: formatFacts(frame.facts), "що сказав": "" }
         : { шар: "чуже", код: frame.code, факти: "", "що сказав": frame.message },

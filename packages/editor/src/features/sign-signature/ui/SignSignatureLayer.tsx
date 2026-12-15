@@ -37,7 +37,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
       cursorTip={text("signSignature.cursorTip")}
       onPlace={(box) =>
         fireAndForget(
-          commitSignature(
+          () => commitSignature(
             { commitChange: applyChange, track },
             { pageId, box, drawing: saved.drawing },
             { pageIndex, source: saved.source },

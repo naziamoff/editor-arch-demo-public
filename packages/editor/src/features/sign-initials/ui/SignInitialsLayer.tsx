@@ -41,7 +41,7 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (isAllPages) placementList = placeOnEveryPage(drawing, { box, page }, INITIALS_HEIGHT, readPageSizeList());
 
     fireAndForget(
-      commitInitials({ commitChange: applyChange, track }, { placementList, drawing }, { pageIndex, allPages: isAllPages }),
+      () => commitInitials({ commitChange: applyChange, track }, { placementList, drawing }, { pageIndex, allPages: isAllPages }),
     );
   };
 

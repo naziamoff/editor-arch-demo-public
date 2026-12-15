@@ -27,11 +27,11 @@ it("reports what failed from the operation and why from the error", () => {
       operation: "change.apply",
       severity: "error",
       code: "no-glyph",
-      message: "Applying a change to the document failed: no-glyph",
       facts: { changeType: "edit-text", font: "F1" },
       document: { byteLength: 100 },
     },
   ]);
+  expect(reportList[0]?.error).toMatchObject({ name: "EditorError", message: "change.apply failed: no-glyph" });
 });
 
 it("takes severity from the operation, so the same cause can be fatal or not", () => {
@@ -126,49 +126,32 @@ const fontFallback = (font: string) => ({
   facts: { engine: "pdflib", font, fallback: "Helvetica", scripts: "latin", pageIndex: 0 },
 });
 
-it("reports a degradation as a warning under the operation running, the action having happened", () => {
+it("reports a degradation as a warning under its operation, the action having happened", () => {
   const { reporter, reportList } = setup();
-  const leave = reporter.enterOperation("change.apply", { changeType: "edit-text" });
 
-  reporter.reportDegradation(fontFallback("Lato-Italic"));
-  leave();
+  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "change.apply", facts: { changeType: "edit-text" } });
 
   expect(reportList).toMatchObject([
     {
       operation: "change.apply",
       severity: "warning",
       code: "font-fallback",
-      message: "Applying a change to the document degraded: font-fallback",
       facts: { changeType: "edit-text", font: "Lato-Italic", fallback: "Helvetica" },
-      chain: [{ origin: "ours", layer: "engine", code: "font-fallback" }],
       document: { byteLength: 100 },
     },
   ]);
-  expect(reportList[0]?.error).toMatchObject({ name: "EditorError", code: "font-fallback" });
+  expect(reportList[0]?.error).toMatchObject({
+    name: "EditorError",
+    message: "change.apply degraded: font-fallback",
+    chain: [{ origin: "ours", layer: "engine", code: "font-fallback" }],
+  });
 });
 
-it("sends a degradation once per code and font, however many rebuilds hit it", () => {
+it("sends no warning once stopped", () => {
   const { reporter, reportList } = setup();
-  const leave = reporter.enterOperation("change.apply", {});
 
-  reporter.reportDegradation(fontFallback("Lato-Italic"));
-  reporter.reportDegradation(fontFallback("Lato-Italic"));
-  reporter.reportDegradation(fontFallback("Arial"));
-  leave();
+  reporter.stop();
+  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "change.apply" });
 
-  expect(reportList.map((report) => report.facts.font)).toEqual(["Lato-Italic", "Arial"]);
-});
-
-it("names the operation started last when two overlap, and none once both are done", () => {
-  const { reporter, reportList } = setup();
-  const leaveApply = reporter.enterOperation("change.apply", {});
-  const leaveUndo = reporter.enterOperation("history.undo", {});
-
-  reporter.reportDegradation(fontFallback("A"));
-  leaveUndo();
-  reporter.reportDegradation(fontFallback("B"));
-  leaveApply();
-  reporter.reportDegradation(fontFallback("C"));
-
-  expect(reportList.map((report) => report.operation)).toEqual(["history.undo", "change.apply"]);
+  expect(reportList).toEqual([]);
 });

@@ -5,6 +5,7 @@ import type { RenderPage } from "@editor/editor/entities/document/ui/RendererPro
 import { toEventCatalogEntryList } from "@editor/editor/shared/analytics/define-catalog";
 import { EDITOR_EVENTS, eventCatalog, type Track } from "@editor/editor/shared/analytics/event-catalog";
 import { createPdfjsReader } from "@editor/engine-reader-pdfjs/create-pdfjs-reader";
+import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-writer/fonts/load-bundled-font";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
@@ -48,6 +49,8 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     }),
   });
   const { reportError } = reporter;
+  // What the writer did worse than asked, until the operation it came with settles (see `withErrorReporting`).
+  const degradationList: EngineDegradation[] = [];
   // A throw outside every feature's boundary takes the whole tree down: the host must hear of it, not only a
   // blank area. React no longer logs it itself once this is set; the host's onError does.
   const root = createRoot(container, {
@@ -72,7 +75,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
       bytes: source.rawBytes,
       source,
       loadFont: loadBundledFont,
-      onDegraded: (degradation) => reporter.reportDegradation(degradation),
+      onDegraded: (degradation) => degradationList.push(degradation),
     });
 
     loadStep = "session.create";
@@ -113,7 +116,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
 
     root.render(
       <EditorApp
-        session={withErrorReporting(session, reporter)}
+        session={withErrorReporting(session, reporter, degradationList)}
         renderPage={renderPage}
         locale={options.locale}
         enabledFeatureMap={options.features ?? {}}

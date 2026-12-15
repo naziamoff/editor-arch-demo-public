@@ -1,31 +1,27 @@
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
+import type { SafeFacts } from "@editor/engine-contract/fault";
 import {
   editorOperationCatalog,
   type EditorOperation,
-  type ErrorFacts,
+  type ErrorSeverity,
   type ReportError,
 } from "@editor/editor/shared/error-reporting/editor-operation";
 import type { Breadcrumb, EditorErrorReport } from "../contract/editor";
-import type { CauseFrame } from "../contract/failure";
-import { describeFailure, EditorError } from "./describe-failure";
+import type { EditorFaultCode } from "../contract/failure";
+import { describeFailure } from "./describe-failure";
 
 /** Enough to see what led up to a failure, small enough to send with every report. */
 const BREADCRUMB_LIMIT = 10;
 
 export interface ErrorReporter {
   reportError: ReportError;
+  /**
+   * Reports something an operation that succeeded did worse than asked, as a `warning`. Called once the operation is
+   * known to have succeeded: a degradation of a change that was then rolled back did not happen.
+   */
+  reportWarning(degradation: EngineDegradation, occurrence: { operation: EditorOperation; facts?: SafeFacts }): void;
   /** Notes an operation that succeeded, for the breadcrumbs of a later report. */
   recordSuccess(operation: Breadcrumb["operation"], facts?: Breadcrumb["facts"]): void;
-  /**
-   * Marks `operation` as running until the returned function is called: a degradation told meanwhile is reported
-   * under it. Operations may overlap; the one started last is taken.
-   */
-  enterOperation(operation: EditorOperation, facts: ErrorFacts): () => void;
-  /**
-   * Reports something done worse than asked as a `warning`, under the running operation. Sent once per code and
-   * font for the instance: the same face falls back on every rebuild of the page, and once says it.
-   */
-  reportDegradation(degradation: EngineDegradation): void;
   /**
    * Sends nothing from now on. For `destroy()`: an action started before it may fail after it, most likely because
    * the editor was closed under it, and the host has moved on from this instance.
@@ -51,8 +47,6 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
   const reportedSet = new WeakSet<object>();
   const breadcrumbList: Breadcrumb[] = [];
   let isStopped = false;
-  const runningList: { operation: EditorOperation; facts: ErrorFacts }[] = [];
-  const sentDegradationSet = new Set<string>();
 
   const record = (breadcrumb: Breadcrumb) => {
     breadcrumbList.push(breadcrumb);
@@ -60,13 +54,27 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
     if (breadcrumbList.length > BREADCRUMB_LIMIT) breadcrumbList.shift();
   };
 
-  const send = (report: EditorErrorReport) => {
+  /** Builds the report of `source` and hands it to the host; returns the root code, for the breadcrumb. */
+  const send = (source: unknown, operation: EditorOperation, severity: ErrorSeverity, facts: SafeFacts): EditorFaultCode => {
+    const error = describeFailure(source, `${operation} ${severity === "warning" ? "degraded" : "failed"}`);
+    const report: EditorErrorReport = {
+      operation,
+      severity,
+      code: error.code,
+      facts: { ...facts, ...error.facts },
+      breadcrumbs: [...breadcrumbList],
+      ...context(),
+      error,
+    };
+
     try {
       onError(report);
     } catch (hostError) {
       // The host's own handler failed: it is the host's bug, and must not turn into another editor failure.
       console.error("Host onError failed", hostError);
     }
+
+    return error.code;
   };
 
   return {
@@ -79,67 +87,15 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
         reportedSet.add(error);
       }
 
-      const { severity, description } = editorOperationCatalog[operation];
-      const failure = describeFailure(error, description);
-      const breadcrumbs = [...breadcrumbList];
+      const code = send(error, operation, editorOperationCatalog[operation], facts);
 
-      record({ operation, ok: false, code: failure.code, facts, msSinceMount: now() });
-
-      const report: EditorErrorReport = {
-        ...failure,
-        operation,
-        severity,
-        message: `${description} failed: ${failure.message}`,
-        facts: { ...facts, ...failure.facts },
-        breadcrumbs,
-        ...context(),
-      };
-
-      send(report);
+      record({ operation, ok: false, code, facts, msSinceMount: now() });
     },
-    enterOperation: (operation, facts) => {
-      const running = { operation, facts };
+    reportWarning: ({ code, facts: degradationFacts }, { operation, facts = {} }) => {
+      if (isStopped) return;
 
-      runningList.push(running);
-
-      return () => {
-        const index = runningList.lastIndexOf(running);
-
-        if (index >= 0) runningList.splice(index, 1);
-      };
-    },
-    reportDegradation: ({ code, facts }) => {
-      // Every rebuild runs inside an operation the session wraps; outside one there is nothing to name it by.
-      const running = runningList.at(-1);
-
-      if (isStopped || running === undefined) return;
-
-      const key = `${code}|${String(facts.font ?? "")}`;
-
-      if (sentDegradationSet.has(key)) return;
-
-      sentDegradationSet.add(key);
-
-      const { operation } = running;
-      const { description } = editorOperationCatalog[operation];
-      const chain: CauseFrame[] = [{ origin: "ours", layer: "engine", code, facts }];
-      const message = `${description} degraded: ${code}`;
-      const error = new EditorError(message, { code, facts, chain });
-
-      // Nothing was thrown: no frames to show, only what happened.
-      error.stack = `${error.name}: ${error.message}`;
-
-      send({
-        code,
-        message,
-        facts: { ...running.facts, ...facts },
-        chain,
-        error,
-        operation,
-        severity: "warning",
-        breadcrumbs: [...breadcrumbList],
-        ...context(),
-      });
+      // Nothing was thrown: the degradation reads as a chain of one link of the engine's.
+      send({ fault: { layer: "engine", code, facts: degradationFacts } }, operation, "warning", facts);
     },
     recordSuccess: (operation, facts = {}) => record({ operation, ok: true, facts, msSinceMount: now() }),
     stop: () => {

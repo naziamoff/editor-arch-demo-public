@@ -51,7 +51,7 @@ export function HighlightAreaLayer({ pageId, toPagePoint }: PageLayerProps) {
     setDrag(null);
 
     if (payload !== null) {
-      fireAndForget(commitHighlightArea({ commitChange: applyChange, track }, payload, { pageIndex, colorIndex }));
+      fireAndForget(() => commitHighlightArea({ commitChange: applyChange, track }, payload, { pageIndex, colorIndex }));
     }
   };
 

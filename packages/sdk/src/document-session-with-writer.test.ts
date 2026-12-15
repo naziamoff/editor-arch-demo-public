@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { ChangeKind } from "@editor/document/model/change-kind";
 import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
 import type { DocumentPrimitive } from "@editor/document/model/primitive";
+import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import { readPageContent } from "@editor/engine-writer/content-stream-io";
 import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
@@ -223,7 +224,7 @@ describe("document session with the real writer", () => {
       ]),
     ).rejects.toMatchObject({
       fault: { layer: "document", code: "page-rebuild-failed" },
-      cause: { failure: { reason: "font-unavailable" } },
+      cause: { fault: { code: "font-unavailable" } },
     });
 
     expect(session.getSnapshot()).toBe(snapshotBefore);
@@ -291,8 +292,9 @@ describe("a page the writer rebuilds worse than asked", () => {
       now: () => 0,
       context: () => ({ document: { byteLength: bytes.byteLength } }),
     });
-    const writer = await openPdflibWriter({ bytes, source, onDegraded: (degradation) => reporter.reportDegradation(degradation) });
-    const session = withErrorReporting(createDocumentSession({ writer, source }), reporter);
+    const degradationList: EngineDegradation[] = [];
+    const writer = await openPdflibWriter({ bytes, source, onDegraded: (degradation) => degradationList.push(degradation) });
+    const session = withErrorReporting(createDocumentSession({ writer, source }), reporter, degradationList);
     const objectId = session.getSnapshot().pageById["page-1"]?.objectList[0]?.id ?? "";
 
     await session.applyChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Hello Quinn" }]);

@@ -205,9 +205,9 @@ describe("why the writer refuses", () => {
     const error = await writer.renderPageText("page-1", [fileRun(0, "Hello Привіт")]).catch((caught: unknown) => caught);
 
     expect(error).toMatchObject({
-      failure: { reason: "font-unavailable", font: "arimo-regular.ttf", scripts: ["latin", "cyrillic"] },
+      fault: { code: "font-unavailable", facts: { font: "arimo-regular.ttf", scripts: "latin,cyrillic" } },
     });
-    expect(JSON.stringify((error as { failure: unknown }).failure)).not.toContain("Привіт");
+    expect(JSON.stringify((error as { fault: unknown }).fault)).not.toContain("Привіт");
     expect(writer.getBytes()).toBe(before);
   });
 
@@ -216,7 +216,7 @@ describe("why the writer refuses", () => {
     const writer = await openPdflibWriter({ bytes, source: sourceOf(bytes, ["abc"]) });
 
     await expect(writer.renderPageText("page-1", [fileRun(0, "abc"), addedText("Привіт")])).rejects.toMatchObject({
-      failure: { reason: "font-unavailable", scripts: ["cyrillic"] },
+      fault: { code: "font-unavailable", facts: { scripts: "cyrillic" } },
     });
   });
 
@@ -225,7 +225,7 @@ describe("why the writer refuses", () => {
     const writer = await openPdflibWriter({ bytes, source: sourceOf(bytes, ["abc"]) });
 
     await expect(writer.renderPageText("page-1", [fileRun(5, "abc")])).rejects.toMatchObject({
-      failure: { reason: "object-not-found" },
+      fault: { code: "object-not-found" },
     });
   });
 });

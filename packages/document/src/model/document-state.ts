@@ -69,7 +69,7 @@ export function toPageTextList(page: PageState): PageText[] {
 function pageOf(state: DocumentState, pageId: PageId): PageState {
   const page = state.pageById[pageId];
 
-  if (page === undefined) throw new DocumentError("page-not-found", { message: `document has no page ${pageId}` });
+  if (page === undefined) throw new DocumentError("unknown-page", { message: `document has no page ${pageId}` });
 
   return page;
 }
@@ -87,7 +87,7 @@ function replaceObject<O extends { id: ObjectId }>(list: readonly O[], objectId:
 }
 
 function missing(pageId: PageId, objectId: ObjectId): DocumentError {
-  return new DocumentError("object-not-found", { message: `page ${pageId} has no object ${objectId}` });
+  return new DocumentError("unknown-object", { message: `page ${pageId} has no object ${objectId}` });
 }
 
 /** The state after one primitive. Pure: the given state is left as it was. */

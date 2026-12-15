@@ -54,7 +54,7 @@ export function DrawLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (ink === null || erasedIdSet === null || erasedIdSet.has(ink.id)) return;
 
     erasedIdSet.add(ink.id);
-    fireAndForget(eraseInk({ commitChange: applyChange, track }, { pageId, objectId: ink.id }, pageIndex));
+    fireAndForget(() => eraseInk({ commitChange: applyChange, track }, { pageId, objectId: ink.id }, pageIndex));
   };
 
   const showStroke = () => {
@@ -109,7 +109,7 @@ export function DrawLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (pointList === null || mode === "eraser") return;
 
     fireAndForget(
-      commitInk({ commitChange: applyChange, track }, { pageId, ink: buildInkFields(mode, settings, pointList) }, pageIndex),
+      () => commitInk({ commitChange: applyChange, track }, { pageId, ink: buildInkFields(mode, settings, pointList) }, pageIndex),
     );
   };
 

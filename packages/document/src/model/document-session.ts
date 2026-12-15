@@ -1,7 +1,7 @@
 import type { DocumentWriter } from "@editor/engine-contract/document-writer";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import type { ChangeKind } from "./change-kind";
-import { DocumentError, rethrowAsDocumentError } from "./document-error";
+import { DocumentError } from "./document-error";
 import {
   applyPrimitive,
   createInitialState,
@@ -97,7 +97,7 @@ function textChangedPageIdList(from: DocumentState, to: DocumentState): PageId[]
 function pageStateOf(state: DocumentState, pageId: PageId): PageState {
   const page = state.pageById[pageId];
 
-  if (page === undefined) throw new DocumentError("page-not-found", { message: `document has no page ${pageId}` });
+  if (page === undefined) throw new DocumentError("unknown-page", { message: `document has no page ${pageId}` });
 
   return page;
 }
@@ -180,18 +180,21 @@ export function createDocumentSession({
 
     try {
       for (const pageId of pageIdList) {
-        await renderPages(next, [pageId]).catch(
-          rethrowAsDocumentError("page-rebuild-failed", {
+        await renderPages(next, [pageId]).catch((cause: unknown) => {
+          throw new DocumentError("page-rebuild-failed", {
             message: `the writer could not rebuild ${pageId}`,
             facts: { pageIndex: next.pageIdList.indexOf(pageId) },
-          }),
-        );
+            cause,
+          });
+        });
         renderedPageIdList.push(pageId);
       }
 
       // Must settle before publish(): subscribers (e.g. the page canvas) read the new bytes on the new revision.
       if (pageIdList.length > 0) {
-        await handOnBytes().catch(rethrowAsDocumentError("bytes-refresh-failed", { facts: { pageCount: pageIdList.length } }));
+        await handOnBytes().catch((cause: unknown) => {
+          throw new DocumentError("bytes-refresh-failed", { facts: { pageCount: pageIdList.length }, cause });
+        });
       }
     } catch (error) {
       await rollBack(current, renderedPageIdList);

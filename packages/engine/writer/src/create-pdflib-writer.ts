@@ -134,7 +134,7 @@ function pageIndexForId(pageId: PageId): number {
   const match = /^page-(\d+)$/.exec(pageId);
 
   if (match === null || match[1] === undefined) {
-    throw new EngineError(`invalid pageId: ${pageId}`, { reason: "page-not-found" });
+    throw new EngineError("page-not-found", { message: `invalid pageId: ${pageId}` });
   }
 
   return Number.parseInt(match[1], 10) - 1;
@@ -355,7 +355,7 @@ function overlayOperators(state: WriterState, page: PageState, textList: TextEnt
           const encoded = encodeWinAnsi(run.text);
 
           if (encoded === null) {
-            throw new EngineError("overlay: the standard face cannot show a run layoutText gave it", { reason: "internal" });
+            throw new EngineError("internal", { message: "overlay: the standard face cannot show a run layoutText gave it" });
           }
 
           partList.push(latin1Bytes(`/${OVERLAY_FONT_NAME} ${at}`), encodeLiteralString(encoded), latin1Bytes(" Tj\n"));
@@ -365,10 +365,9 @@ function overlayOperators(state: WriterState, page: PageState, textList: TextEnt
         const face = state.fontBook.faceOf(file);
 
         if (face === undefined || !face.covers(run.text)) {
-          throw new EngineError(`added text has letters no catalogue face has (${file.file})`, {
-            reason: "no-glyph",
-            font: file.file,
-            scripts: scriptsIn(run.text),
+          throw new EngineError("no-glyph", {
+            message: `added text has letters no catalogue face has (${file.file})`,
+            facts: { font: file.file, scripts: scriptsIn(run.text).join(",") },
           });
         }
 
@@ -454,10 +453,12 @@ async function rebuildPage(state: WriterState, page: PageState, textList: TextEn
   if (outcome !== null && !outcome.ok) {
     const detail = outcome.failure.detail === undefined ? "" : ` (${outcome.failure.detail})`;
 
-    throw new EngineError(`text edit failed: ${outcome.failure.reason}${detail}`, {
-      reason: outcome.failure.code,
-      ...(outcome.failure.fontName === undefined ? {} : { font: outcome.failure.fontName }),
-      scripts: scriptsIn(changedText),
+    throw new EngineError(outcome.failure.code, {
+      message: `text edit failed: ${outcome.failure.reason}${detail}`,
+      facts: {
+        ...(outcome.failure.fontName === undefined ? {} : { font: outcome.failure.fontName }),
+        scripts: scriptsIn(changedText).join(","),
+      },
     });
   }
 
@@ -559,7 +560,7 @@ function buildPageState(pdfLibPage: PdfLibPage, pageIndex: number, sourcePage: P
 function pageOf(state: WriterState, pageId: PageId): PageState {
   const page = state.pageByIndex[pageIndexForId(pageId)];
 
-  if (page === undefined) throw new EngineError(`writer has no page ${pageId}`, { reason: "page-not-found" });
+  if (page === undefined) throw new EngineError("page-not-found", { message: `writer has no page ${pageId}` });
 
   return page;
 }
@@ -570,7 +571,7 @@ function toEntry(page: PageState, { sourceIndex, text, fontSize, position }: Pag
   const source = page.sourceRunList[sourceIndex];
 
   if (source === undefined) {
-    throw new EngineError(`page ${page.pageId} has no text run ${sourceIndex}`, { reason: "object-not-found" });
+    throw new EngineError("object-not-found", { message: `page ${page.pageId} has no text run ${sourceIndex}` });
   }
 
   return { source, text, fontSize, position };
@@ -677,7 +678,7 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId): Promis
     const exportPage = exportPageList[pageIndex];
 
     if (exportPage === undefined) {
-      throw new EngineError(`export copy has no page ${page.pageId}`, { reason: "internal" });
+      throw new EngineError("internal", { message: `export copy has no page ${page.pageId}` });
     }
 
     for (const command of paint[page.pageId] ?? []) {
