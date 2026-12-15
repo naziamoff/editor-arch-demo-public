@@ -159,6 +159,7 @@ change.apply → font-unavailable: Applying a change to the document failed: fon
     - Пам'ятає останні 10 операцій з результатом, фактами і `code` невдалих: це `report.breadcrumbs`.
     - Надсилає кожен збій: стримувати повтори, якщо треба, — справа хоста та його моніторингу.
     - Кожен звіт несе `document: {byteLength, pageCount}`.
+    - Після `destroy()` мовчить: дія, запущена до закриття, може впасти через саме закриття, а хост уже забув цей екземпляр.
 5. Що хост викликав сам (`exportDocument`, headless), те й відхиляється з помилкою, а через `onError` не дублюється. Відхиляються вони завжди з `EditorError` (його клас експортують `@editor/sdk/editor` і `@editor/sdk/headless`): у ньому вже є ті самі `code`, `facts` і `chain`, що й у звіті, тож хосту нічого розбирати не треба. Headless теж кидає наші помилки: файл, який pdf-lib не відкрив, — `[engine] invalid-pdf (byteLength, fileIndex для merge)` або `password-required` з помилкою pdf-lib у `cause`; діапазон без жодної сторінки документа — `[document] page-range-empty (partIndex, from, to, pageCount)` замість порожньої частини. Без жодної нашої ланки `message` повторює слова чужого кореня: `unexpected: TypeError: x is undefined`.
 
 ## Стилі

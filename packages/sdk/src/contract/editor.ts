@@ -78,5 +78,6 @@ export interface EditorOptions {
 export interface EditorHandle {
   /** Rejects with an `EditorError`; not reported through `onError`. */
   exportDocument(): Promise<File>;
+  /** Unmounts the editor and closes the file. No report reaches `onError` after it, even from an action still running. */
   destroy(): void;
 }

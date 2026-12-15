@@ -111,3 +111,12 @@ it("sends every failure, the same cause again included, and notes why each faile
     ["change.apply", "no-glyph"],
   ]);
 });
+
+it("sends nothing once stopped, so an action that fails after destroy() does not reach the host", () => {
+  const { reporter, reportList } = setup();
+
+  reporter.stop();
+  reporter.reportError(engineError(), { operation: "change.apply" });
+
+  expect(reportList).toEqual([]);
+});

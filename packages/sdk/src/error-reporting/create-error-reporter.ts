@@ -9,6 +9,11 @@ export interface ErrorReporter {
   reportError: ReportError;
   /** Notes an operation that succeeded, for the breadcrumbs of a later report. */
   recordSuccess(operation: Breadcrumb["operation"], facts?: Breadcrumb["facts"]): void;
+  /**
+   * Sends nothing from now on. For `destroy()`: an action started before it may fail after it, most likely because
+   * the editor was closed under it, and the host has moved on from this instance.
+   */
+  stop(): void;
 }
 
 /** What every report of an instance carries besides the failure: read at the moment of the report. */
@@ -28,6 +33,7 @@ interface ErrorReporterOptions {
 export function createErrorReporter({ onError, now, context }: ErrorReporterOptions): ErrorReporter {
   const reportedSet = new WeakSet<object>();
   const breadcrumbList: Breadcrumb[] = [];
+  let isStopped = false;
 
   const record = (breadcrumb: Breadcrumb) => {
     breadcrumbList.push(breadcrumb);
@@ -37,6 +43,8 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
 
   return {
     reportError: (error, { operation, facts = {} }) => {
+      if (isStopped) return;
+
       if (typeof error === "object" && error !== null) {
         if (reportedSet.has(error)) return;
 
@@ -67,5 +75,8 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
       }
     },
     recordSuccess: (operation, facts = {}) => record({ operation, ok: true, facts, msSinceMount: now() }),
+    stop: () => {
+      isStopped = true;
+    },
   };
 }

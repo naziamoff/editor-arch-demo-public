@@ -152,6 +152,8 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     },
     destroy: () => {
       isDestroyed = true;
+      // First: closing the session and the reader below may fail what is still running, and that is not a bug.
+      reporter.stop();
       root.unmount();
       void bootstrapPromise.then(
         ({ session, reader }) => {
