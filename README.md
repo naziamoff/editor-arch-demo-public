@@ -151,7 +151,7 @@ change.apply → font-unavailable: Applying a change to the document failed: fon
     - `change.apply`, `history.undo`, `history.redo` — сесія, яку sdk дає редакторові, обгорнута в `withReporting`: кожна зміна документа звітує сама, без `try/catch` у хуках, і далі відхиляється, щоб model фічі не надіслала подію аналітики;
     - `document.load`, `page.render` — sdk; `document.load` каже, на якому кроці впало (`step`: `reader.open`, `writer.open`…);
     - `editor.crash` (fatal) — sdk через `onUncaughtError` кореня React: падіння поза слотами фіч, після якого область редактора порожня;
-    - `document.recover` — ядро через `onDiagnostic`, коли після відхиленої зміни writer не зміг повернути сторінки;
+    - `document.recover` — ядро через `onRollbackFailed`, коли після відхиленої зміни writer не зміг повернути сторінки;
     - `feature.render` — `FeatureErrorBoundary` навколо кожного слота фічі: слот зникає, решта редактора працює;
     - `signature.trace` — `UploadPad`, коли картинку не вдалося прочитати;
     - `action.unhandled` — `useRunAction`, яким фічі запускають дію з обробника подій. Вже відрепорчену помилку reporter не надсилає вдруге, тож це лише страховка від unhandled rejection на сторінці хоста. Усередині слота фічі звіт знає `featureId` і `slot`.

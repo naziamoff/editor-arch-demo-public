@@ -21,7 +21,7 @@ function insertHighlight(pageId: string): DocumentPrimitive {
 function openSession(
   textByPage?: string[][],
   writerOptions?: FakeWriterOptions,
-  adapters?: Pick<DocumentSessionAdapters, "onBytesChange" | "onDiagnostic">,
+  adapters?: Pick<DocumentSessionAdapters, "onBytesChange" | "onRollbackFailed">,
 ) {
   const writer = createFakeWriter(writerOptions);
   const session = createDocumentSession({ writer, source: fakePdfSource(textByPage), ...adapters });
@@ -217,14 +217,14 @@ describe("when the writer refuses", () => {
     expect(writer.renderedTextByPageId.get("page-1")).toMatchObject([{ sourceIndex: 0, text: "Title" }]);
   });
 
-  it("tells the diagnostics when the pages cannot be put back, and still rejects with the change's own cause", async () => {
-    const diagnosticList: unknown[] = [];
+  it("tells onRollbackFailed when the pages cannot be put back, and still rejects with the change's own cause", async () => {
+    const rollbackFailureList: unknown[] = [];
     let isRollingBack = false;
     const { session } = openSession(
       [["Title"], []],
       // Page 2 refuses the change; page 1 then refuses to go back.
       { refuse: (pageId) => pageId === "page-2" || (isRollingBack && pageId === "page-1") },
-      { onDiagnostic: (error) => diagnosticList.push(error) },
+      { onRollbackFailed: (error) => rollbackFailureList.push(error) },
     );
     const titleId = readIdList(session, "page-1")[0] ?? "";
     const change = session.applyChange(applyList, [
@@ -235,7 +235,7 @@ describe("when the writer refuses", () => {
     isRollingBack = true;
 
     await expect(change).rejects.toMatchObject({ fault: { code: "page-rebuild-failed", facts: { pageIndex: 1 } } });
-    expect(diagnosticList).toMatchObject([{ fault: { code: "rollback-failed", facts: { pageCount: 1 } } }]);
+    expect(rollbackFailureList).toMatchObject([{ fault: { code: "rollback-failed", facts: { pageCount: 1 } } }]);
   });
 
   it("keeps an undo it could not do, so it can be tried again", async () => {

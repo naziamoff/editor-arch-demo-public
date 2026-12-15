@@ -55,10 +55,11 @@ export interface DocumentSessionAdapters {
    */
   onBytesChange?(bytes: Uint8Array): void | Promise<void>;
   /**
-   * Hears of failures nobody is waiting on: a refused change already rejects with its own cause, but the writer
-   * then failing to put the pages back does not. Without it such a failure leaves no trace.
+   * Hears that a refused change could not be rolled back: the writer failed to put the pages back, so they may no
+   * longer match the document. The change itself already rejects with its own cause, and a call cannot reject
+   * twice, so this is the only way the second failure gets out.
    */
-  onDiagnostic?(error: DocumentError): void;
+  onRollbackFailed?(error: DocumentError): void;
 }
 
 function toTextObject({ sourceIndex: _sourceIndex, ...text }: DocumentText): TextObject {
@@ -110,7 +111,7 @@ export function createDocumentSession({
   writer,
   source,
   onBytesChange,
-  onDiagnostic,
+  onRollbackFailed,
 }: DocumentSessionAdapters): DocumentSession {
   const listenerSet = new Set<() => void>();
   const undoStack: DocumentState[] = [];
@@ -160,11 +161,11 @@ export function createDocumentSession({
 
   /**
    * Puts the pages back as `to` has them. The refused change still rejects with its own cause, so a failure here
-   * goes to the diagnostics instead: nobody is waiting on it, and without them it would leave no trace.
+   * goes to `onRollbackFailed` instead: nobody is waiting on it, and without it it would leave no trace.
    */
   const rollBack = (to: DocumentState, pageIdList: readonly PageId[]) =>
     renderPages(to, pageIdList).catch((cause: unknown) => {
-      onDiagnostic?.(new DocumentError("rollback-failed", { facts: { pageCount: pageIdList.length }, cause }));
+      onRollbackFailed?.(new DocumentError("rollback-failed", { facts: { pageCount: pageIdList.length }, cause }));
     });
 
   /**

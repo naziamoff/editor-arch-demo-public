@@ -74,7 +74,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
       writer,
       source,
       onBytesChange: (nextBytes) => reader.refresh(nextBytes),
-      onDiagnostic: (error) => reportError(error, { operation: "document.recover" }),
+      onRollbackFailed: (error) => reportError(error, { operation: "document.recover" }),
     });
 
     return { session, reader };
