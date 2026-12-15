@@ -1,5 +1,5 @@
 {
-  "name": "@editor/engine-reader-pdfjs",
+  "name": "@editor/engine-pdfjs",
   "private": true,
   "version": "0.0.0",
   "type": "module",
