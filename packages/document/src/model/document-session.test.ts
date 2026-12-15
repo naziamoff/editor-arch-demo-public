@@ -314,3 +314,57 @@ describe("snapshot", () => {
     expect([readContentRevision("page-1"), readContentRevision("page-2")]).toEqual([0, 2]);
   });
 });
+
+describe("text boxes", () => {
+  const boundsOf = (session: DocumentSession, pageId: string, objectId: string) =>
+    session.getSnapshot().pageById[pageId]?.boundsById[objectId];
+
+  it("starts with the boxes the reader gave the file's runs, without asking the writer", () => {
+    const { writer, session } = openSession([["Title"]]);
+    let measureCount = 0;
+    const measureText = writer.measureText;
+
+    writer.measureText = (...args) => {
+      measureCount += 1;
+
+      return measureText(...args);
+    };
+
+    // fakePdfSource: six units a character, twelve high.
+    expect(boundsOf(session, "page-1", readIdList(session, "page-1")[0] ?? "")).toEqual({ width: 30, height: 12 });
+    expect(measureCount).toBe(0);
+  });
+
+  it("takes the box of changed text from the rebuild that set it", async () => {
+    const { session } = openSession([["Title"]]);
+    const titleId = readIdList(session, "page-1")[0] ?? "";
+
+    await session.applyChange(applyList, [
+      { kind: "edit-text-object", pageId: "page-1", objectId: titleId, text: "A longer title" },
+      insertText("page-1", "Added"),
+    ]);
+
+    const addedId = readIdList(session, "page-1")[1] ?? "";
+
+    // The fake writer sets every character 0.55 em wide and a line 1.2 em high.
+    expect(boundsOf(session, "page-1", titleId)).toEqual({ width: 14 * 12 * 0.55, height: 14 });
+    expect(boundsOf(session, "page-1", addedId)).toEqual({ width: 5 * 14 * 0.55, height: 17 });
+  });
+
+  it("keeps the text boxes through a mark-only change, with no writer call", async () => {
+    const { writer, session } = openSession([["Title"]]);
+    const titleId = readIdList(session, "page-1")[0] ?? "";
+    const before = boundsOf(session, "page-1", titleId);
+
+    await session.applyChange(applyList, [insertHighlight("page-1")]);
+
+    expect(writer.renderedPageIdList).toEqual([]);
+    expect(boundsOf(session, "page-1", titleId)).toEqual(before);
+  });
+
+  it("measures new text through the writer", async () => {
+    const { session } = openSession();
+
+    expect(await session.measureInsertTextWidth("page-1", "Hello", 10)).toBe(5 * 10 * 0.55);
+  });
+});

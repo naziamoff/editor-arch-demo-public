@@ -180,8 +180,17 @@ describe("editing text the file already has", () => {
     const bytes = await pdfWithContent("BT /F1 12 Tf 40 340 Td (Hello) Tj ET");
     const writer = await openPdflibWriter({ bytes, source: sourceOf(bytes, ["Hello"]) });
 
-    expect(writer.measureText("page-1", fileRun(0, "Hello"))).toEqual({ width: 30, height: 12 });
-    expect(writer.measureText("page-1", fileRun(0, "Hello Hello")).width).toBeGreaterThan(30);
+    expect(await writer.measureText("page-1", fileRun(0, "Hello"))).toEqual({ width: 30, height: 12 });
+    expect((await writer.measureText("page-1", fileRun(0, "Hello Hello"))).width).toBeGreaterThan(30);
+  });
+
+  it("returns the box of each text it set, as measureText gives it once the page is rebuilt", async () => {
+    const bytes = await pdfWithContent("BT /F1 12 Tf 40 340 Td (Hello) Tj ET");
+    const writer = await openPdflibWriter({ bytes, source: sourceOf(bytes, ["Hello"]) });
+    const textList = [fileRun(0, "Hello Hello"), addedText("Q")];
+    const boundsList = await writer.renderPageText("page-1", textList);
+
+    expect(boundsList).toEqual(await Promise.all(textList.map((text) => writer.measureText("page-1", text))));
   });
 });
 

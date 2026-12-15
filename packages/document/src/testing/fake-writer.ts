@@ -1,5 +1,5 @@
 import type { DocumentWriter, PageText, PaintByPageId } from "@editor/engine-contract/document-writer";
-import type { PageId } from "@editor/engine-contract/page";
+import type { ObjectBounds, PageId } from "@editor/engine-contract/page";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 
 export interface FakeWriterOptions {
@@ -14,6 +14,11 @@ export interface FakeWriter extends DocumentWriter {
   renderedPageIdList: PageId[];
   /** What each `save` was asked to paint, in call order. */
   savedPaintList: PaintByPageId[];
+}
+
+/** Every character half an em wide or so, one line high: enough to tell texts apart. */
+function fakeBounds({ text, fontSize }: PageText): ObjectBounds {
+  return { width: text.length * fontSize * 0.55, height: Math.max(1, Math.round(fontSize * 1.2)) };
 }
 
 export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter {
@@ -36,11 +41,10 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
       renderedTextByPageId.set(pageId, textList);
       renderedPageIdList.push(pageId);
       bytes = new Uint8Array();
+
+      return textList.map(fakeBounds);
     },
-    measureText: (_pageId, { text, fontSize }) => ({
-      width: text.length * fontSize * 0.55,
-      height: Math.max(1, Math.round(fontSize * 1.2)),
-    }),
+    measureText: async (_pageId, text) => fakeBounds(text),
     save: async (paint) => {
       savedPaintList.push(paint);
 
