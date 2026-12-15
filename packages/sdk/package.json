@@ -7,8 +7,8 @@
     "@editor/document": "workspace:*",
     "@editor/editor": "workspace:*",
     "@editor/engine-contract": "workspace:*",
-    "@editor/engine-reader-pdfjs": "workspace:*",
-    "@editor/engine-writer": "workspace:*",
+    "@editor/engine-pdfjs": "workspace:*",
+    "@editor/engine-pdflib": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }

@@ -11,7 +11,7 @@ export const workspaceAlias = {
   "@editor/document": resolveFromRoot("./packages/document/src"),
   "@editor/geometry": resolveFromRoot("./packages/geometry/src"),
   "@editor/engine-contract": resolveFromRoot("./packages/engine-contract/src"),
-  "@editor/engine-reader-pdfjs": resolveFromRoot("./packages/engine/reader-pdfjs/src"),
-  "@editor/engine-writer": resolveFromRoot("./packages/engine/writer/src"),
+  "@editor/engine-pdfjs": resolveFromRoot("./packages/engine/pdfjs/src"),
+  "@editor/engine-pdflib": resolveFromRoot("./packages/engine/pdflib/src"),
   "@": resolveFromRoot("./packages/editor/src"),
 };

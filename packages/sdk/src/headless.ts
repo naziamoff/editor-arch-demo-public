@@ -1,7 +1,7 @@
 import { mergeDocuments } from "@editor/document/operations/merge";
 import type { PdfFile } from "@editor/engine-contract/page-engine";
 import { splitDocument } from "@editor/document/operations/split";
-import { pdflibPageEngine } from "@editor/engine-writer/pdflib-page-engine";
+import { pdflibPageEngine } from "@editor/engine-pdflib/pdflib-page-engine";
 import type { HeadlessExecutor } from "./contract/headless";
 
 const PDF_TYPE = "application/pdf";
