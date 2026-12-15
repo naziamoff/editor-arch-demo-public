@@ -1,0 +1,24 @@
+import { useCallback, useContext } from "react";
+import { useReportError } from "./ErrorReportingProvider";
+import { FeatureScopeContext } from "./feature-scope";
+
+/**
+ * For a promise started and not awaited, typically from an event handler: `fireAndForget(commitHighlight(…))`.
+ * Nobody waits on it, so a rejection would otherwise escape to the host's page as an unhandled one. The failure
+ * was usually reported already where the action is owned (the session), and the reporter does not send it twice;
+ * a failure nobody reported is reported here as `action.unhandled`, with the feature slot it started from.
+ * Code that awaits the promise, or handles its failure itself, does not need it.
+ */
+export function useFireAndForget(): (action: Promise<unknown>) => void {
+  const reportError = useReportError();
+  const scope = useContext(FeatureScopeContext);
+
+  return useCallback(
+    (action) => {
+      action.catch((error: unknown) =>
+        reportError(error, { operation: "action.unhandled", facts: scope === null ? {} : { ...scope } }),
+      );
+    },
+    [reportError, scope],
+  );
+}

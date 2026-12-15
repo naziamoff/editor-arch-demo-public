@@ -1,5 +1,12 @@
-import { EDITOR_EVENTS, editorEventCatalog, mountEditor, type EditorAnalytics } from "@editor/sdk/editor";
+import {
+  EDITOR_EVENTS,
+  editorEventCatalog,
+  mountEditor,
+  type EditorAnalytics,
+  type EditorFailure,
+} from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
+import { printReport } from "./print-report";
 import "./host.scss";
 
 type EditorHandle = ReturnType<typeof mountEditor>;
@@ -116,6 +123,17 @@ function readEnabledFeatureMap(): Record<string, boolean> {
   );
 }
 
+function logChain(failure: Pick<EditorFailure, "chain">): void {
+  failure.chain.forEach((frame, index) => {
+    const line =
+      frame.origin === "ours"
+        ? `[${frame.layer}] ${frame.code} ${JSON.stringify(frame.facts)}`
+        : `[foreign] ${frame.code}: ${frame.message}`;
+
+    log(`  ${"  ".repeat(index)}└ ${line}`);
+  });
+}
+
 function log(message: string): void {
   const item = document.createElement("li");
   const time = document.createElement("time");
@@ -190,6 +208,19 @@ async function mount(): Promise<void> {
     locale: localeSelect.value === "en" ? "en" : "uk",
     features: readEnabledFeatureMap(),
     analytics,
+    // A real host forwards it to its monitoring, e.g. Sentry:
+    //   report.breadcrumbs.forEach(({ operation, ok, facts }) =>
+    //     Sentry.addBreadcrumb({ category: "editor", message: operation, level: ok ? "info" : "error", data: facts }));
+    //   Sentry.captureException(report.error, {
+    //     level: report.severity, tags: { operation: report.operation, code: report.code }, contexts: { editor: report.facts },
+    //   });
+    // Sentry reads `report.error.cause` itself and shows the chain as linked exceptions.
+    onError: (report) => {
+      log(`збій редактора [${report.severity}] ${report.operation} → ${report.code}: ${report.message}`);
+      logChain(report);
+      log(`  до збою: ${report.breadcrumbs.map(({ operation, ok }) => `${operation}${ok ? "" : " ✗"}`).join(", ") || "—"}`);
+      printReport(report);
+    },
   });
   setMounted(true);
   log(`редактор змонтовано з файлом ${file.name}`);
