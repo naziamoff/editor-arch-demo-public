@@ -134,33 +134,15 @@ Vite надрукує адресу сторінки хоста. Потрібні
 
 ## Збої
 
-Хост передає в `mountEditor` обов'язковий `onError(report)` і сам вирішує, куди відправити звіт. Без обробника код хоста не скомпілюється. Звіт каже, **що** не вдалося (`operation`: `"change.apply"`), і **чому** (`code`: `"font-unavailable"`), з ланцюжком причин до самого кореня:
+Хост передає в `mountEditor` обов'язковий `onError(report)` і сам вирішує, куди відправити звіт: `Sentry.captureException(report.cause, { level: report.severity, tags: { code: report.code } })`. Без обробника код хоста не скомпілюється.
 
-```
-change.apply → font-unavailable: Applying a change to the document failed: font-unavailable
-  └ [document] page-rebuild-failed {pageIndex: 0}
-    └ [engine] font-unavailable {engine: "pdflib", font: "arimo-regular.ttf", scripts: "latin,cyrillic"}
-      └ [foreign] Error: arimo-regular.ttf is not bundled: run pnpm fonts:fetch
-```
-
-Для Sentry: `captureException(report.error, { level: report.severity, tags: { operation, code }, contexts: { editor: report.facts } })`, а `report.breadcrumbs` — як breadcrumbs. Ланцюжок `report.error.cause` Sentry сам показує як linked exceptions.
-
-1. Помилку кидає той, хто бачить причину, з полем `fault` (`engine-contract/src/fault.ts`): шар, стабільний `code` і безпечні `facts` (числа, флаги, наші id, назви шрифтів і писемностей, але не текст). Те, на чому він сам упав, лежить у стандартному `cause`. У кожного шару свій клас: `EngineError` у writer і reader (рушії беруть з контракту лише типи, тож `fault` — протокол, а не базовий клас), `DocumentError` у ядрі (`document/src/model/document-error.ts`).
-2. Sdk розгортає ланцюжок (`packages/sdk/src/error-reporting/describe-failure.ts`): `code` — найглибша наша ланка або `"unexpected"`, якщо наших немає. Повідомлення наших помилок для розробників і можуть цитувати документ, тому хост отримує лише `code` і `facts` кожної ланки. Факти живуть тільки в `facts`, а не в рядках `message`: та сама причина читається однаково й не дробиться на різні issues. Чужі помилки (pdf-lib, pdf.js, браузер) ідуть як є з `origin: "foreign"`: що з них надсилати, вирішує хост.
-3. Звітує той, хто володіє операцією, і рівно один раз. Severity задає операція, а не причина (`shared/error-reporting/editor-operation.ts`): той самий `font-unavailable` фатальний при відкритті й коштує однієї дії при правці.
-    - `change.apply`, `history.undo`, `history.redo` — сесія, яку sdk дає редакторові, обгорнута в `withErrorReporting`: кожна зміна документа звітує сама, без `try/catch` у хуках, і далі відхиляється, щоб model фічі не надіслала подію аналітики;
-    - `document.load`, `page.render` — sdk; `document.load` каже, на якому кроці впало (`step`: `reader.open`, `writer.open`…);
-    - `editor.crash` (fatal) — sdk через `onUncaughtError` кореня React: падіння поза слотами фіч, після якого область редактора порожня;
-    - `document.recover` — ядро через `onRollbackFailed`, коли після відхиленої зміни writer не зміг повернути сторінки;
-    - `feature.render` — `FeatureErrorBoundary` навколо кожного слота фічі: слот зникає, решта редактора працює;
-    - `signature.trace` — `UploadPad`, коли картинку не вдалося прочитати;
-    - `action.unhandled` — `fireAndForget` (з `useFireAndForget`): ним фіча запускає дію, на яку не чекає, зазвичай з обробника подій. Якщо на Promise є `await` або свій обробник помилки, він не потрібен. Вже відрепорчену помилку reporter не надсилає вдруге, тож це лише страховка від unhandled rejection на сторінці хоста. Усередині слота фічі звіт знає `featureId` і `slot`.
-4. Reporter (`create-error-reporter.ts`) — один на екземпляр редактора.
-    - Пам'ятає останні 10 операцій з результатом, фактами і `code` невдалих: це `report.breadcrumbs`.
-    - Надсилає кожен збій: стримувати повтори, якщо треба, — справа хоста та його моніторингу.
-    - Кожен звіт несе `document: {byteLength, pageCount}`.
-    - Після `destroy()` мовчить: дія, запущена до закриття, може впасти через саме закриття, а хост уже забув цей екземпляр.
-5. Що хост викликав сам (`exportDocument`, headless), те й відхиляється з помилкою, а через `onError` не дублюється. Відхиляються вони завжди з `EditorError` (його клас експортують `@editor/sdk/editor` і `@editor/sdk/headless`): у ньому вже є ті самі `code`, `facts` і `chain`, що й у звіті, тож хосту нічого розбирати не треба. Headless теж кидає наші помилки: файл, який pdf-lib не відкрив, — `[engine] invalid-pdf (byteLength, fileIndex для merge)` або `password-required` з помилкою pdf-lib у `cause`; діапазон без жодної сторінки документа — `[document] page-range-empty (partIndex, from, to, pageCount)` замість порожньої частини. Без жодної нашої ланки `message` повторює слова чужого кореня: `unexpected: TypeError: x is undefined`.
+1. Коди й severity лежать в одному каталозі: `shared/error-reporting/editor-error.ts`. `message` звіту береться з каталогу, а `cause` — це `EditorError` зі стеком оригінальної помилки без її тексту, бо повідомлення рушія можуть цитувати документ. Це робить `packages/sdk/src/error-reporting/to-error-report.ts`.
+2. Ловимо на межі, а не у фічах:
+    - `document.load-failed` — sdk, коли файл не відкрився;
+    - `change.apply-failed` і `history.step-failed` — `entities/document` (`useApplyChange`, `useCommitChange`, `useHistoryActions`). Після звіту помилка летить далі, щоб model фічі не надіслала подію аналітики;
+    - `page.render-failed` — `usePageCanvas`.
+3. Якщо рушій знає причину, вона доходить до хоста. Writer і reader кидають помилку з полем `failure` (`EngineFailure` з `engine-contract/src/engine-failure.ts`): стабільний `reason` (`"no-glyph"`, `"font-unavailable"`, `"invalid-pdf"`, `"password-required"`…), шрифт і писемності тексту (`["latin", "cyrillic"]`), але не сам текст. Sdk кладе `reason` у звіт, а шрифт і писемності — у `context`.
+4. Що хост викликав сам (`exportDocument`, headless), те й відхиляється з помилкою, а через `onError` не дублюється.
 
 ## Стилі
 

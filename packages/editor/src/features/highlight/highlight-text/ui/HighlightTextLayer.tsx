@@ -7,7 +7,6 @@ import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { usePresetColor } from "@/entities/tool-preset/ui/use-preset-color";
 import { usePresetColorIndex } from "@/entities/tool-preset/ui/use-preset-color-index";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
-import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { commitHighlightText } from "../model/commit-highlight-text";
 import { CARET_START_TOLERANCE, caretAt, toSelectionRectList, toTextRunList, type TextCaret } from "../model/text-range";
@@ -25,7 +24,6 @@ export function HighlightTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
   const track = useTrack();
-  const fireAndForget = useFireAndForget();
   const color = usePresetColor("highlighter");
   const colorIndex = usePresetColorIndex("highlighter");
   const [selection, setSelection] = useState<Selection | null>(null);
@@ -62,9 +60,7 @@ export function HighlightTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     setSelection(null);
 
     if (rectList.length > 0) {
-      fireAndForget(
-        commitHighlightText({ commitChange: applyChange, track }, { pageId, rectList, color }, { pageIndex, colorIndex }),
-      );
+      void commitHighlightText({ commitChange: applyChange, track }, { pageId, rectList, color }, { pageIndex, colorIndex });
     }
   };
 

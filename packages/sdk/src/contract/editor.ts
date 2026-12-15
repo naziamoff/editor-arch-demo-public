@@ -44,8 +44,6 @@ export interface Breadcrumb {
 /**
  * A failure the editor caught: the user's action did not happen, or the editor could not start. Says what failed
  * (`operation`) and why (`code`, `chain`), never with text from the document except in foreign links of `chain`.
- * Failures of calls the host makes itself (`exportDocument`, headless) are not reported here: the call rejects with
- * an `EditorError` that carries the same `code`, `facts` and `chain`.
  *
  * Group by `operation` + `code`; a host on Sentry:
  * `captureException(report.error, { level, tags: { operation, code }, contexts: { editor: report.facts } })`,
@@ -54,9 +52,16 @@ export interface Breadcrumb {
 export interface EditorErrorReport extends EditorFailure {
   /** What the user or the editor was doing, e.g. `"change.apply"`. Stable across releases. */
   operation: EditorOperation;
-  /** Set by the operation: `fatal` the editor cannot be used, `error` one action failed and the editor still works. */
+  /**
+   * A failure takes the operation's: `fatal` the editor cannot be used, `error` one action failed and the editor
+   * still works. `warning`: the action happened, worse than asked (a degradation, e.g. `font-fallback`); such a
+   * report has no `cause` chain, and a host on Sentry sends it with `captureMessage` rather than as an exception.
+   */
   severity: ErrorSeverity;
-  /** The operation and the cause, e.g. `"Applying a change to the document failed: font-unavailable"`. */
+  /**
+   * The operation and the cause, e.g. `"Applying a change to the document failed: font-unavailable"`, or for a
+   * warning `"Applying a change to the document degraded: font-fallback"`.
+   */
   message: string;
   /** The operation's facts (`changeType`, `pageIndex`) and those of every link of ours in `chain`. */
   facts: ErrorFacts;
@@ -76,8 +81,6 @@ export interface EditorOptions {
 }
 
 export interface EditorHandle {
-  /** Rejects with an `EditorError`; not reported through `onError`. */
   exportDocument(): Promise<File>;
-  /** Unmounts the editor and closes the file. No report reaches `onError` after it, even from an action still running. */
   destroy(): void;
 }

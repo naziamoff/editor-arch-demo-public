@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createFakeWriter, fakePdfSource, type FakeWriterOptions } from "../testing/fake-writer";
 import type { ChangeKind } from "./change-kind";
-import { createDocumentSession, type DocumentSession, type DocumentSessionAdapters } from "./document-session";
+import { createDocumentSession, type DocumentSession } from "./document-session";
 import type { DocumentPrimitive } from "./primitive";
 
 const applyList: ChangeKind<DocumentPrimitive[]> = { type: "apply-list", toPrimitiveList: (primitiveList) => primitiveList };
@@ -18,13 +18,9 @@ function insertHighlight(pageId: string): DocumentPrimitive {
   };
 }
 
-function openSession(
-  textByPage?: string[][],
-  writerOptions?: FakeWriterOptions,
-  adapters?: Pick<DocumentSessionAdapters, "onBytesChange" | "onRollbackFailed">,
-) {
+function openSession(textByPage?: string[][], writerOptions?: FakeWriterOptions) {
   const writer = createFakeWriter(writerOptions);
-  const session = createDocumentSession({ writer, source: fakePdfSource(textByPage), ...adapters });
+  const session = createDocumentSession({ writer, source: fakePdfSource(textByPage) });
 
   return { writer, session };
 }
@@ -191,51 +187,10 @@ describe("when the writer refuses", () => {
         { kind: "edit-text-object", pageId: "page-1", objectId: titleId, text: "Changed" },
         insertText("page-2", "Привіт"),
       ]),
-    ).rejects.toMatchObject({
-      fault: { layer: "document", code: "page-rebuild-failed", facts: { pageIndex: 1 } },
-      cause: { fault: { layer: "engine", code: "no-glyph" } },
-    });
+    ).rejects.toMatchObject({ failure: { reason: "no-glyph" } });
 
     expect(session.getSnapshot()).toBe(snapshotBefore);
     expect(writer.renderedTextByPageId.get("page-1")).toMatchObject([{ sourceIndex: 0, text: "Title" }]);
-  });
-
-  it("refuses the whole change when the new bytes cannot be handed on, history included", async () => {
-    const readerError = new Error("pdfjs could not reopen the file");
-    const { session, writer } = openSession([["Title"]], undefined, {
-      onBytesChange: () => Promise.reject(readerError),
-    });
-    const snapshotBefore = session.getSnapshot();
-
-    await expect(session.applyChange(applyList, [insertText("page-1", "Hello")])).rejects.toMatchObject({
-      fault: { code: "bytes-refresh-failed" },
-      cause: readerError,
-    });
-
-    expect(session.getSnapshot()).toBe(snapshotBefore);
-    expect(session.getSnapshot().canUndo).toBe(false);
-    expect(writer.renderedTextByPageId.get("page-1")).toMatchObject([{ sourceIndex: 0, text: "Title" }]);
-  });
-
-  it("tells onRollbackFailed when the pages cannot be put back, and still rejects with the change's own cause", async () => {
-    const rollbackFailureList: unknown[] = [];
-    let isRollingBack = false;
-    const { session } = openSession(
-      [["Title"], []],
-      // Page 2 refuses the change; page 1 then refuses to go back.
-      { refuse: (pageId) => pageId === "page-2" || (isRollingBack && pageId === "page-1") },
-      { onRollbackFailed: (error) => rollbackFailureList.push(error) },
-    );
-    const titleId = readIdList(session, "page-1")[0] ?? "";
-    const change = session.applyChange(applyList, [
-      { kind: "edit-text-object", pageId: "page-1", objectId: titleId, text: "Changed" },
-      insertText("page-2", "Hello"),
-    ]);
-
-    isRollingBack = true;
-
-    await expect(change).rejects.toMatchObject({ fault: { code: "page-rebuild-failed", facts: { pageIndex: 1 } } });
-    expect(rollbackFailureList).toMatchObject([{ fault: { code: "rollback-failed", facts: { pageCount: 1 } } }]);
   });
 
   it("keeps an undo it could not do, so it can be tried again", async () => {

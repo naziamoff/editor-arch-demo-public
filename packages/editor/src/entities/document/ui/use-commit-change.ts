@@ -18,8 +18,7 @@ export function useCommitChange() {
     async <TPayload,>(kind: ChangeKind<TPayload>, payload: TPayload): Promise<void> => {
       const before = session.getSnapshot();
 
-      // A refused change rejects, so feature models skip their analytics event (see `CommitChange`);
-      // the session the editor gets has already reported it.
+      // A refused change rejects, so feature models skip their analytics event (see `CommitChange`).
       await session.applyChange(kind, payload);
 
       const after = session.getSnapshot();

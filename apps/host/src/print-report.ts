@@ -3,6 +3,7 @@ import type { EditorErrorReport } from "@editor/sdk/editor";
 const BADGE_COLOR_BY_SEVERITY: Record<EditorErrorReport["severity"], string> = {
   fatal: "#7f1d1d",
   error: "#dc2626",
+  warning: "#d97706",
 };
 
 const badge = (color: string) =>

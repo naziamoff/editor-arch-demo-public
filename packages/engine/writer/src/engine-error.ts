@@ -19,7 +19,7 @@ export class EngineError extends Error {
   }
 }
 
-function toFault({ reason, font, scripts, fileIndex, byteLength }: EngineFailure): Fault {
+function toFault({ reason, font, scripts }: EngineFailure): Fault {
   return {
     layer: "engine",
     code: reason,
@@ -27,8 +27,6 @@ function toFault({ reason, font, scripts, fileIndex, byteLength }: EngineFailure
       engine: "pdflib",
       ...(font === undefined ? {} : { font }),
       ...(scripts === undefined || scripts.length === 0 ? {} : { scripts: scripts.join(",") }),
-      ...(fileIndex === undefined ? {} : { fileIndex }),
-      ...(byteLength === undefined ? {} : { byteLength }),
     },
   };
 }

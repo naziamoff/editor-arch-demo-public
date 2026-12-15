@@ -2,7 +2,6 @@ import type { ObjectBounds, PageObject } from "@editor/document/model/primitive"
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import type { ObjectBarItemEntry } from "@/shared/config/feature-definition";
-import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
 import styles from "./ObjectBar.module.scss";
 
 /** Gap between the bar and the object it belongs to, in screen pixels. */
@@ -57,9 +56,7 @@ export function ObjectBar({ pageId, pageObject, bounds, scale, itemList }: Objec
       onMouseDown={(event) => event.stopPropagation()}
     >
       {itemList.map(({ id, ObjectBarItem }) => (
-        <FeatureErrorBoundary key={id} featureId={id} slot="ObjectBarItem">
-          <ObjectBarItem pageId={pageId} pageObject={pageObject} />
-        </FeatureErrorBoundary>
+        <ObjectBarItem key={id} pageId={pageId} pageObject={pageObject} />
       ))}
     </div>
   );

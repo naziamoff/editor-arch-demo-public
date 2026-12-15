@@ -8,7 +8,6 @@ export interface RenderPageOptions {
   signal?: AbortSignal;
 }
 
-/** Draws a page; a failure is reported by whoever provides it (the sdk) and still rejects. */
 export type RenderPage = (pageId: PageId, canvas: HTMLCanvasElement, options: RenderPageOptions) => Promise<void>;
 
 interface Renderer {

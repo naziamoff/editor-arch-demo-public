@@ -30,8 +30,4 @@ export interface EngineFailure {
   font?: string;
   /** Writing systems in the text that failed, e.g. ["latin", "cyrillic"]. */
   scripts?: string[];
-  /** Which of several input files failed, counted from 0, for a call that takes a list (merge). */
-  fileIndex?: number;
-  /** The size of the file that could not be opened: 0 or a few bytes say "not a PDF at all", not "a broken PDF". */
-  byteLength?: number;
 }

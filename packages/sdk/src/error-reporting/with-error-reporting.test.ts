@@ -32,7 +32,7 @@ it("reports a refused change under its operation and still rejects, for the feat
   await expect(session.applyChange(applyList, [insertText("refused")])).rejects.toThrow();
 
   expect(reportList).toMatchObject([
-    { operation: "change.apply", code: "no-glyph", facts: { changeType: "apply-list", pageIndex: 0 } },
+    { operation: "change.apply", code: "no-glyph", facts: { changeType: "apply-list" } },
   ]);
 });
 

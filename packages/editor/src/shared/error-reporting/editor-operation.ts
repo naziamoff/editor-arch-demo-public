@@ -16,13 +16,19 @@ export const editorOperationCatalog = {
   "feature.render": { severity: "error", description: "Showing a feature's controls" },
   "document.recover": { severity: "error", description: "Putting the document back after a refused change" },
   "action.unhandled": { severity: "error", description: "An action failed and nothing below it reported why" },
-} as const satisfies Record<string, { severity: ErrorSeverity; description: string }>;
+} as const satisfies Record<string, { severity: FailureSeverity; description: string }>;
 
 /**
- * Answers one question: does the editor still work after this failure? `fatal`: no, the editor cannot be used.
- * `error`: yes, one action did not happen.
+ * Two questions, in order. Did the action happen? No: a failure, and its operation says how bad (`FailureSeverity`).
+ * Yes, but worse than asked, e.g. letters set in a standard face (a degradation): `warning`, whatever the operation.
  */
-export type ErrorSeverity = "fatal" | "error";
+export type ErrorSeverity = FailureSeverity | "warning";
+
+/**
+ * Does the editor still work after this failure? `fatal`: no, the editor cannot be used. `error`: yes, one action
+ * did not happen.
+ */
+export type FailureSeverity = "fatal" | "error";
 
 export type EditorOperation = keyof typeof editorOperationCatalog;
 

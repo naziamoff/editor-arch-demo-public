@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { EditorErrorReport } from "../contract/editor";
 import { createErrorReporter } from "./create-error-reporter";
 
@@ -119,4 +120,58 @@ it("sends nothing once stopped, so an action that fails after destroy() does not
   reporter.reportError(engineError(), { operation: "change.apply" });
 
   expect(reportList).toEqual([]);
+});
+
+// No engine tells of a degradation yet (`EngineDegradationCode` has no codes): the mechanism with a stand-in one.
+const fontFallback = (font: string) =>
+  ({
+    code: "font-fallback",
+    facts: { engine: "pdflib", font, fallback: "Helvetica", scripts: "latin", pageIndex: 0 },
+  }) as unknown as EngineDegradation;
+
+it("reports a degradation as a warning under the operation running, the action having happened", () => {
+  const { reporter, reportList } = setup();
+  const leave = reporter.enterOperation("change.apply", { changeType: "edit-text" });
+
+  reporter.reportDegradation(fontFallback("Lato-Italic"));
+  leave();
+
+  expect(reportList).toMatchObject([
+    {
+      operation: "change.apply",
+      severity: "warning",
+      code: "font-fallback",
+      message: "Applying a change to the document degraded: font-fallback",
+      facts: { changeType: "edit-text", font: "Lato-Italic", fallback: "Helvetica" },
+      chain: [{ origin: "ours", layer: "engine", code: "font-fallback" }],
+      document: { byteLength: 100 },
+    },
+  ]);
+  expect(reportList[0]?.error).toMatchObject({ name: "EditorError", code: "font-fallback" });
+});
+
+it("sends a degradation once per code and font, however many rebuilds hit it", () => {
+  const { reporter, reportList } = setup();
+  const leave = reporter.enterOperation("change.apply", {});
+
+  reporter.reportDegradation(fontFallback("Lato-Italic"));
+  reporter.reportDegradation(fontFallback("Lato-Italic"));
+  reporter.reportDegradation(fontFallback("Arial"));
+  leave();
+
+  expect(reportList.map((report) => report.facts.font)).toEqual(["Lato-Italic", "Arial"]);
+});
+
+it("names the operation started last when two overlap, and none once both are done", () => {
+  const { reporter, reportList } = setup();
+  const leaveApply = reporter.enterOperation("change.apply", {});
+  const leaveUndo = reporter.enterOperation("history.undo", {});
+
+  reporter.reportDegradation(fontFallback("A"));
+  leaveUndo();
+  reporter.reportDegradation(fontFallback("B"));
+  leaveApply();
+  reporter.reportDegradation(fontFallback("C"));
+
+  expect(reportList.map((report) => report.operation)).toEqual(["history.undo", "change.apply"]);
 });

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import type { SignatureDrawing } from "@editor/document/model/primitive";
-import { useReportError } from "@/shared/error-reporting/ErrorReportingProvider";
 import type { TextKey } from "@/shared/i18n/text-dictionary";
 import { useText } from "@/shared/i18n/use-text";
 import { SignatureGraphic } from "@/shared/ui/SignatureGraphic";
@@ -20,7 +19,6 @@ interface UploadPadProps {
 /** A PNG or JPEG of a signature, up to 5 MB: its ink is traced into outlines and shown as it will be placed. */
 export function UploadPad({ onChange }: UploadPadProps) {
   const text = useText();
-  const reportError = useReportError();
   const inputRef = useRef<HTMLInputElement>(null);
   const [drawing, setDrawing] = useState<SignatureDrawing | null>(null);
   const [errorKey, setErrorKey] = useState<TextKey | null>(null);
@@ -45,9 +43,7 @@ export function UploadPad({ onChange }: UploadPadProps) {
       if (traced === null) setErrorKey("signature.uploadNoInk");
 
       setDrawing(traced);
-    } catch (error) {
-      // The user sees a message and can pick another picture; the host still learns why this one failed.
-      reportError(error, { operation: "signature.trace", facts: { fileType: file.type, byteLength: file.size } });
+    } catch {
       setErrorKey("signature.uploadFailed");
     } finally {
       setIsReading(false);

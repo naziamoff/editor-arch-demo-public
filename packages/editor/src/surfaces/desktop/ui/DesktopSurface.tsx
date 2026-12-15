@@ -3,7 +3,6 @@ import { ToolbarGroup } from "@editor/ui-kit/ToolbarGroup";
 import { historyFeature } from "@/features/history/ui/history-feature";
 import { zoomFeature } from "@/features/zoom/ui/zoom-feature";
 import type { SurfaceProps } from "@/shared/config/feature-definition";
-import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
 import { useText } from "@/shared/i18n/use-text";
 import {
   selectEnabledFeatureList,
@@ -67,9 +66,7 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
           <div className={styles.end}>
             {isHistoryEnabled && (
               <ToolbarGroup ariaLabel={text("toolbar.changes")}>
-                <FeatureErrorBoundary featureId={historyFeature.id} slot="ToolbarItem">
-                  <historyFeature.ToolbarItem />
-                </FeatureErrorBoundary>
+                <historyFeature.ToolbarItem />
               </ToolbarGroup>
             )}
           </div>
@@ -77,9 +74,7 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
         <div className={styles.bottomRow}>
           {isZoomEnabled && (
             <ToolbarGroup ariaLabel={text("toolbar.view")}>
-              <FeatureErrorBoundary featureId={zoomFeature.id} slot="ToolbarItem">
-                <zoomFeature.ToolbarItem />
-              </FeatureErrorBoundary>
+              <zoomFeature.ToolbarItem />
             </ToolbarGroup>
           )}
         </div>

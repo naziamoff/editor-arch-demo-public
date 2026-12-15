@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
+import { createDocumentSession } from "@editor/document/model/document-session";
 import { EditorApp } from "@editor/editor/app/ui/EditorApp";
 import type { RenderPage } from "@editor/editor/entities/document/ui/RendererProvider";
 import { toEventCatalogEntryList } from "@editor/editor/shared/analytics/define-catalog";
@@ -10,8 +10,6 @@ import { loadBundledFont } from "@editor/engine-writer/fonts/load-bundled-font";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
-import { toEditorError } from "./error-reporting/describe-failure";
-import { withErrorReporting } from "./error-reporting/with-error-reporting";
 
 export type * from "./contract/editor";
 export { EditorError } from "./error-reporting/describe-failure";
@@ -35,47 +33,25 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     isDev: import.meta.env.DEV,
   });
   const track: Track = emitEvent;
-  // Set once the file has opened: the page count a report carries follows the document as it changes.
-  let openSession: DocumentSession | null = null;
+  // The instance's one sink. Nothing reports to it yet: the call sites come separately.
   const reporter = createErrorReporter({
     onError: (report) => options.onError(report),
     now: () => Math.round(performance.now() - mountedAt),
-    context: () => ({
-      document: {
-        byteLength: options.file.size,
-        ...(openSession === null ? {} : { pageCount: openSession.getSnapshot().pageIdList.length }),
-      },
-    }),
+    context: () => ({ document: { byteLength: options.file.size } }),
   });
-  const { reportError } = reporter;
-  // A throw outside every feature's boundary takes the whole tree down: the host must hear of it, not only a
-  // blank area. React no longer logs it itself once this is set; the host's onError does.
-  const root = createRoot(container, {
-    onUncaughtError: (error) => reportError(error, { operation: "editor.crash" }),
-  });
+  const root = createRoot(container);
   let isDestroyed = false;
   let isFirstPageShown = false;
-  // Which step of opening the file is running, for a failure whose root says nothing of ours.
-  let loadStep: "file.read" | "reader.open" | "reader.source" | "writer.open" | "session.create" = "file.read";
 
   const bootstrapPromise = (async () => {
     const bytes = await fileToBytes(options.file);
-
-    loadStep = "reader.open";
     const reader = await createPdfjsReader(bytes);
-
-    loadStep = "reader.source";
     const source = await reader.readPdfSource();
-
-    loadStep = "writer.open";
     const writer = await openPdflibWriter({ bytes: source.rawBytes, source, loadFont: loadBundledFont });
-
-    loadStep = "session.create";
     const session = createDocumentSession({
       writer,
       source,
       onBytesChange: (nextBytes) => reader.refresh(nextBytes),
-      onRollbackFailed: (error) => reportError(error, { operation: "document.recover" }),
     });
 
     return { session, reader };
@@ -84,21 +60,8 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
   const renderEditor = ({ session, reader }: Awaited<typeof bootstrapPromise>) => {
     if (isDestroyed) return;
 
-    openSession = session;
-
     const renderPage: RenderPage = async (pageId, canvas, renderOptions) => {
-      try {
-        await reader.renderPage(pageId, canvas, renderOptions);
-      } catch (error) {
-        // A render a newer one superseded is not a failure: the page is being drawn again.
-        if (!renderOptions.signal?.aborted) {
-          const pageIndex = session.getSnapshot().pageIdList.indexOf(pageId);
-
-          reportError(error, { operation: "page.render", facts: { pageIndex, scale: renderOptions.scale } });
-        }
-
-        throw error;
-      }
+      await reader.renderPage(pageId, canvas, renderOptions);
 
       if (!isFirstPageShown) {
         isFirstPageShown = true;
@@ -108,52 +71,34 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
 
     root.render(
       <EditorApp
-        session={withErrorReporting(session, reporter)}
+        session={session}
         renderPage={renderPage}
         locale={options.locale}
         enabledFeatureMap={options.features ?? {}}
         track={track}
-        reportError={reportError}
+        reportError={reporter.reportError}
       />,
     );
-    const pageCount = session.getSnapshot().pageIdList.length;
-
-    reporter.recordSuccess("document.load", { pageCount });
-    track(EDITOR_EVENTS.document.opened, { pageCount });
+    track(EDITOR_EVENTS.document.opened, { pageCount: session.getSnapshot().pageIdList.length });
   };
 
-  // `exportDocument` rejects too, with an `EditorError`: the host called it and catches it itself.
-  void bootstrapPromise.then(renderEditor, (cause: unknown) => {
-    if (isDestroyed) return;
-
-    reportError(cause, { operation: "document.load", facts: { step: loadStep } });
-  });
+  // A file that does not open shows nothing yet; reporting it comes with the call sites.
+  void bootstrapPromise.then(renderEditor, () => undefined);
 
   return {
     exportDocument: async () => {
-      let bytes: Uint8Array;
-      let pageCount: number;
-
-      try {
-        const { session } = await bootstrapPromise;
-
-        bytes = await session.exportBytes();
-        pageCount = session.getSnapshot().pageIdList.length;
-      } catch (error) {
-        throw toEditorError(error);
-      }
+      const { session } = await bootstrapPromise;
+      const bytes = await session.exportBytes();
 
       const copy = new Uint8Array(bytes.byteLength);
 
       copy.set(bytes);
-      track(EDITOR_EVENTS.document.exported, { pageCount });
+      track(EDITOR_EVENTS.document.exported, { pageCount: session.getSnapshot().pageIdList.length });
 
       return new File([copy as BlobPart], options.file.name, { type: options.file.type });
     },
     destroy: () => {
       isDestroyed = true;
-      // First: closing the session and the reader below may fail what is still running, and that is not a bug.
-      reporter.stop();
       root.unmount();
       void bootstrapPromise.then(
         ({ session, reader }) => {

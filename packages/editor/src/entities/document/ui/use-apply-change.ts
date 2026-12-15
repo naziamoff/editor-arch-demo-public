@@ -3,8 +3,7 @@ import type { ChangeKind } from "@editor/document/model/change-kind";
 import { useDocumentSession } from "./DocumentSessionProvider";
 
 /**
- * Applies a change. A refused change rejects, so feature models skip their analytics event (see `CommitChange`);
- * the session the editor gets has already reported it.
+ * Applies a change. A refused change rejects, so feature models skip their analytics event (see `CommitChange`).
  */
 export function useApplyChange() {
   const session = useDocumentSession();

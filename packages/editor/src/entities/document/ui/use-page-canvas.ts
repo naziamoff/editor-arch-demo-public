@@ -52,8 +52,7 @@ export function usePageCanvas(
       () => {
         if (controller.signal.aborted) return;
 
-        // `renderPage` has reported the failure. Release anyone waiting on this revision: the canvas will not get
-        // any closer to it.
+        // Release anyone waiting on this revision: the canvas will not get any closer to it.
         paintTracker.markPainted(pageId, contentRevision);
       },
     );

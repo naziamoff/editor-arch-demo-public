@@ -31,17 +31,3 @@ it("leaves pages outside the document out of the part", async () => {
 
   expect(part && engine.readPages(part.bytes)).toEqual(["b"]);
 });
-
-it("refuses a range with no page of the document in it, saying which part and why", async () => {
-  const engine = createFakePageEngine();
-  const file = { name: "contract.pdf", bytes: fakePdfBytes(["a"]) };
-
-  await expect(
-    splitDocument(engine, file, [
-      { from: 1, to: 1 },
-      { from: 2, to: 3 },
-    ]),
-  ).rejects.toMatchObject({
-    fault: { layer: "document", code: "page-range-empty", facts: { partIndex: 1, from: 2, to: 3, pageCount: 1 } },
-  });
-});
