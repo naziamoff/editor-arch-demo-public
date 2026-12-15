@@ -1,0 +1,258 @@
+// Design tokens of the editor, from the Edit concept (concept.css).
+//
+// Each token reads a CSS custom property with the same key, and the value after the comma is the standalone one:
+//   $editor-accent-color  →  var(--editor-accent-color, #15161b)
+// The editor never declares these properties. A tenant overrides a token by declaring the property anywhere above the
+// editor (`:root`, its page wrapper) in its own CSS; the editor needs no parameter for it. A token the tenant leaves out
+// keeps its standalone value. Example: apps/host/src/editor-themes.scss.
+//
+// Components use the SCSS names: `border: 1px solid tokens.$editor-accent-color`.
+
+// ---------- Colors: chrome and text ----------
+$editor-chrome-color: var(--editor-chrome-color, #f4f4f7);
+$editor-stage-color: var(--editor-stage-color, #e7e8ed);
+$editor-surface-color: var(--editor-surface-color, #ffffff);
+$editor-well-color: var(--editor-well-color, #ecedf1);
+$editor-text-color: var(--editor-text-color, #15161b);
+$editor-text-secondary-color: var(--editor-text-secondary-color, #575966);
+$editor-text-tertiary-color: var(--editor-text-tertiary-color, #696b79);
+$editor-border-color: var(--editor-border-color, rgb(20 22 40 / 12%));
+$editor-hover-color: var(--editor-hover-color, rgb(20 22 40 / 5%));
+$editor-success-color: var(--editor-success-color, #1e9e57);
+$editor-danger-color: var(--editor-danger-color, #d93036);
+
+// ---------- Colors: accent ----------
+// The interface accent: the tool in use, pressed buttons, focus. Gray by default: near-black buttons, gray for what is chosen.
+$editor-accent-color: var(--editor-accent-color, #15161b);
+$editor-accent-light-color: var(--editor-accent-light-color, #e9eaef);
+$editor-accent-text-color: var(--editor-accent-text-color, #15161b);
+// The tool in use. In gray 12% of the near-black accent reads too dark, so it is one step over hover;
+// a colored accent sets it to `color-mix(in oklab, var(--editor-accent-color) 12%, transparent)`.
+$editor-tool-active-color: var(--editor-tool-active-color, rgb(20 22 40 / 8%));
+// The main button (Save): the tone of the accent that keeps its label at 4.5:1 or more.
+$editor-primary-color: var(--editor-primary-color, #15161b);
+$editor-primary-hover-color: var(--editor-primary-hover-color, #2c2d35);
+$editor-primary-text-color: var(--editor-primary-text-color, #ffffff);
+// The selection on the page: frame, handles, selected text, caret. Never the accent, so a red brand cannot read as an error.
+$editor-selection-color: var(--editor-selection-color, #2f7bff);
+
+// ---------- Colors: workspace and page ----------
+// One neutral tone for every functional, with a hint of the accent.
+$editor-workspace-color: var(--editor-workspace-color, color-mix(in oklab, #{$editor-accent-color} 4%, #ecedf1));
+$editor-workspace-dot-color: var(--editor-workspace-dot-color, color-mix(in oklab, #{$editor-accent-color} 8%, #d2d4dc));
+$editor-workspace-line-color: var(
+  --editor-workspace-line-color,
+  color-mix(in oklab, #{$editor-accent-color} 8%, rgb(20 22 40 / 6%))
+);
+$editor-paper-color: var(--editor-paper-color, #ffffff);
+$editor-paper-text-color: var(--editor-paper-text-color, #1d1d21);
+$editor-paper-text-secondary-color: var(--editor-paper-text-secondary-color, #6a6a73);
+$editor-paper-rule-color: var(--editor-paper-rule-color, #e8e6e2);
+
+// ---------- Colors: functionals and tools ----------
+// A functional's color lives only in the rail: the icon and the mark of the active item. The text tone reads on white at 4.5:1.
+$editor-functional-edit-color: var(--editor-functional-edit-color, #774fff);
+$editor-functional-edit-text-color: var(--editor-functional-edit-text-color, #6440f0);
+$editor-functional-sign-color: var(--editor-functional-sign-color, #4c70e6);
+$editor-functional-sign-text-color: var(--editor-functional-sign-text-color, #3555d1);
+$editor-functional-fields-color: var(--editor-functional-fields-color, #07b091);
+$editor-functional-fields-text-color: var(--editor-functional-fields-text-color, #067a66);
+$editor-functional-organize-color: var(--editor-functional-organize-color, #f99200);
+$editor-functional-organize-text-color: var(--editor-functional-organize-text-color, #9a5a00);
+$editor-functional-translate-color: var(--editor-functional-translate-color, #fc4600);
+$editor-functional-translate-text-color: var(--editor-functional-translate-text-color, #c43a04);
+$editor-functional-protect-color: var(--editor-functional-protect-color, #00a143);
+$editor-functional-protect-text-color: var(--editor-functional-protect-text-color, #067a36);
+// One part of each toolbar icon takes its tool's own color.
+$editor-tool-tint-1-color: var(--editor-tool-tint-1-color, #774fff);
+$editor-tool-tint-2-color: var(--editor-tool-tint-2-color, #2f7bff);
+$editor-tool-tint-3-color: var(--editor-tool-tint-3-color, #07b091);
+$editor-tool-tint-4-color: var(--editor-tool-tint-4-color, #fc4600);
+$editor-tool-tint-5-color: var(--editor-tool-tint-5-color, #00a143);
+$editor-tool-tint-6-color: var(--editor-tool-tint-6-color, #f5b800);
+
+// ---------- Depth ----------
+$editor-raised-shadow: var(
+  --editor-raised-shadow,
+  (
+    0 0 0 1px rgb(20 22 40 / 4.5%),
+    0 1px 2px rgb(20 22 40 / 5%),
+    0 4px 10px -4px rgb(20 22 40 / 7%),
+    0 14px 28px -14px rgb(20 22 40 / 12%),
+    inset 0 1px 0 #fff
+  )
+);
+$editor-float-shadow: var(
+  --editor-float-shadow,
+  (0 0 0 1px rgb(20 22 40 / 5%), 0 2px 6px rgb(20 22 40 / 5%), 0 18px 40px -14px rgb(20 22 40 / 22%))
+);
+$editor-well-shadow: var(
+  --editor-well-shadow,
+  (inset 0 1px 2px rgb(20 22 40 / 9%), inset 0 0 0 1px rgb(20 22 40 / 4.5%), 0 1px 0 rgb(255 255 255 / 90%))
+);
+$editor-chip-shadow: var(
+  --editor-chip-shadow,
+  (
+    0 0 0 0.5px rgb(20 22 40 / 10%),
+    0 1px 2px rgb(20 22 40 / 10%),
+    0 3px 8px -3px rgb(20 22 40 / 12%),
+    inset 0 1px 0 #fff
+  )
+);
+$editor-page-shadow: var(
+  --editor-page-shadow,
+  (
+    0 0 0 1px rgb(20 22 40 / 4%),
+    0 1px 2px rgb(20 22 40 / 5%),
+    0 12px 32px -12px rgb(20 22 40 / 22%),
+    0 36px 72px -36px rgb(20 22 40 / 20%)
+  )
+);
+
+// ---------- Tooltips (always dark) ----------
+$editor-tooltip-gradient: var(--editor-tooltip-gradient, linear-gradient(180deg, #2a2b31, #1f2026));
+$editor-tooltip-title-color: var(--editor-tooltip-title-color, #f4f4f7);
+// One-line tooltip text: softer than the white of a name.
+$editor-tooltip-text-color: var(--editor-tooltip-text-color, #d6d7de);
+$editor-tooltip-box-shadow: var(
+  --editor-tooltip-box-shadow,
+  (0 0 0 1px rgb(8 8 14 / 55%), inset 0 1px 0 rgb(255 255 255 / 9%), 0 12px 28px -8px rgb(8 8 14 / 38%))
+);
+$editor-tooltip-label-shadow: var(
+  --editor-tooltip-label-shadow,
+  (0 0 0 1px rgb(8 8 14 / 55%), inset 0 1px 0 rgb(255 255 255 / 9%), 0 4px 12px -4px rgb(8 8 14 / 32%))
+);
+
+// ---------- Overlay over the workspace, light: context bar, menus, page actions on a thumbnail ----------
+$editor-overlay-light-background-color: var(
+  --editor-overlay-light-background-color,
+  color-mix(in oklab, #{$editor-accent-color} 2%, #f4f5f8)
+);
+$editor-overlay-light-background-top-color: var(--editor-overlay-light-background-top-color, #ffffff);
+$editor-overlay-light-well-color: var(--editor-overlay-light-well-color, #{$editor-well-color});
+$editor-overlay-light-well-hover-color: var(
+  --editor-overlay-light-well-hover-color,
+  color-mix(in oklab, #{$editor-well-color} 94%, #000)
+);
+$editor-overlay-light-chip-color: var(--editor-overlay-light-chip-color, #{$editor-surface-color});
+$editor-overlay-light-text-color: var(--editor-overlay-light-text-color, #15161b);
+$editor-overlay-light-text-secondary-color: var(--editor-overlay-light-text-secondary-color, #575966);
+$editor-overlay-light-text-tertiary-color: var(--editor-overlay-light-text-tertiary-color, #696b79);
+$editor-overlay-light-line-color: var(--editor-overlay-light-line-color, rgb(20 22 40 / 10%));
+$editor-overlay-light-divider-color: var(--editor-overlay-light-divider-color, #{$editor-border-color});
+$editor-overlay-light-hover-color: var(--editor-overlay-light-hover-color, #{$editor-hover-color});
+$editor-overlay-light-accent-color: var(--editor-overlay-light-accent-color, #{$editor-accent-text-color});
+$editor-overlay-light-danger-color: var(--editor-overlay-light-danger-color, #d93036);
+$editor-overlay-light-field-focus-color: var(--editor-overlay-light-field-focus-color, #{$editor-surface-color});
+// A button that is on: a flat accent tint.
+$editor-overlay-light-on-color: var(
+  --editor-overlay-light-on-color,
+  color-mix(in oklab, #{$editor-accent-color} 12%, transparent)
+);
+$editor-overlay-light-on-text-color: var(--editor-overlay-light-on-text-color, #{$editor-accent-text-color});
+// The accent button of a bar.
+$editor-overlay-light-go-color: var(--editor-overlay-light-go-color, #{$editor-primary-color});
+$editor-overlay-light-go-text-color: var(--editor-overlay-light-go-text-color, #{$editor-primary-text-color});
+$editor-overlay-light-shadow: var(
+  --editor-overlay-light-shadow,
+  (
+    0 0 0 1px rgb(20 22 40 / 6%),
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(20 22 40 / 5%),
+    0 1px 2px rgb(20 22 40 / 6%),
+    0 6px 16px -4px rgb(20 22 40 / 12%),
+    0 20px 40px -12px rgb(20 22 40 / 20%)
+  )
+);
+$editor-overlay-light-small-shadow: var(
+  --editor-overlay-light-small-shadow,
+  (
+    0 0 0 1px rgb(20 22 40 / 6%),
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(20 22 40 / 5%),
+    0 1px 2px rgb(20 22 40 / 8%),
+    0 6px 16px -4px rgb(20 22 40 / 20%)
+  )
+);
+$editor-overlay-light-well-shadow: var(--editor-overlay-light-well-shadow, #{$editor-well-shadow});
+$editor-overlay-light-chip-shadow: var(--editor-overlay-light-chip-shadow, #{$editor-chip-shadow});
+$editor-overlay-light-on-shadow: var(--editor-overlay-light-on-shadow, 0 0 0 0 transparent);
+
+// ---------- Overlay over the workspace, dark: the toast ----------
+$editor-overlay-dark-background-color: var(--editor-overlay-dark-background-color, #1f2026);
+$editor-overlay-dark-background-top-color: var(--editor-overlay-dark-background-top-color, #2a2b31);
+$editor-overlay-dark-well-color: var(--editor-overlay-dark-well-color, #131418);
+$editor-overlay-dark-well-hover-color: var(--editor-overlay-dark-well-hover-color, #191a1f);
+$editor-overlay-dark-chip-color: var(--editor-overlay-dark-chip-color, #3a3b43);
+$editor-overlay-dark-text-color: var(--editor-overlay-dark-text-color, #f4f4f7);
+$editor-overlay-dark-text-secondary-color: var(--editor-overlay-dark-text-secondary-color, #a8a9b3);
+$editor-overlay-dark-text-tertiary-color: var(--editor-overlay-dark-text-tertiary-color, #90919b);
+$editor-overlay-dark-line-color: var(--editor-overlay-dark-line-color, rgb(255 255 255 / 9%));
+$editor-overlay-dark-divider-color: var(--editor-overlay-dark-divider-color, rgb(255 255 255 / 14%));
+$editor-overlay-dark-hover-color: var(--editor-overlay-dark-hover-color, rgb(255 255 255 / 7%));
+$editor-overlay-dark-accent-color: var(--editor-overlay-dark-accent-color, #{$editor-accent-light-color});
+$editor-overlay-dark-danger-color: var(--editor-overlay-dark-danger-color, #ff6b70);
+$editor-overlay-dark-field-focus-color: var(--editor-overlay-dark-field-focus-color, #131418);
+// A button that is on, and the accent button. In gray it is light with a dark label; a colored accent sets
+// `linear-gradient(180deg, var(--editor-accent-light-color), var(--editor-accent-color))` with a white label.
+$editor-overlay-dark-on-gradient: var(--editor-overlay-dark-on-gradient, linear-gradient(180deg, #ffffff, #dcdde3));
+$editor-overlay-dark-on-text-color: var(--editor-overlay-dark-on-text-color, #15161b);
+$editor-overlay-dark-shadow: var(
+  --editor-overlay-dark-shadow,
+  (
+    0 0 0 1px rgb(8 8 14 / 55%),
+    inset 0 1px 0 rgb(255 255 255 / 9%),
+    0 2px 4px rgb(8 8 14 / 14%),
+    0 12px 28px -8px rgb(8 8 14 / 38%),
+    0 30px 60px -24px rgb(8 8 14 / 30%)
+  )
+);
+$editor-overlay-dark-small-shadow: var(--editor-overlay-dark-small-shadow, #{$editor-tooltip-box-shadow});
+$editor-overlay-dark-well-shadow: var(
+  --editor-overlay-dark-well-shadow,
+  (inset 0 1px 2px rgb(0 0 0 / 60%), inset 0 0 0 1px rgb(0 0 0 / 30%), 0 1px 0 rgb(255 255 255 / 6%))
+);
+$editor-overlay-dark-chip-shadow: var(
+  --editor-overlay-dark-chip-shadow,
+  (0 0 0 0.5px rgb(0 0 0 / 50%), 0 1px 2px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 12%))
+);
+$editor-overlay-dark-on-shadow: var(
+  --editor-overlay-dark-on-shadow,
+  (
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    inset 0 -1px 2px rgb(0 0 0 / 18%),
+    0 0 0 0.5px rgb(0 0 0 / 35%),
+    0 4px 12px -4px color-mix(in oklab, #{$editor-accent-color} 85%, transparent)
+  )
+);
+
+// ---------- Sizes ----------
+// A bar (toolbar capsules, tool options, context bar, canvas pill) is 40 tall and a control inside it is 32.
+// A control that stands on its own (search, Save, a field in a panel) is 40.
+$editor-bar-height: var(--editor-bar-height, 40px);
+$editor-control-height: var(--editor-control-height, 32px);
+
+// ---------- Typography ----------
+$editor-ui-font: var(--editor-ui-font, ("Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif));
+$editor-serif-font: var(--editor-serif-font, ("Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif));
+
+// ---------- Motion ----------
+// The more often an action happens, the less it moves. Anything opened from the keyboard appears at once.
+$editor-motion-ease: var(--editor-motion-ease, cubic-bezier(0.25, 0.1, 0.25, 1));
+$editor-motion-ease-out: var(--editor-motion-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+$editor-motion-ease-in-out: var(--editor-motion-ease-in-out, cubic-bezier(0.77, 0, 0.175, 1));
+$editor-motion-ease-drawer: var(--editor-motion-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
+// Tooltip: waits 450 ms under the pointer, then appears in 125.
+$editor-motion-tooltip-delay: var(--editor-motion-tooltip-delay, 450ms);
+$editor-motion-tooltip-duration: var(--editor-motion-tooltip-duration, 125ms);
+$editor-motion-hover-duration: var(--editor-motion-hover-duration, 150ms);
+// Press scales to 0.97.
+$editor-motion-press-duration: var(--editor-motion-press-duration, 160ms);
+// Menus, bars and hints grow from what opened them in 200 and shrink back in 150.
+$editor-motion-appear-duration: var(--editor-motion-appear-duration, 200ms);
+$editor-motion-disappear-duration: var(--editor-motion-disappear-duration, 150ms);
+// Moves on screen, in-out: the frame and the bar glide, the toolbar capsule takes its new width.
+$editor-motion-move-duration: var(--editor-motion-move-duration, 250ms);
+$editor-motion-toast-duration: var(--editor-motion-toast-duration, 400ms);
+// Side panels slide from the edge on the drawer curve; the page follows at their pace.
+$editor-motion-panel-duration: var(--editor-motion-panel-duration, 500ms);

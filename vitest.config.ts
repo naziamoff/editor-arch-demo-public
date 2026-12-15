@@ -5,6 +5,6 @@ export default defineConfig({
   resolve: { alias: workspaceAlias },
   test: {
     environment: "node",
-    include: ["packages/**/*.test.ts"],
+    include: ["packages/**/*.test.ts", "apps/**/*.test.ts"],
   },
 });

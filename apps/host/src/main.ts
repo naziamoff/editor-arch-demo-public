@@ -22,6 +22,7 @@ const splitButton = getElement<HTMLButtonElement>("split");
 const featureCheckboxList = Array.from(document.querySelectorAll<HTMLInputElement>("[data-feature-id]"));
 const narrowCheckbox = getElement<HTMLInputElement>("narrow");
 const localeSelect = getElement<HTMLSelectElement>("locale");
+const editorThemeSelect = getElement<HTMLSelectElement>("editor-theme");
 const logList = getElement<HTMLOListElement>("log");
 const fileInput = getElement<HTMLInputElement>("file-input");
 const pickFileButton = getElement<HTMLButtonElement>("pick-file");
@@ -282,6 +283,16 @@ splitButton.addEventListener("click", async () => {
 
 narrowCheckbox.addEventListener("change", () => {
   container.classList.toggle("host__container--narrow", narrowCheckbox.checked);
+});
+
+// The editor gets no theme parameter: the host declares the editor's tokens (editor-themes.scss) above it, and they win
+// over the standalone values. So a theme switches on the fly, without a remount.
+editorThemeSelect.addEventListener("change", () => {
+  if (editorThemeSelect.value === "") {
+    delete hostRoot.dataset.editorTheme;
+  } else {
+    hostRoot.dataset.editorTheme = editorThemeSelect.value;
+  }
 });
 
 // The same catalog as data: what an analytics table is built from.
