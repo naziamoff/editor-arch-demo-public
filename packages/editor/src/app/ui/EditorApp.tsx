@@ -15,8 +15,6 @@ import { ViewportStoreProvider } from "@/entities/viewport/ui/ViewportStoreProvi
 import { AnalyticsProvider } from "@/shared/analytics/AnalyticsProvider";
 import type { Track } from "@/shared/analytics/event-catalog";
 import type { EnabledFeatureMap } from "@/shared/config/feature-definition";
-import type { ReportError } from "@/shared/error-reporting/editor-error";
-import { ErrorReportingProvider } from "@/shared/error-reporting/ErrorReportingProvider";
 import { FeatureStoreRegistryProvider } from "@/shared/feature-store/FeatureStoreRegistryProvider";
 import { useIsNarrow } from "@/shared/hooks/use-is-narrow";
 import type { Locale } from "@/shared/i18n/text-dictionary";
@@ -34,11 +32,9 @@ interface EditorAppProps {
   enabledFeatureMap: EnabledFeatureMap;
   /** Receives every event a feature tracked, under its full name. */
   track: Track;
-  /** Receives every failure the editor caught; the sdk turns it into the host's report. */
-  reportError: ReportError;
 }
 
-export function EditorApp({ session, renderPage, locale, enabledFeatureMap, track, reportError }: EditorAppProps) {
+export function EditorApp({ session, renderPage, locale, enabledFeatureMap, track }: EditorAppProps) {
   const [toolStore] = useState(createToolStore);
   const [toolPresetStore] = useState(createToolPresetStore);
   const [selectionStore] = useState(createSelectionStore);
@@ -49,30 +45,28 @@ export function EditorApp({ session, renderPage, locale, enabledFeatureMap, trac
   const Surface = isNarrow ? MobileSurface : DesktopSurface;
 
   return (
-    <ErrorReportingProvider reportError={reportError}>
-      <AnalyticsProvider track={track}>
-        <TextProvider locale={locale}>
-          <DocumentSessionProvider session={session}>
-            <RendererProvider renderPage={renderPage}>
-              <ToolStoreProvider store={toolStore}>
-                <ToolPresetStoreProvider store={toolPresetStore}>
-                  <SelectionStoreProvider store={selectionStore}>
-                    <ViewportStoreProvider store={viewportStore}>
-                      <FunctionalStoreProvider store={functionalStore}>
-                        <FeatureStoreRegistryProvider>
-                          <div ref={rootRef} className={styles.editor}>
-                            <Surface enabledFeatureMap={enabledFeatureMap} />
-                          </div>
-                        </FeatureStoreRegistryProvider>
-                      </FunctionalStoreProvider>
-                    </ViewportStoreProvider>
-                  </SelectionStoreProvider>
-                </ToolPresetStoreProvider>
-              </ToolStoreProvider>
-            </RendererProvider>
-          </DocumentSessionProvider>
-        </TextProvider>
-      </AnalyticsProvider>
-    </ErrorReportingProvider>
+    <AnalyticsProvider track={track}>
+      <TextProvider locale={locale}>
+        <DocumentSessionProvider session={session}>
+          <RendererProvider renderPage={renderPage}>
+            <ToolStoreProvider store={toolStore}>
+              <ToolPresetStoreProvider store={toolPresetStore}>
+                <SelectionStoreProvider store={selectionStore}>
+                  <ViewportStoreProvider store={viewportStore}>
+                    <FunctionalStoreProvider store={functionalStore}>
+                      <FeatureStoreRegistryProvider>
+                        <div ref={rootRef} className={styles.editor}>
+                          <Surface enabledFeatureMap={enabledFeatureMap} />
+                        </div>
+                      </FeatureStoreRegistryProvider>
+                    </FunctionalStoreProvider>
+                  </ViewportStoreProvider>
+                </SelectionStoreProvider>
+              </ToolPresetStoreProvider>
+            </ToolStoreProvider>
+          </RendererProvider>
+        </DocumentSessionProvider>
+      </TextProvider>
+    </AnalyticsProvider>
   );
 }

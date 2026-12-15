@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 import type { ChangeKind } from "@editor/document/model/change-kind";
-import { useReportError } from "@/shared/error-reporting/ErrorReportingProvider";
 import { useDocumentSession } from "./DocumentSessionProvider";
 import { usePagePaintTracker } from "./RendererProvider";
 
@@ -14,19 +13,13 @@ const PAINT_WAIT_LIMIT_MS = 1500;
 export function useCommitChange() {
   const session = useDocumentSession();
   const paintTracker = usePagePaintTracker();
-  const reportError = useReportError();
 
   return useCallback(
     async <TPayload,>(kind: ChangeKind<TPayload>, payload: TPayload): Promise<void> => {
       const before = session.getSnapshot();
 
-      try {
-        await session.applyChange(kind, payload);
-      } catch (cause) {
-        reportError({ code: "change.apply-failed", cause, context: { changeType: kind.type } });
-        // Feature models rely on the rejection to skip their analytics event (see `CommitChange`).
-        throw cause;
-      }
+      // Feature models rely on the rejection to skip their analytics event (see `CommitChange`).
+      await session.applyChange(kind, payload);
 
       const after = session.getSnapshot();
       const waitList = after.pageIdList.flatMap((pageId) => {
@@ -47,6 +40,6 @@ export function useCommitChange() {
       await Promise.race([Promise.all(waitList), timeout]);
       clearTimeout(timeoutId);
     },
-    [session, paintTracker, reportError],
+    [session, paintTracker],
   );
 }

@@ -31,13 +31,3 @@ export interface EngineFailure {
   scripts?: string[];
 }
 
-/** Engines throw an `Error` with a `failure` field; this reads it back without knowing which engine threw. */
-export function engineFailureOf(error: unknown): EngineFailure | null {
-  if (typeof error !== "object" || error === null || !("failure" in error)) return null;
-
-  const { failure } = error;
-
-  if (typeof failure !== "object" || failure === null || !("reason" in failure)) return null;
-
-  return typeof failure.reason === "string" ? (failure as EngineFailure) : null;
-}

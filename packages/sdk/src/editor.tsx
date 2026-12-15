@@ -4,16 +4,13 @@ import { EditorApp } from "@editor/editor/app/ui/EditorApp";
 import type { RenderPage } from "@editor/editor/entities/document/ui/RendererProvider";
 import { toEventCatalogEntryList } from "@editor/editor/shared/analytics/define-catalog";
 import { EDITOR_EVENTS, eventCatalog, type Track } from "@editor/editor/shared/analytics/event-catalog";
-import type { ReportError } from "@editor/editor/shared/error-reporting/editor-error";
 import { createPdfjsReader } from "@editor/engine-reader-pdfjs/create-pdfjs-reader";
 import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-writer/fonts/load-bundled-font";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
-import { toErrorReport } from "./error-reporting/to-error-report";
 
 export type * from "./contract/editor";
-export { EditorError } from "./error-reporting/to-error-report";
 
 /** Every event name, in the catalog's shape: the host keys its handlers with them, `[EDITOR_EVENTS.text.added]: …`. */
 export { EDITOR_EVENTS };
@@ -34,7 +31,6 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     isDev: import.meta.env.DEV,
   });
   const track: Track = emitEvent;
-  const reportError: ReportError = (occurrence) => options.onError(toErrorReport(occurrence));
   const root = createRoot(container);
   let isDestroyed = false;
   let isFirstPageShown = false;
@@ -72,18 +68,13 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
         locale={options.locale}
         enabledFeatureMap={options.features ?? {}}
         track={track}
-        reportError={reportError}
       />,
     );
     track(EDITOR_EVENTS.document.opened, { pageCount: session.getSnapshot().pageIdList.length });
   };
 
-  // `exportDocument` still rejects with the cause: the host called it and catches it itself.
-  void bootstrapPromise.then(renderEditor, (cause: unknown) => {
-    if (isDestroyed) return;
-
-    reportError({ code: "document.load-failed", cause, context: { byteLength: options.file.size } });
-  });
+  // A failed load is not reported yet: `exportDocument` rejects with the cause, the host catches it itself.
+  void bootstrapPromise.then(renderEditor, () => undefined);
 
   return {
     exportDocument: async () => {
@@ -105,7 +96,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
           session.destroy();
           reader.close();
         },
-        // Nothing to close: the failure was reported when it happened.
+        // Nothing to close: the editor never opened.
         () => undefined,
       );
     },
