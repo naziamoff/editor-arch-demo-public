@@ -1,20 +1,14 @@
 import type { EventCatalogEntry } from "@editor/editor/shared/analytics/define-catalog";
 import type { EventMap } from "@editor/editor/shared/analytics/event-catalog";
 import type { EnabledFeatureMap } from "@editor/editor/shared/config/feature-definition";
-import type {
-  EditorOperation,
-  ErrorFacts,
-  ErrorSeverity,
-} from "@editor/editor/shared/error-reporting/editor-operation";
+import type { EditorOperation, ErrorSeverity } from "@editor/editor/shared/error-reporting/editor-operation";
+import type { SafeFacts } from "@editor/engine-contract/fault";
 import type { Locale } from "@editor/editor/shared/i18n/text-dictionary";
-import type { EditorFailure, EditorFaultCode } from "./failure";
+import type { EditorError } from "../error-reporting/describe-failure";
+import type { EditorFaultCode } from "./failure";
 
 export type { FieldSpec } from "@editor/editor/shared/analytics/define-catalog";
-export type {
-  EditorOperation,
-  ErrorFacts,
-  ErrorSeverity,
-} from "@editor/editor/shared/error-reporting/editor-operation";
+export type { EditorOperation, ErrorSeverity } from "@editor/editor/shared/error-reporting/editor-operation";
 export type * from "./failure";
 
 /** One row of the catalog as data: name, when it fires, payload fields. */
@@ -37,38 +31,41 @@ export interface Breadcrumb {
   ok: boolean;
   /** Why it failed, on a failed one. */
   code?: EditorFaultCode;
-  facts: ErrorFacts;
+  facts: SafeFacts;
   msSinceMount: number;
 }
 
 /**
- * A failure the editor caught: the user's action did not happen, or the editor could not start. Says what failed
- * (`operation`) and why (`code`, `chain`), never with text from the document except in foreign links of `chain`.
+ * A failure the editor caught: the user's action did not happen, or the editor could not start. Or, as a `warning`,
+ * an action that happened worse than asked. Says what (`operation`) and why (`code`, `error.chain`), never with text
+ * from the document except in foreign links of `error.chain`.
  *
  * Group by `operation` + `code`; a host on Sentry:
  * `captureException(report.error, { level, tags: { operation, code }, contexts: { editor: report.facts } })`,
  * with `report.breadcrumbs` as breadcrumbs.
  */
-export interface EditorErrorReport extends EditorFailure {
+export interface EditorErrorReport {
   /** What the user or the editor was doing, e.g. `"change.apply"`. Stable across releases. */
   operation: EditorOperation;
   /**
    * A failure takes the operation's: `fatal` the editor cannot be used, `error` one action failed and the editor
-   * still works. `warning`: the action happened, worse than asked (a degradation, e.g. `font-fallback`); such a
-   * report has no `cause` chain, and a host on Sentry sends it with `captureMessage` rather than as an exception.
+   * still works. `warning`: the action happened, worse than asked (a degradation, e.g. `font-fallback`).
    */
   severity: ErrorSeverity;
-  /**
-   * The operation and the cause, e.g. `"Applying a change to the document failed: font-unavailable"`, or for a
-   * warning `"Applying a change to the document degraded: font-fallback"`.
-   */
-  message: string;
-  /** The operation's facts (`changeType`, `pageIndex`) and those of every link of ours in `chain`. */
-  facts: ErrorFacts;
+  /** Why: the root cause, the same as `error.code`. */
+  code: EditorFaultCode;
+  /** The operation's facts (`changeType`, `pageIndex`) and those of every link of ours in `error.chain`. */
+  facts: SafeFacts;
   /** The last operations before this one, oldest first. */
   breadcrumbs: Breadcrumb[];
   /** The open file: its size, and its page count once it has opened. */
   document: { byteLength: number; pageCount?: number };
+  /**
+   * For the host's monitoring, `captureException(report.error)`. Its message reads
+   * `"change.apply failed: font-unavailable"` (`"… degraded: …"` for a warning); `chain` is the cause chain as data,
+   * and `cause` the same chain as errors, each with its original stack.
+   */
+  error: EditorError;
 }
 
 export interface EditorOptions {

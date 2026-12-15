@@ -3,7 +3,7 @@ import {
   editorEventCatalog,
   mountEditor,
   type EditorAnalytics,
-  type EditorFailure,
+  type EditorError,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
 import { printReport } from "./print-report";
@@ -123,8 +123,8 @@ function readEnabledFeatureMap(): Record<string, boolean> {
   );
 }
 
-function logChain(failure: Pick<EditorFailure, "chain">): void {
-  failure.chain.forEach((frame, index) => {
+function logChain(error: EditorError): void {
+  error.chain.forEach((frame, index) => {
     const line =
       frame.origin === "ours"
         ? `[${frame.layer}] ${frame.code} ${JSON.stringify(frame.facts)}`
@@ -216,8 +216,8 @@ async function mount(): Promise<void> {
     //   });
     // Sentry reads `report.error.cause` itself and shows the chain as linked exceptions.
     onError: (report) => {
-      log(`збій редактора [${report.severity}] ${report.operation} → ${report.code}: ${report.message}`);
-      logChain(report);
+      log(`збій редактора [${report.severity}] ${report.operation} → ${report.error.message}`);
+      logChain(report.error);
       log(`  до збою: ${report.breadcrumbs.map(({ operation, ok }) => `${operation}${ok ? "" : " ✗"}`).join(", ") || "—"}`);
       printReport(report);
     },

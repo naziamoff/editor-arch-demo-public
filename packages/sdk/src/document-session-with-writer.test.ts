@@ -217,7 +217,7 @@ describe("document session with the real writer", () => {
         { kind: "edit-text-object", pageId: "page-1", objectId, text: "Changed" },
         { kind: "insert-text-object", pageId: "page-2", position: { x: 40, y: 100 }, text: "Привіт", fontSize: 14 },
       ]),
-    ).rejects.toMatchObject({ failure: { reason: "font-unavailable" } });
+    ).rejects.toMatchObject({ fault: { code: "font-unavailable" } });
 
     expect(session.getSnapshot()).toBe(snapshotBefore);
     expect(await pageContent(await session.exportBytes(), 0)).toBe(original);

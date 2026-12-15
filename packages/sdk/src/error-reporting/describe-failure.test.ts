@@ -29,18 +29,18 @@ it("sends no message of ours, which may quote the document, only the code and fa
   const failure = describeFailure(error);
 
   expect(JSON.stringify(failure.chain)).not.toContain(DOCUMENT_TEXT);
-  expect(failure.error.stack).not.toContain(DOCUMENT_TEXT);
-  expect((failure.error.cause as Error).stack).not.toContain(DOCUMENT_TEXT);
+  expect(failure.stack).not.toContain(DOCUMENT_TEXT);
+  expect((failure.cause as Error).stack).not.toContain(DOCUMENT_TEXT);
 });
 
 it("builds the host's error as a chain of copies, each with its original stack", () => {
   const root = new RangeError("Invalid array length");
-  const failure = describeFailure(ours("document", "page-rebuild-failed", { pageIndex: 0 }, "rebuild failed", root), "Applying a change");
+  const failure = describeFailure(ours("document", "page-rebuild-failed", { pageIndex: 0 }, "rebuild failed", root), "change.apply failed");
 
-  expect(failure.error).toBeInstanceOf(EditorError);
-  expect(failure.error.message).toBe("Applying a change: page-rebuild-failed");
+  expect(failure).toBeInstanceOf(EditorError);
+  expect(failure.message).toBe("change.apply failed: page-rebuild-failed");
 
-  const documentLink = failure.error.cause as Error;
+  const documentLink = failure.cause as Error;
   const rootLink = documentLink.cause as Error;
 
   expect(documentLink.message).toBe("page-rebuild-failed");

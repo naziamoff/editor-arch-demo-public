@@ -123,7 +123,7 @@ describe.skipIf(!hasFetchedFonts("noto-sans-regular.ttf"))("letters no catalogue
 
     await expect(
       writer.renderPageText("page-1", [fileLine("ok 👍")]),
-    ).rejects.toMatchObject({ failure: { reason: "no-glyph" } });
+    ).rejects.toMatchObject({ fault: { code: "no-glyph" } });
   });
 });
 

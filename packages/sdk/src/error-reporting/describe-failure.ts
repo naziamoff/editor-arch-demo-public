@@ -1,5 +1,5 @@
 import { faultOf, type SafeFacts } from "@editor/engine-contract/fault";
-import type { CauseFrame, EditorFailure, EditorFaultCode } from "../contract/failure";
+import type { CauseFrame, EditorFaultCode } from "../contract/failure";
 
 /** Deeper than any chain the editor builds: guards against a cycle or a library's runaway chain. */
 const MAX_CHAIN_LENGTH = 10;
@@ -84,7 +84,11 @@ export class EditorError extends Error {
   readonly facts: SafeFacts;
   readonly chain: CauseFrame[];
 
-  constructor(message: string, { code, facts, chain }: Pick<EditorFailure, "code" | "facts" | "chain">, options?: ErrorOptions) {
+  constructor(
+    message: string,
+    { code, facts, chain }: { code: EditorFaultCode; facts: SafeFacts; chain: CauseFrame[] },
+    options?: ErrorOptions,
+  ) {
     super(message, options);
     this.code = code;
     this.facts = facts;
@@ -92,17 +96,20 @@ export class EditorError extends Error {
   }
 }
 
-/** Builds the failure the host sees from whatever an editor call threw. `title` heads the top-level error. */
-export function describeFailure(error: unknown, title?: string): EditorFailure {
+/**
+ * Reads the failure the host sees from whatever an editor call threw: the root `code` (the deepest link of ours, or
+ * `"unexpected"`), the facts of every link of ours (the inner one wins a clash) and the chain. `title` heads the
+ * message: `"change.apply failed: font-unavailable"`.
+ */
+export function describeFailure(error: unknown, title?: string): EditorError {
   const causeList = causeListOf(error);
   const chain = causeList.map(toFrame);
   const ours = chain.filter((frame) => frame.origin === "ours");
   const root = ours.at(-1);
   const code = (root?.code ?? "unexpected") as EditorFaultCode;
   const facts = Object.assign({}, ...ours.map((frame) => frame.facts)) as SafeFacts;
-  const message = root?.code ?? unexpectedMessage(chain.at(-1));
   const top = new EditorError(
-    title === undefined ? message : `${title}: ${code}`,
+    title === undefined ? (root?.code ?? unexpectedMessage(chain.at(-1))) : `${title}: ${code}`,
     { code, facts, chain },
     { cause: toErrorChain(causeList, chain) },
   );
@@ -111,7 +118,7 @@ export function describeFailure(error: unknown, title?: string): EditorFailure {
   // where the chain goes on.
   top.stack = `${top.name}: ${top.message}`;
 
-  return { code, message, facts, chain, error: top };
+  return top;
 }
 
 /**
@@ -119,5 +126,5 @@ export function describeFailure(error: unknown, title?: string): EditorFailure {
  * Not reported through `onError`: the host gets the failure from the call and reporting it too would send it twice.
  */
 export function toEditorError(error: unknown): EditorError {
-  return error instanceof EditorError ? error : describeFailure(error).error;
+  return error instanceof EditorError ? error : describeFailure(error);
 }

@@ -2,7 +2,6 @@ import type { DocumentFaultCode } from "@editor/document/model/document-error";
 import type { EngineDegradationCode } from "@editor/engine-contract/engine-degradation";
 import type { EngineFailureReason } from "@editor/engine-contract/engine-failure";
 import type { FaultLayer, SafeFacts } from "@editor/engine-contract/fault";
-import type { EditorError } from "../error-reporting/describe-failure";
 
 export type { DocumentFaultCode } from "@editor/document/model/document-error";
 export type { EngineDegradationCode } from "@editor/engine-contract/engine-degradation";
@@ -39,21 +38,3 @@ export type CauseFrame =
       message: string;
     };
 
-/** What went wrong, read from the chain of errors under the failed operation. */
-export interface EditorFailure {
-  code: EditorFaultCode;
-  /**
-   * A line for people: the root `code`, e.g. `"font-unavailable"`, or with no error of ours the foreign root's own
-   * words, `"unexpected: TypeError: x is undefined"`. Facts stay out of it, so the same cause reads the same way.
-   */
-  message: string;
-  /** Facts of every link of ours together: the inner, more specific link wins a clash. */
-  facts: SafeFacts;
-  /** From the outermost link down to the root cause. */
-  chain: CauseFrame[];
-  /**
-   * For the host's monitoring, `captureException(failure.error)`: one error per link, joined by the standard
-   * `cause`, each with its original stack. Errors of ours carry their code instead of their own message.
-   */
-  error: EditorError;
-}

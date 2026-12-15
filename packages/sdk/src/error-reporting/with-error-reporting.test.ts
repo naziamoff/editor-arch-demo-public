@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import type { ChangeKind } from "@editor/document/model/change-kind";
 import { createDocumentSession } from "@editor/document/model/document-session";
 import type { DocumentPrimitive } from "@editor/document/model/primitive";
+import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import { createFakeWriter, fakePdfSource } from "@editor/document/testing/fake-writer";
 import type { EditorErrorReport } from "../contract/editor";
 import { createErrorReporter } from "./create-error-reporter";
@@ -23,7 +24,9 @@ function setup() {
     context: () => ({ document: { byteLength: 100 } }),
   });
 
-  return { session: withErrorReporting(session, reporter), reportList };
+  const degradationList: EngineDegradation[] = [];
+
+  return { session: withErrorReporting(session, reporter, degradationList), reportList, degradationList };
 }
 
 it("reports a refused change under its operation and still rejects, for the feature to react", async () => {
@@ -57,4 +60,29 @@ it("passes reads straight to the session", async () => {
   await session.applyChange(applyList, [insertText("Hello")]);
 
   expect(session.getSnapshot().canUndo).toBe(true);
+});
+
+// No engine tells of a degradation yet (`EngineDegradationCode` has no codes): the mechanism with a stand-in one.
+const fontFallback = { code: "font-fallback", facts: { font: "Lato-Italic" } } as unknown as EngineDegradation;
+
+it("reports what the writer did worse than asked as a warning, once the change it came with succeeded", async () => {
+  const { session, reportList, degradationList } = setup();
+
+  degradationList.push(fontFallback);
+  await session.applyChange(applyList, [insertText("Hello")]);
+
+  expect(reportList).toMatchObject([
+    { operation: "change.apply", severity: "warning", code: "font-fallback", facts: { changeType: "apply-list", font: "Lato-Italic" } },
+  ]);
+  expect(degradationList).toEqual([]);
+});
+
+it("drops what the writer did worse than asked when the change failed: the core rolled it back", async () => {
+  const { session, reportList, degradationList } = setup();
+
+  degradationList.push(fontFallback);
+  await session.applyChange(applyList, [insertText("refused")]).catch(() => undefined);
+
+  expect(reportList.map((report) => report.severity)).toEqual(["error"]);
+  expect(degradationList).toEqual([]);
 });
