@@ -5,7 +5,7 @@ import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
-import { useRunAction } from "@/shared/error-reporting/use-run-action";
+import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { InkGraphic } from "@/entities/page-object/ui/InkGraphic";
 import { appendPoint, buildInkFields } from "../model/build-stroke";
@@ -30,7 +30,7 @@ export function DrawLayer({ pageId, toPagePoint }: PageLayerProps) {
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
   const track = useTrack();
-  const runAction = useRunAction();
+  const fireAndForget = useFireAndForget();
   // The stroke lives in a ref while drawing; the preview catches up once per frame.
   const strokeRef = useRef<Point[] | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -54,7 +54,7 @@ export function DrawLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (ink === null || erasedIdSet === null || erasedIdSet.has(ink.id)) return;
 
     erasedIdSet.add(ink.id);
-    runAction(eraseInk({ commitChange: applyChange, track }, { pageId, objectId: ink.id }, pageIndex));
+    fireAndForget(eraseInk({ commitChange: applyChange, track }, { pageId, objectId: ink.id }, pageIndex));
   };
 
   const showStroke = () => {
@@ -108,7 +108,7 @@ export function DrawLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     if (pointList === null || mode === "eraser") return;
 
-    runAction(
+    fireAndForget(
       commitInk({ commitChange: applyChange, track }, { pageId, ink: buildInkFields(mode, settings, pointList) }, pageIndex),
     );
   };

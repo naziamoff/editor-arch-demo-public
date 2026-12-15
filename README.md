@@ -154,7 +154,7 @@ change.apply → font-unavailable: Applying a change to the document failed: fon
     - `document.recover` — ядро через `onRollbackFailed`, коли після відхиленої зміни writer не зміг повернути сторінки;
     - `feature.render` — `FeatureErrorBoundary` навколо кожного слота фічі: слот зникає, решта редактора працює;
     - `signature.trace` — `UploadPad`, коли картинку не вдалося прочитати;
-    - `action.unhandled` — `useRunAction`, яким фічі запускають дію з обробника подій. Вже відрепорчену помилку reporter не надсилає вдруге, тож це лише страховка від unhandled rejection на сторінці хоста. Усередині слота фічі звіт знає `featureId` і `slot`.
+    - `action.unhandled` — `fireAndForget` (з `useFireAndForget`): ним фіча запускає дію, на яку не чекає, зазвичай з обробника подій. Якщо на Promise є `await` або свій обробник помилки, він не потрібен. Вже відрепорчену помилку reporter не надсилає вдруге, тож це лише страховка від unhandled rejection на сторінці хоста. Усередині слота фічі звіт знає `featureId` і `slot`.
 4. Reporter (`create-error-reporter.ts`) — один на екземпляр редактора.
     - Пам'ятає останні 10 операцій з результатом, фактами і `code` невдалих: це `report.breadcrumbs`.
     - Надсилає кожен збій: стримувати повтори, якщо треба, — справа хоста та його моніторингу.

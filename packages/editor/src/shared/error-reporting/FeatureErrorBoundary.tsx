@@ -38,7 +38,7 @@ class Boundary extends Component<BoundaryProps, { hasFailed: boolean }> {
 
 /**
  * Wraps one slot of one feature: if it throws while rendering, the slot disappears and the failure is reported,
- * while the rest of the editor, other features included, keeps working. Inside it, `runAction` knows the feature.
+ * while the rest of the editor, other features included, keeps working. Inside it, `fireAndForget` knows the feature.
  */
 export function FeatureErrorBoundary(props: FeatureErrorBoundaryProps) {
   const reportError = useReportError();

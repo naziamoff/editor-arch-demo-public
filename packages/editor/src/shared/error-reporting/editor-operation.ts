@@ -31,6 +31,6 @@ export type ErrorFacts = Readonly<Record<string, string | number | boolean>>;
 
 /**
  * Reports a failure of one operation. Report once, where the operation is owned; reporting the same error again
- * (it bubbled up to `runAction`) is a no-op, so a caller that cannot tell whether it was reported may report it.
+ * (it bubbled up to `fireAndForget`) is a no-op, so a caller that cannot tell whether it was reported may report it.
  */
 export type ReportError = (error: unknown, occurrence: { operation: EditorOperation; facts?: ErrorFacts }) => void;

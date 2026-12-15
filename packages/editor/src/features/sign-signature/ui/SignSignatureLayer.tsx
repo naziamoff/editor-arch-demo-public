@@ -5,7 +5,7 @@ import { SignaturePlacementLayer } from "@/entities/signature/ui/SignaturePlacem
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
-import { useRunAction } from "@/shared/error-reporting/use-run-action";
+import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
 import { commitSignature, SIGNATURE_HEIGHT } from "../model/commit-signature";
@@ -21,7 +21,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
   const track = useTrack();
-  const runAction = useRunAction();
+  const fireAndForget = useFireAndForget();
   const scale = useScale();
   const text = useText();
 
@@ -36,7 +36,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
       height={SIGNATURE_HEIGHT}
       cursorTip={text("signSignature.cursorTip")}
       onPlace={(box) =>
-        runAction(
+        fireAndForget(
           commitSignature(
             { commitChange: applyChange, track },
             { pageId, box, drawing: saved.drawing },

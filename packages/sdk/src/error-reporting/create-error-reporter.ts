@@ -23,7 +23,7 @@ interface ErrorReporterOptions {
 
 /**
  * The one sink of an editor instance. Turns each failure into the host's report, adds the breadcrumbs, and sends
- * an error at most once: it bubbles up from the owner that reported it to `runAction`, which reports it again.
+ * an error at most once: it bubbles up from the owner that reported it to `fireAndForget`, which reports it again.
  */
 export function createErrorReporter({ onError, now, context }: ErrorReporterOptions): ErrorReporter {
   const reportedSet = new WeakSet<object>();

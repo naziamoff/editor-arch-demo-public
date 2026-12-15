@@ -2,7 +2,7 @@ import type { InkPatch } from "@editor/document/model/primitive";
 import { ColorField } from "@editor/ui-kit/ColorField";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
-import { useRunAction } from "@/shared/error-reporting/use-run-action";
+import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
@@ -13,7 +13,7 @@ import { InkSizeControls } from "./InkStyleControls";
 export function InkObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   const applyChange = useApplyChange();
   const track = useTrack();
-  const runAction = useRunAction();
+  const fireAndForget = useFireAndForget();
   const pickerText = useColorPickerText();
   const text = useText();
 
@@ -22,7 +22,7 @@ export function InkObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   }
 
   const restyle = (patch: InkPatch) =>
-    runAction(restyleInk({ commitChange: applyChange, track }, { pageId, objectId: pageObject.id, patch }));
+    fireAndForget(restyleInk({ commitChange: applyChange, track }, { pageId, objectId: pageObject.id, patch }));
 
   return (
     <>
