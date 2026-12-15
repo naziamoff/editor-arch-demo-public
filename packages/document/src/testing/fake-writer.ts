@@ -30,7 +30,9 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
     getBytes: () => bytes,
     renderPageText: async (pageId, textList) => {
       if (refuse?.(pageId, textList) === true) {
-        throw Object.assign(new Error(`cannot set the text of ${pageId}`), { failure: { reason: "no-glyph" } });
+        throw Object.assign(new Error(`cannot set the text of ${pageId}`), {
+          fault: { layer: "engine", code: "no-glyph", facts: {} },
+        });
       }
 
       renderedTextByPageId.set(pageId, textList);

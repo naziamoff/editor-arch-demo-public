@@ -1,15 +1,17 @@
-import type { EngineFailure, EngineFailureReason } from "@editor/engine-contract/engine-failure";
+import type { EngineFailureReason } from "@editor/engine-contract/engine-failure";
+import type { Fault, SafeFacts } from "@editor/engine-contract/fault";
 
-/** What the reader throws when it refuses: the message is for developers, `failure` is what the host may see. */
+/**
+ * What the reader throws when it refuses. The message is for developers; only `fault` reaches the host. The pdfjs
+ * error it was made from stays in `cause`.
+ */
 export class EngineError extends Error {
   override name = "EngineError";
+  readonly fault: Fault;
 
-  constructor(
-    message: string,
-    readonly failure: EngineFailure,
-    options?: { cause: unknown },
-  ) {
-    super(message, options);
+  constructor(code: EngineFailureReason, options: { message?: string; facts?: SafeFacts; cause?: unknown } = {}) {
+    super(options.message ?? code, options.cause === undefined ? undefined : { cause: options.cause });
+    this.fault = { layer: "engine", code, facts: { engine: "pdfjs", ...options.facts } };
   }
 }
 
@@ -26,5 +28,5 @@ export function toLoadError(cause: unknown): unknown {
   const name = cause instanceof Error ? cause.name : undefined;
   const reason = name === undefined ? undefined : LOAD_REASON_BY_PDFJS_NAME[name];
 
-  return reason === undefined ? cause : new EngineError(`pdfjs could not open the file: ${name}`, { reason }, { cause });
+  return reason === undefined ? cause : new EngineError(reason, { message: `pdfjs could not open the file: ${name}`, cause });
 }

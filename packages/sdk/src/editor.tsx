@@ -9,8 +9,10 @@ import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-pdflib/fonts/load-bundled-font";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
+import { createErrorReporter } from "./error-reporting/create-error-reporter";
 
 export type * from "./contract/editor";
+export { EditorError } from "./error-reporting/describe-failure";
 
 /** Every event name, in the catalog's shape: the host keys its handlers with them, `[EDITOR_EVENTS.text.added]: …`. */
 export { EDITOR_EVENTS };
@@ -31,6 +33,12 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     isDev: import.meta.env.DEV,
   });
   const track: Track = emitEvent;
+  // The instance's one sink. Nothing reports to it yet: the call sites come separately.
+  const reporter = createErrorReporter({
+    onError: (report) => options.onError(report),
+    now: () => Math.round(performance.now() - mountedAt),
+    context: () => ({ document: { byteLength: options.file.size } }),
+  });
   const root = createRoot(container);
   let isDestroyed = false;
   let isFirstPageShown = false;
@@ -68,12 +76,13 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
         locale={options.locale}
         enabledFeatureMap={options.features ?? {}}
         track={track}
+        reportError={reporter.reportError}
       />,
     );
     track(EDITOR_EVENTS.document.opened, { pageCount: session.getSnapshot().pageIdList.length });
   };
 
-  // A failed load is not reported yet: `exportDocument` rejects with the cause, the host catches it itself.
+  // A file that does not open shows nothing yet; reporting it comes with the call sites.
   void bootstrapPromise.then(renderEditor, () => undefined);
 
   return {
@@ -96,7 +105,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
           session.destroy();
           reader.close();
         },
-        // Nothing to close: the editor never opened.
+        // Nothing to close: the failure was reported when it happened.
         () => undefined,
       );
     },

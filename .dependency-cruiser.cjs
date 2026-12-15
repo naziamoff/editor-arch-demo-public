@@ -43,7 +43,7 @@ module.exports = {
     {
       name: "engine-sees-only-itself-and-engine-contract",
       comment:
-        "Рушій — адаптер порту ядра. З коду монорепо він бачить лише власний пакет і engine-contract: порт writer-а (текст і команди малювання), PdfSource і EngineFailure. Усе інше закрите за замовчуванням, і новий пакет теж: ядро, редактор, ui-kit, sdk, геометрія позначок, інший рушій. Чого рушію бракує, те додається в engine-contract, а не імпортується звідкись.",
+        "Рушій — адаптер порту ядра. З коду монорепо він бачить лише власний пакет і engine-contract: порт writer-а (текст і команди малювання), PdfSource і коди збоїв (EngineFailureReason). Усе інше закрите за замовчуванням, і новий пакет теж: ядро, редактор, ui-kit, sdk, геометрія позначок, інший рушій. Чого рушію бракує, те додається в engine-contract, а не імпортується звідкись.",
       severity: "error",
       from: { path: "^packages/engine/([^/]+)/" },
       to: { path: "^(apps|packages)/", pathNot: ["^packages/engine/$1/", "^packages/engine-contract/src/"] },

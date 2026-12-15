@@ -187,7 +187,7 @@ describe("when the writer refuses", () => {
         { kind: "edit-text-object", pageId: "page-1", objectId: titleId, text: "Changed" },
         insertText("page-2", "Привіт"),
       ]),
-    ).rejects.toMatchObject({ failure: { reason: "no-glyph" } });
+    ).rejects.toMatchObject({ fault: { code: "no-glyph" } });
 
     expect(session.getSnapshot()).toBe(snapshotBefore);
     expect(writer.renderedTextByPageId.get("page-1")).toMatchObject([{ sourceIndex: 0, text: "Title" }]);
