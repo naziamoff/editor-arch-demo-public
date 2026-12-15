@@ -7,6 +7,7 @@
     "@editor/document": "workspace:*",
     "@editor/editor": "workspace:*",
     "@editor/engine-contract": "workspace:*",
+    "@editor/engine-pdfium": "workspace:*",
     "@editor/engine-pdfjs": "workspace:*",
     "@editor/engine-pdflib": "workspace:*",
     "react": "19.3.1",

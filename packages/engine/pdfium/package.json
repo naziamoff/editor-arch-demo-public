@@ -1,0 +1,12 @@
+{
+  "name": "@editor/engine-pdfium",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "@embedpdf/pdfium": "2.15.1"
+  },
+  "devDependencies": {
+    "@editor/engine-contract": "workspace:*"
+  }
+}

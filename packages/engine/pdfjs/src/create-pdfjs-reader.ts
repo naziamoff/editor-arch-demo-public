@@ -1,26 +1,11 @@
 import { GlobalWorkerOptions, PDFWorker, Util, type PDFDocumentProxy } from "pdfjs-dist";
 import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { PageId } from "@editor/engine-contract/page";
-import type { PdfSource, PdfSourcePage, PdfSourceTextRun } from "@editor/engine-contract/pdf-source";
+import type { PdfReader } from "@editor/engine-contract/pdf-reader";
+import type { PdfSourcePage, PdfSourceTextRun } from "@editor/engine-contract/pdf-source";
 import { loadDocumentWithFault } from "./load-document-with-fault";
 
 GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
-
-export interface RenderPageOptions {
-  scale: number;
-  devicePixelRatio: number;
-  /** Aborting cancels the in-flight pdfjs render task; the returned promise then rejects. */
-  signal?: AbortSignal;
-}
-
-export interface PdfjsReader {
-  /** Extracts page geometry and text runs. Walks every page, so call it once, not per edit. */
-  readPdfSource(): Promise<PdfSource>;
-  renderPage(pageId: PageId, canvas: HTMLCanvasElement, options: RenderPageOptions): Promise<void>;
-  /** Swaps in new bytes for rendering. Cheap: no text extraction. */
-  refresh(bytes: Uint8Array): Promise<void>;
-  close(): void;
-}
 
 function pageIndexForId(pageId: PageId): number {
   const match = /^page-(\d+)$/.exec(pageId);
@@ -88,7 +73,7 @@ async function readPagePdfSource(pdfjsDoc: PDFDocumentProxy): Promise<PdfSourceP
   return pageList;
 }
 
-export async function createPdfjsReader(bytes: Uint8Array): Promise<PdfjsReader> {
+export async function createPdfjsReader(bytes: Uint8Array): Promise<PdfReader<HTMLCanvasElement>> {
   // One worker for every document this reader opens. Without it, each getDocument spins up a fresh worker
   // (loading and parsing the pdfjs worker script), which dominated the cost of refresh.
   const worker = new PDFWorker();
@@ -96,7 +81,7 @@ export async function createPdfjsReader(bytes: Uint8Array): Promise<PdfjsReader>
   let pdfjsDoc = await loadDocumentWithFault(currentBytes, worker);
   let refreshGeneration = 0;
 
-  const reader: PdfjsReader = {
+  const reader: PdfReader<HTMLCanvasElement> = {
     readPdfSource: async () => {
       const rawBytes = currentBytes;
       const doc = pdfjsDoc;

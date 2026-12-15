@@ -12,6 +12,8 @@ pnpm dev
 
 Vite надрукує адресу сторінки хоста. Потрібні Node 22+ і pnpm 10.
 
+`VITE_PDF_READER=pdfium pnpm dev` відкриває файли рушієм PDFium замість pdfjs: решта редактора й writer ті самі.
+
 `pnpm fonts:fetch` завантажує каталог шрифтів (`text-shaping/catalogue.ts`) у `packages/engine/pdflib/fonts/`. Git цю папку ігнорує, бо файли важать 168 МБ, з них 150 МБ — CJK. Без цих файлів текст поза WinAnsi (кирилиця, польська, арабська, CJK…) відхиляється з причиною `font-unavailable`, а тести, яким потрібні шрифти, пропускаються. Можна завантажити лише частину сімейств: `pnpm fonts:fetch arimo tinos cousine` (5 МБ) вистачить для латиниці, кирилиці й грецької.
 
 ## Що поклацати
@@ -97,16 +99,17 @@ Vite надрукує адресу сторінки хоста. Потрібні
 | `packages/editor` | Інтерфейс за FSD: `app`, `surfaces`, `widgets`, `features`, `entities`, `shared` |
 | `packages/ui-kit` | Дизайн-система: кнопка панелі, капсула кнопок, зразок кольору, поповер, вибір кольору, числове поле з пресетами, токени й SCSS-міксини |
 | `packages/geometry` | Як виглядають позначки: SVG-шлях фігури (прямокутник із заокругленням, еліпс, лінія, стрілка) і згладженого штриха від руки. Його беруть і редактор для екрана, і ядро для команд експорту, тож PDF збігається з тим, що бачив користувач. Без залежностей |
-| `packages/engine-contract` | Контракт між ядром і рушіями: порт writer-а (`document-writer.ts`: текстові примітиви й команди малювання), `PdfSource`, порт сторінкових операцій `PageEngine`, `EngineFailure` і спільні типи сторінки (`page.ts`: id, точка, межі). Ядро реалізує свій бік, рушії — свій, і бачать вони лише цей пакет. Рушії беруть з нього лише типи. Без залежностей |
+| `packages/engine-contract` | Контракт між ядром і рушіями: порт writer-а (`document-writer.ts`: текстові примітиви й команди малювання), порт reader-а (`pdf-reader.ts`: `PdfSource` і малювання сторінки на поверхню, яку підставляє sdk), `PdfSource`, порт сторінкових операцій `PageEngine`, `EngineFailure` і спільні типи сторінки (`page.ts`: id, точка, межі). Ядро реалізує свій бік, рушії — свій, і бачать вони лише цей пакет. Рушії беруть з нього лише типи. Без залежностей |
 | `packages/document-core` | Ядро: сесія документа, історія, позначки (сховище, межі, команди малювання), а також операції над сторінками (поділ, злиття) з портом `PageEngine` (у `engine-contract`) для роботи з байтами. Залежить лише від `geometry` і `engine-contract` |
 | `packages/engine/pdfjs` | Рушій на `pdfjs-dist`: reader, що малює сторінки в canvas і віддає `PdfSource`. У `packages/engine` один пакет на бібліотеку, а не на роль: рушій реалізує стільки портів з `engine-contract`, скільки вміє, а новий рушій — це новий пакет |
 | `packages/engine/pdflib` | Рушій запису на `pdf-lib`: застосовує текстові зміни до content stream і зберігає PDF, малюючи поверх сторінок команди, які дає ядро; `pdflib-page-engine.ts` реалізує порт `PageEngine` (витягти сторінки, склеїти файли). Наявний текст правлять `pdf-syntax`, `pdf-rewrite` і `text-shaping`, перенесені з vector-pdf: рядок шукається в stream за текстом, а не за номером, а кожна зміна перебудовує сторінку з оригіналу з повним списком правок. Літери, яких немає ні в шрифті документа, ні в WinAnsi, ставляться шрифтом із каталогу (`fonts/font-book.ts`): Arimo, Tinos чи Cousine під Helvetica, Times чи Courier, Noto для решти писемностей. Шрифт і fontkit довантажуються лише тоді, коли такий текст з'являється, а у файл потрапляє тільки підмножина використаних гліфів. Без pdfjs |
+| `packages/engine/pdfium` | Рушій на PDFium (`@embedpdf/pdfium`, WASM): reader з тим самим портом, що й pdfjs. Рядки — це текстові об'єкти PDFium, тобто по одному на оператор показу тексту, як їх шукає writer. Малює в головному потоці, тому перед кожним рендером віддає хід, щоб скасований рендер не блокував. Вмикається `VITE_PDF_READER=pdfium`; вибір живе лише в `sdk/src/create-reader.ts` |
 
 ## Шлях однієї зміни
 
 `features/add-text/ui/AddTextLayer.tsx` → `features/add-text/model/draft.ts` → `entities/document/ui/use-apply-change.ts` → `document/model/document-session.ts` → `engine/pdflib/src/create-pdflib-writer.ts`
 
-Якщо зміна переписала байти PDF, сесія оновлює reader (`engine/pdfjs`) через `onBytesChange`. Після цього ядро сповіщає підписників, і `widgets/page-view/ui/Page.tsx` перемальовує лише змінену сторінку.
+Якщо зміна переписала байти PDF, сесія оновлює reader (`engine/pdfjs` чи `engine/pdfium`) через `onBytesChange`. Після цього ядро сповіщає підписників, і `widgets/page-view/ui/Page.tsx` перемальовує лише змінену сторінку.
 
 ## Стан документа й історія
 
