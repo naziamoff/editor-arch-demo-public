@@ -32,8 +32,16 @@ export interface DocumentSnapshot {
   revision: number;
 }
 
+/**
+ * `applyChange`, `undo`, `redo` and `exportBytes` run one at a time, in the order they were called: each starts
+ * only once the ones before it settled, so it works on the document they left, and a failed one does not hold up
+ * the rest.
+ */
 export interface DocumentSession {
-  /** All or nothing: if the writer refuses the change, the document, the file and the history stay as they were. */
+  /**
+   * All or nothing: if the writer refuses the change, the document, the file and the history stay as they were.
+   * `kind.toPrimitiveList(payload)` runs when the change's turn comes, against the document as it is then.
+   */
   applyChange<TPayload>(kind: ChangeKind<TPayload>, payload: TPayload): Promise<void>;
   undo(): Promise<void>;
   redo(): Promise<void>;
@@ -48,8 +56,13 @@ export interface DocumentSessionAdapters {
   writer: DocumentWriter;
   /** The file as the reader saw it: the document starts from its pages and text. */
   source: PdfSource;
-  /** Called with the new bytes whenever a change rewrote some page, before subscribers hear of the change. */
+  /**
+   * Called with the new bytes whenever a change rewrote some page, before subscribers hear of the change. It runs
+   * inside the operation, which waits for it: it must not wait for another operation of this session.
+   */
   onBytesChange?(bytes: Uint8Array): void | Promise<void>;
+  /** In development an operation asked from inside another (see `createDocumentSession`) rejects at once. */
+  isDev?: boolean;
 }
 
 function toTextObject({ sourceIndex: _sourceIndex, ...text }: DocumentText): TextObject {
@@ -97,7 +110,7 @@ function pageStateOf(state: DocumentState, pageId: PageId): PageState {
  * change. A change, an undo and a redo are all the same move: to another state. The writer only rebuilds the pages
  * whose text differs; marks reach it as paint on export.
  */
-export function createDocumentSession({ writer, source, onBytesChange }: DocumentSessionAdapters): DocumentSession {
+export function createDocumentSession({ writer, source, onBytesChange, isDev = false }: DocumentSessionAdapters): DocumentSession {
   const listenerSet = new Set<() => void>();
   const undoStack: DocumentState[] = [];
   const redoStack: DocumentState[] = [];
@@ -111,6 +124,42 @@ export function createDocumentSession({ writer, source, onBytesChange }: Documen
     canUndo: false,
     canRedo: false,
     revision: 0,
+  };
+
+  /**
+   * The operations run one at a time: each reads the state when its turn comes, and the writer, which is not made
+   * for overlapping calls on one document, only ever has one of them. A failed operation rejects for its caller and
+   * the next one goes on.
+   *
+   * Rule: an operation must never wait for another operation of the same session. The one waited for is queued
+   * behind the one waiting, so neither ever settles. Code the session calls while an operation runs
+   * (`onBytesChange`, subscribers) may at most start an operation without waiting for it; in development, even that
+   * rejects, since it is almost always a mistake. Only the synchronous part of those calls is checked.
+   */
+  let tail: Promise<unknown> = Promise.resolve();
+  let callOutDepth = 0;
+
+  const enqueue = <T,>(task: () => Promise<T>): Promise<T> => {
+    if (isDev && callOutDepth > 0) {
+      return Promise.reject(new Error("a document session operation was queued from inside another (onBytesChange or a subscriber): if that one waits for it, neither settles"));
+    }
+
+    const run = tail.then(task);
+
+    tail = run.catch(() => undefined);
+
+    return run;
+  };
+
+  /** Calls code outside the session from inside an operation, so `enqueue` can tell it is there. */
+  const callOut = <T,>(call: () => T): T => {
+    callOutDepth += 1;
+
+    try {
+      return call();
+    } finally {
+      callOutDepth -= 1;
+    }
   };
 
   const publish = (previous: DocumentState, renderedPageIdSet: ReadonlySet<PageId>) => {
@@ -132,7 +181,7 @@ export function createDocumentSession({ writer, source, onBytesChange }: Documen
       canRedo: redoStack.length > 0,
       revision: snapshot.revision + 1,
     };
-    listenerSet.forEach((listener) => listener());
+    callOut(() => listenerSet.forEach((listener) => listener()));
   };
 
   const renderPages = async (from: DocumentState, pageIdList: readonly PageId[]) => {
@@ -163,54 +212,60 @@ export function createDocumentSession({ writer, source, onBytesChange }: Documen
     recordHistory();
 
     // Must settle before publish(): subscribers (e.g. the page canvas) read the new bytes on the new revision.
-    if (pageIdList.length > 0) await onBytesChange?.(writer.getBytes());
+    if (pageIdList.length > 0) await callOut(() => onBytesChange?.(writer.getBytes()));
 
     publish(current, new Set(pageIdList));
   };
 
+  // Every operation reads `state` inside its task, when its turn comes, not when it was called.
   return {
-    applyChange: async (kind, payload) => {
-      const previous = state;
-      const next = kind
-        .toPrimitiveList(payload)
-        .reduce((partial, primitive) => applyPrimitive(partial, primitive, newObjectId), previous);
+    applyChange: (kind, payload) =>
+      enqueue(async () => {
+        const previous = state;
+        const next = kind
+          .toPrimitiveList(payload)
+          .reduce((partial, primitive) => applyPrimitive(partial, primitive, newObjectId), previous);
 
-      await moveTo(next, () => {
-        undoStack.push(previous);
-        redoStack.length = 0;
-      });
-    },
-    undo: async () => {
-      const target = undoStack.at(-1);
-      const current = state;
+        await moveTo(next, () => {
+          undoStack.push(previous);
+          redoStack.length = 0;
+        });
+      }),
+    undo: () =>
+      enqueue(async () => {
+        const target = undoStack.at(-1);
+        const current = state;
 
-      if (target === undefined) return;
+        if (target === undefined) return;
 
-      // Off the stack only once the move succeeded, so a refused undo can be tried again.
-      await moveTo(target, () => {
-        undoStack.pop();
-        redoStack.push(current);
-      });
-    },
-    redo: async () => {
-      const target = redoStack.at(-1);
-      const current = state;
+        // Off the stack only once the move succeeded, so a refused undo can be tried again.
+        await moveTo(target, () => {
+          undoStack.pop();
+          redoStack.push(current);
+        });
+      }),
+    redo: () =>
+      enqueue(async () => {
+        const target = redoStack.at(-1);
+        const current = state;
 
-      if (target === undefined) return;
+        if (target === undefined) return;
 
-      await moveTo(target, () => {
-        redoStack.pop();
-        undoStack.push(current);
-      });
-    },
+        await moveTo(target, () => {
+          redoStack.pop();
+          undoStack.push(current);
+        });
+      }),
     exportBytes: () =>
-      writer.save(
-        Object.fromEntries(
-          state.pageIdList.flatMap((pageId) => {
-            const markList = pageStateOf(state, pageId).markList;
+      enqueue(() =>
+        writer.save(
+          Object.fromEntries(
+            state.pageIdList.flatMap((pageId) => {
+              const markList = pageStateOf(state, pageId).markList;
 
-            return markList.length === 0 ? [] : [[pageId, markList.flatMap(markPaint)]];
-          }),
+              return markList.length === 0 ? [] : [[pageId, markList.flatMap(markPaint)]];
+            }),
+          ),
         ),
       ),
     measureInsertTextWidth: (pageId, text, fontSize) =>
