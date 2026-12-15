@@ -1,8 +1,8 @@
-import { GlobalWorkerOptions, PDFWorker, Util, getDocument, type PDFDocumentProxy } from "pdfjs-dist";
+import { GlobalWorkerOptions, PDFWorker, Util, type PDFDocumentProxy } from "pdfjs-dist";
 import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { PageId } from "@editor/engine-contract/page";
 import type { PdfSource, PdfSourcePage, PdfSourceTextRun } from "@editor/engine-contract/pdf-source";
-import { toLoadError } from "./engine-error";
+import { loadDocumentWithFault } from "./load-document-with-fault";
 
 GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl;
 
@@ -92,11 +92,8 @@ export async function createPdfjsReader(bytes: Uint8Array): Promise<PdfjsReader>
   // One worker for every document this reader opens. Without it, each getDocument spins up a fresh worker
   // (loading and parsing the pdfjs worker script), which dominated the cost of refresh.
   const worker = new PDFWorker();
-  const loadDocument = (data: Uint8Array) => getDocument({ data: new Uint8Array(data), worker }).promise;
   let currentBytes = bytes;
-  let pdfjsDoc = await loadDocument(currentBytes).catch((cause: unknown) => {
-    throw toLoadError(cause);
-  });
+  let pdfjsDoc = await loadDocumentWithFault(currentBytes, worker);
   let refreshGeneration = 0;
 
   const reader: PdfjsReader = {
@@ -136,7 +133,7 @@ export async function createPdfjsReader(bytes: Uint8Array): Promise<PdfjsReader>
     },
     refresh: async (newBytes) => {
       const generation = ++refreshGeneration;
-      const nextDoc = await loadDocument(newBytes);
+      const nextDoc = await loadDocumentWithFault(newBytes, worker);
 
       // A later refresh started while this one was loading: its bytes are newer, drop ours.
       if (generation !== refreshGeneration) {

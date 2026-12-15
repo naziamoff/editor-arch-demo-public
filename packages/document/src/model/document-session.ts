@@ -1,7 +1,7 @@
 import type { DocumentWriter } from "@editor/engine-contract/document-writer";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import type { ChangeKind } from "./change-kind";
-import { DocumentError, rethrowAs } from "./document-error";
+import { DocumentError, rethrowAsDocumentError } from "./document-error";
 import {
   applyPrimitive,
   createInitialState,
@@ -181,7 +181,7 @@ export function createDocumentSession({
     try {
       for (const pageId of pageIdList) {
         await renderPages(next, [pageId]).catch(
-          rethrowAs("page-rebuild-failed", {
+          rethrowAsDocumentError("page-rebuild-failed", {
             message: `the writer could not rebuild ${pageId}`,
             facts: { pageIndex: next.pageIdList.indexOf(pageId) },
           }),
@@ -191,7 +191,7 @@ export function createDocumentSession({
 
       // Must settle before publish(): subscribers (e.g. the page canvas) read the new bytes on the new revision.
       if (pageIdList.length > 0) {
-        await handOnBytes().catch(rethrowAs("bytes-refresh-failed", { facts: { pageCount: pageIdList.length } }));
+        await handOnBytes().catch(rethrowAsDocumentError("bytes-refresh-failed", { facts: { pageCount: pageIdList.length } }));
       }
     } catch (error) {
       await rollBack(current, renderedPageIdList);

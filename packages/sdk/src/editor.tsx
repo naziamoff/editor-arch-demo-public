@@ -10,7 +10,7 @@ import { loadBundledFont } from "@editor/engine-writer/fonts/load-bundled-font";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
-import { withReporting } from "./error-reporting/with-reporting";
+import { withErrorReporting } from "./error-reporting/with-error-reporting";
 
 export type * from "./contract/editor";
 export { describeFailure, EditorError } from "./error-reporting/describe-failure";
@@ -107,7 +107,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
 
     root.render(
       <EditorApp
-        session={withReporting(session, reporter)}
+        session={withErrorReporting(session, reporter)}
         renderPage={renderPage}
         locale={options.locale}
         enabledFeatureMap={options.features ?? {}}

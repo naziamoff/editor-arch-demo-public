@@ -5,7 +5,7 @@ import type { DocumentPrimitive } from "@editor/document/model/primitive";
 import { createFakeWriter, fakePdfSource } from "@editor/document/testing/fake-writer";
 import type { EditorErrorReport } from "../contract/editor";
 import { createErrorReporter } from "./create-error-reporter";
-import { withReporting } from "./with-reporting";
+import { withErrorReporting } from "./with-error-reporting";
 
 const applyList: ChangeKind<DocumentPrimitive[]> = { type: "apply-list", toPrimitiveList: (primitiveList) => primitiveList };
 
@@ -23,7 +23,7 @@ function setup() {
     context: () => ({ document: { byteLength: 100 } }),
   });
 
-  return { session: withReporting(session, reporter), reportList };
+  return { session: withErrorReporting(session, reporter), reportList };
 }
 
 it("reports a refused change under its operation and still rejects, for the feature to react", async () => {

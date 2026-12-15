@@ -8,7 +8,7 @@ import type { ErrorReporter } from "./create-error-reporter";
  * changes the document, it covers each action without a `try/catch` in the hooks, including actions added later.
  * Calls the host makes itself (`exportDocument`) use the session underneath and reject to the host instead.
  */
-export function withReporting(session: DocumentSession, { reportError, recordSuccess }: ErrorReporter): DocumentSession {
+export function withErrorReporting(session: DocumentSession, { reportError, recordSuccess }: ErrorReporter): DocumentSession {
   const run = async (operation: EditorOperation, facts: ErrorFacts, action: () => Promise<void>) => {
     try {
       await action();
