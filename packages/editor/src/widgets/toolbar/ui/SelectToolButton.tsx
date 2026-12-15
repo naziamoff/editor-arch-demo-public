@@ -4,8 +4,6 @@ import { useActiveToolId } from "@/entities/tool/ui/use-active-tool-id";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import { useText } from "@/shared/i18n/use-text";
 
-const SELECT_COLOR = "#774FFF";
-
 export function SelectToolButton({ label }: { label: string }) {
   const isActive = useActiveToolId() === null;
   const { deactivateTool } = useToolActions();
@@ -15,7 +13,7 @@ export function SelectToolButton({ label }: { label: string }) {
     <ToolbarButton
       label={label}
       icon={<CursorIcon weight="duotone" />}
-      accentColor={SELECT_COLOR}
+      tint={1}
       shortcut="V"
       description={text("toolbar.selectDescription")}
       isPressed={isActive}

@@ -1,6 +1,25 @@
+@use "sass:list";
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
-$ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+// Each block's own color and its text tone, by the block's id (`functional.ts`).
+$_functional-color-map: (
+  edit: (tokens.$editor-functional-edit-color, tokens.$editor-functional-edit-text-color),
+  sign: (tokens.$editor-functional-sign-color, tokens.$editor-functional-sign-text-color),
+  fields: (tokens.$editor-functional-fields-color, tokens.$editor-functional-fields-text-color),
+  organize: (tokens.$editor-functional-organize-color, tokens.$editor-functional-organize-text-color),
+  translate: (tokens.$editor-functional-translate-color, tokens.$editor-functional-translate-text-color),
+  protect: (tokens.$editor-functional-protect-color, tokens.$editor-functional-protect-text-color),
+);
+
+@mixin _functional-colors($attribute) {
+  @each $id, $pair in $_functional-color-map {
+    &[#{$attribute}="#{$id}"] {
+      --_functional-color: #{list.nth($pair, 1)};
+      --_functional-text-color: #{list.nth($pair, 2)};
+    }
+  }
+}
 
 .rail {
   position: relative;
@@ -10,8 +29,11 @@ $ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   align-items: center;
   width: 60px;
   padding-top: var(--editor-space-3);
-  border-right: 1px solid var(--editor-color-border);
-  background: var(--editor-color-surface);
+  border-right: 1px solid tokens.$editor-border-color;
+  background: tokens.$editor-chrome-color;
+
+  // The mark takes the active block's color.
+  @include _functional-colors(data-active-functional);
 }
 
 // The active block: a 48 square in its colour that slides to the active item.
@@ -23,11 +45,11 @@ $ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   height: 48px;
   margin-left: -24px;
   border-radius: 12px;
-  background: color-mix(in oklab, var(--editor-functional-color) 15%, transparent);
+  background: color-mix(in oklab, var(--_functional-color) 15%, transparent);
   pointer-events: none;
   transition:
-    transform 250ms $ease-io,
-    background-color 250ms $ease-io;
+    transform tokens.$editor-motion-move-duration tokens.$editor-motion-ease-in-out,
+    background-color tokens.$editor-motion-move-duration tokens.$editor-motion-ease-in-out;
 }
 
 // A 48 tile for the icon with the label under it; 4 above and 6 below, so the items touch.
@@ -45,22 +67,28 @@ $ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   height: 74px;
   padding: 4px 0 6px;
   border-radius: 16px;
-  color: var(--editor-color-text-2);
+  color: tokens.$editor-text-tertiary-color;
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
-  transition: color 200ms;
+  transition: color tokens.$editor-motion-appear-duration tokens.$editor-motion-ease;
+
+  @include _functional-colors(data-functional);
+
+  &:hover {
+    color: tokens.$editor-text-secondary-color;
+  }
 
   &:focus-visible {
     outline: none;
 
     .tile {
-      box-shadow: 0 0 0 2px var(--editor-color-accent);
+      box-shadow: 0 0 0 2px tokens.$editor-accent-color;
     }
   }
 
   &[aria-current="page"] {
-    color: var(--editor-functional-ink);
+    color: var(--_functional-text-color);
   }
 }
 
@@ -71,22 +99,22 @@ $ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   place-items: center;
   border-radius: 12px;
   font-size: 24px;
-  transition: background-color 150ms;
+  transition: background-color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
 
   svg {
     display: block;
-    transition: transform 200ms var(--editor-ease-out);
+    transition: transform tokens.$editor-motion-appear-duration tokens.$editor-motion-ease-out;
   }
 
   // The duotone shade (Phosphor draws it as the path with an opacity) takes the block's colour and never goes grey.
   path[opacity] {
-    fill: var(--editor-functional-color);
+    fill: var(--_functional-color);
     opacity: 0.6;
-    transition: opacity 200ms;
+    transition: opacity tokens.$editor-motion-appear-duration tokens.$editor-motion-ease;
   }
 
   .item:hover & {
-    background: color-mix(in oklab, var(--editor-functional-color) 10%, transparent);
+    background: color-mix(in oklab, var(--_functional-color) 10%, transparent);
   }
 
   .item:active & svg {
@@ -102,7 +130,7 @@ $ease-io: cubic-bezier(0.77, 0, 0.175, 1);
 
     // The newly active icon grows in once.
     svg {
-      animation: tile-in 250ms var(--editor-ease-out);
+      animation: tile-in tokens.$editor-motion-move-duration tokens.$editor-motion-ease-out;
     }
   }
 }
@@ -125,9 +153,9 @@ $ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   max-width: 220px;
   padding: 6px 10px 7px;
   border-radius: 10px;
-  background: var(--editor-tooltip-background);
-  box-shadow: var(--editor-tooltip-shadow);
-  color: #f4f4f7;
+  background: tokens.$editor-tooltip-gradient;
+  box-shadow: tokens.$editor-tooltip-box-shadow;
+  color: tokens.$editor-tooltip-title-color;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.3;
@@ -137,13 +165,13 @@ $ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   opacity: 0;
   translate: -2px 0;
   transition:
-    opacity 125ms,
-    translate 125ms var(--editor-ease-out);
+    opacity tokens.$editor-motion-tooltip-duration tokens.$editor-motion-ease,
+    translate tokens.$editor-motion-tooltip-duration tokens.$editor-motion-ease-out;
 
   .item:is(:hover, :focus-visible) > & {
     opacity: 1;
     translate: 0 0;
-    transition-delay: 450ms;
+    transition-delay: tokens.$editor-motion-tooltip-delay;
   }
 
   .item:focus-visible > & {

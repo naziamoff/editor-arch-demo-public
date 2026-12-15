@@ -1,21 +1,6 @@
+// Layout constants of the editor's own components: radii and spacing. Colors, depth, sizes, type and motion are the
+// design tokens (_design-tokens.scss), which components use directly.
 @mixin theme {
-  --editor-color-surface: #ffffff;
-  --editor-color-surface-raised: #f3f4f7;
-  --editor-color-well: #ecedf1;
-  --editor-color-canvas: #f5f6f9;
-  --editor-color-canvas-dot: #dcdee5;
-  --editor-color-border: rgb(20 22 40 / 12%);
-  --editor-color-border-strong: #b4b7c2;
-  --editor-color-text: #15161b;
-  --editor-color-text-2: #575966;
-  --editor-color-muted: #696b79;
-  --editor-color-hover: rgb(20 22 40 / 5%);
-  --editor-color-pressed: rgb(20 22 40 / 8%);
-  --editor-color-accent: #2f7bff;
-  --editor-color-accent-strong: #1f5fd6;
-  --editor-color-accent-soft: #e8f0ff;
-  --editor-color-danger: #d93036;
-
   --editor-radius-control: 8px;
   --editor-radius-small: 4px;
   --editor-radius-bar: 12px;
@@ -26,21 +11,5 @@
   --editor-space-4: 16px;
   --editor-space-6: 24px;
 
-  --editor-shadow-page:
-    0 0 0 1px rgb(20 22 40 / 4%), 0 1px 2px rgb(20 22 40 / 5%), 0 12px 32px -12px rgb(20 22 40 / 22%),
-    0 36px 72px -36px rgb(20 22 40 / 20%);
-  --editor-shadow-bar: 0 1px 0 var(--editor-color-border);
-  --editor-shadow-float:
-    0 0 0 1px rgb(20 22 40 / 5%), 0 2px 6px rgb(20 22 40 / 5%), 0 18px 40px -14px rgb(20 22 40 / 22%);
-  --editor-shadow-popover:
-    0 0 0 1px rgb(20 22 40 / 6%), 0 1px 2px rgb(20 22 40 / 6%), 0 6px 16px -4px rgb(20 22 40 / 12%),
-    0 20px 40px -12px rgb(20 22 40 / 20%);
-  --editor-tooltip-background: linear-gradient(180deg, #2a2b31, #1f2026);
-  --editor-tooltip-shadow:
-    0 0 0 1px rgb(8 8 14 / 55%), inset 0 1px 0 rgb(255 255 255 / 9%), 0 12px 28px -8px rgb(8 8 14 / 38%);
-
-  --editor-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-
-  --editor-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --editor-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }

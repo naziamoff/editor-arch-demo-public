@@ -7,10 +7,11 @@ import {
   TextTIcon,
 } from "@phosphor-icons/react";
 import type { ComponentType } from "react";
+import type { ToolTint } from "@editor/ui-kit/ToolbarButton";
 import type { TextKey } from "../i18n/text-dictionary";
 import { ShapesIcon } from "../ui/ShapesIcon";
 
-/** A toolbar icon: drawn in Phosphor's duotone weight, whose shade the toolbar tints with the tool colour. */
+/** A toolbar icon: drawn in Phosphor's duotone weight, whose shade the toolbar tints with the tool's tint. */
 export type ToolIcon = ComponentType<{ weight?: "duotone" }>;
 
 /**
@@ -22,8 +23,8 @@ export interface ToolLook {
   /** Second line of the tooltip: what the tool does. */
   descriptionKey: TextKey;
   Icon: ToolIcon;
-  /** Tint of the icon's duotone shade. */
-  color: string;
+  /** Tint of the icon's duotone shade: a tool tint token. */
+  tint: ToolTint;
   /** Shown in the tooltip only. */
   shortcutKey?: string;
 }
@@ -37,7 +38,7 @@ export const ADD_TEXT_LOOK: ToolLook = {
   labelKey: "addText.toolLabel",
   descriptionKey: "addText.toolDescription",
   Icon: TextTIcon,
-  color: "#2F7BFF",
+  tint: 2,
   shortcutKey: "T",
 };
 
@@ -45,7 +46,7 @@ export const SHAPES_LOOK: ToolLook = {
   labelKey: "shapes.toolLabel",
   descriptionKey: "shapes.toolDescription",
   Icon: ShapesIcon,
-  color: "#FC4600",
+  tint: 4,
   shortcutKey: "S",
 };
 
@@ -53,7 +54,7 @@ export const DRAW_LOOK: ToolLook = {
   labelKey: "draw.toolLabel",
   descriptionKey: "draw.toolDescription",
   Icon: PencilSimpleIcon,
-  color: "#00A143",
+  tint: 5,
   shortcutKey: "D",
 };
 
@@ -62,7 +63,7 @@ export const HIGHLIGHT_LOOK: ToolGroupLook = {
   descriptionKey: "highlight.toolDescription",
   modeLabelKey: "highlight.modeLabel",
   Icon: HighlighterIcon,
-  color: "#F5B800",
+  tint: 6,
   shortcutKey: "U",
 };
 
@@ -70,7 +71,7 @@ export const SIGN_SIGNATURE_LOOK: ToolLook = {
   labelKey: "signSignature.toolLabel",
   descriptionKey: "signSignature.toolDescription",
   Icon: SignatureIcon,
-  color: "#2F7BFF",
+  tint: 2,
   shortcutKey: "S",
 };
 
@@ -78,7 +79,7 @@ export const SIGN_INITIALS_LOOK: ToolLook = {
   labelKey: "signInitials.toolLabel",
   descriptionKey: "signInitials.toolDescription",
   Icon: TextAaIcon,
-  color: "#774FFF",
+  tint: 1,
   shortcutKey: "I",
 };
 
@@ -86,6 +87,6 @@ export const SIGN_DATE_LOOK: ToolLook = {
   labelKey: "signDate.toolLabel",
   descriptionKey: "signDate.toolDescription",
   Icon: CalendarBlankIcon,
-  color: "#FC4600",
+  tint: 4,
   shortcutKey: "D",
 };

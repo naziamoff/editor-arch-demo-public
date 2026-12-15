@@ -1,0 +1,154 @@
+// Editor themes of the host. This is the consumer side: the editor ships its standalone tokens
+// (ui-kit/src/styles/_design-tokens.scss) and reads each one from `--editor-<key>`; whatever the host declares here wins,
+// with no parameter passed to the editor. A key left out keeps its standalone value.
+// Values are the ones of the Edit concept (concept.css): the accent themes of its Tweaks and the tenant preview.
+@use "sass:map";
+
+// A colored accent drops the gray-only tokens: the tool in use is 12% of the accent, and a button that is on in a dark
+// bar is an accent gradient with a white label.
+@mixin _colored-accent {
+  --editor-tool-active-color: color-mix(in oklab, var(--editor-accent-color) 12%, transparent);
+  --editor-overlay-dark-on-gradient: linear-gradient(180deg, var(--editor-accent-light-color), var(--editor-accent-color));
+  --editor-overlay-dark-on-text-color: #fff;
+}
+
+// ---------- Accent themes ----------
+// Only the interface accent changes. Functionals keep their colors and the selection on the page stays blue.
+$_accent-theme-map: (
+  "violet": (accent: #774fff, accent-light: #a891ff, accent-text: #6440f0, primary: #774fff),
+  "red": (accent: #e5383b, accent-light: #ff8a93, accent-text: #c4243a, primary: #d92d3a),
+  "blue": (accent: #2563eb, accent-light: #7fa6ff, accent-text: #1d4ed8, primary: #2563eb),
+  "green": (accent: #16a34a, accent-light: #5fd38d, accent-text: #137538, primary: #15803d),
+);
+
+@each $name, $theme in $_accent-theme-map {
+  [data-editor-theme="#{$name}"] {
+    @include _colored-accent;
+
+    --editor-accent-color: #{map.get($theme, accent)};
+    --editor-accent-light-color: #{map.get($theme, accent-light)};
+    --editor-accent-text-color: #{map.get($theme, accent-text)};
+    --editor-primary-color: #{map.get($theme, primary)};
+    --editor-primary-hover-color: color-mix(in oklab, var(--editor-primary-color) 86%, #000);
+  }
+}
+
+// ---------- Tenants ----------
+// Made-up tenants, named by their accent. In a tenant repository these are its own DS tokens;
+// the mapping below is the part the tenant controls.
+$_tenant-token-map: (
+  "blue-tenant": (
+    "colors/background/accent/primary": #2777df,
+    "colors/text/accent/primary": #2767ce,
+    "colors/stroke/accent/tertiary": #99d0f7,
+    "components/button/primary/default": #f7433d,
+    "components/button/primary/hovered": #e4241e,
+    "components/button/primary/content": #ffffff,
+  ),
+  "orange-tenant": (
+    "colors/background/accent/primary": #ff7043,
+    "colors/text/accent/primary": #ff7043,
+    "colors/stroke/accent/tertiary": #ffc5a8,
+    "components/button/primary/default": #5643d6,
+    "components/button/primary/hovered": #45399a,
+    "components/button/primary/content": #ffffff,
+  ),
+  "lime-tenant": (
+    "colors/background/accent/primary": #64cf00,
+    "colors/text/accent/primary": #81e622,
+    "colors/stroke/accent/tertiary": #a8f66b,
+    "components/button/primary/default": #115135,
+    "components/button/primary/hovered": #12613e,
+    "components/button/primary/content": #ffffff,
+  ),
+  "sky-tenant": (
+    "colors/background/accent/primary": #00abe7,
+    "colors/text/accent/primary": #0093d4,
+    "colors/stroke/accent/tertiary": #75ddff,
+    "components/button/primary/default": #1041d6,
+    "components/button/primary/hovered": #173591,
+    "components/button/primary/content": #ffffff,
+  ),
+  "teal-tenant": (
+    "colors/background/accent/primary": #004d43,
+    "colors/text/accent/primary": #004d43,
+    "colors/stroke/accent/tertiary": #adc6c3,
+    "components/button/primary/default": #8f93ff,
+    "components/button/primary/hovered": #7f82e2,
+    "components/button/primary/content": #2a2a24,
+  ),
+  "amber-tenant": (
+    "colors/background/accent/primary": #d88d00,
+    "colors/text/accent/primary": #e9a444,
+    "colors/stroke/accent/tertiary": #f7bf77,
+    "components/button/primary/default": #1a3350,
+    "components/button/primary/hovered": #26415b,
+    "components/button/primary/content": #fffdf8,
+  ),
+  "gold-tenant": (
+    "colors/background/accent/primary": #f1af22,
+    "colors/text/accent/primary": #f1af22,
+    "colors/stroke/accent/tertiary": #f6d389,
+    "components/button/primary/default": #620423,
+    "components/button/primary/hovered": #8b0e37,
+    "components/button/primary/content": #ffffff,
+  ),
+  "yellow-tenant": (
+    "colors/background/accent/primary": #f8e36d,
+    "colors/text/accent/primary": #f0c828,
+    "colors/stroke/accent/tertiary": #f0c828,
+    "components/button/primary/default": #376cd7,
+    "components/button/primary/hovered": #2c57b5,
+    "components/button/primary/content": #ffffff,
+  ),
+  "indigo-tenant": (
+    "colors/background/accent/primary": #3b2fd9,
+    "colors/text/accent/primary": #2721a3,
+    "colors/stroke/accent/tertiary": #9b93f5,
+    "components/button/primary/default": #0e0e0e,
+    "components/button/primary/hovered": #3a3a36,
+    "components/button/primary/content": #ffffff,
+  ),
+  "pink-tenant": (
+    "colors/background/accent/primary": #f83aa6,
+    "colors/text/accent/primary": #e01e8c,
+    "colors/stroke/accent/tertiary": #fba3d3,
+    "components/button/primary/default": #3355ff,
+    "components/button/primary/hovered": #1e33a0,
+    "components/button/primary/content": #ffffff,
+  ),
+  "rose-tenant": (
+    "colors/background/accent/primary": #f78d98,
+    "colors/text/accent/primary": #a4525a,
+    "colors/stroke/accent/tertiary": #ffbac0,
+    "components/button/primary/default": #171312,
+    "components/button/primary/hovered": #413835,
+    "components/button/primary/content": #ffffff,
+  ),
+  "lemon-tenant": (
+    "colors/background/accent/primary": #fcd712,
+    "colors/text/accent/primary": #d6b505,
+    "colors/stroke/accent/tertiary": #fde047,
+    "components/button/primary/default": #768d23,
+    "components/button/primary/hovered": #5c6e1e,
+    "components/button/primary/content": #f7f7f6,
+  ),
+);
+
+// The mapping of editor tokens to tenant tokens. Buttons take the DS button, everything else the tenant accent.
+@mixin _tenant-theme($token-map) {
+  @include _colored-accent;
+
+  --editor-accent-color: #{map.get($token-map, "colors/background/accent/primary")};
+  --editor-accent-text-color: #{map.get($token-map, "colors/text/accent/primary")};
+  --editor-accent-light-color: #{map.get($token-map, "colors/stroke/accent/tertiary")};
+  --editor-primary-color: #{map.get($token-map, "components/button/primary/default")};
+  --editor-primary-hover-color: #{map.get($token-map, "components/button/primary/hovered")};
+  --editor-primary-text-color: #{map.get($token-map, "components/button/primary/content")};
+}
+
+@each $name, $token-map in $_tenant-token-map {
+  [data-editor-theme="#{$name}"] {
+    @include _tenant-theme($token-map);
+  }
+}

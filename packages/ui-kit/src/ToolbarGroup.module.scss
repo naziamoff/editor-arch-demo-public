@@ -1,3 +1,4 @@
+@use "./styles/design-tokens" as tokens;
 @use "./styles/mixins";
 
 .group {
@@ -9,7 +10,7 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 40px;
+  min-height: tokens.$editor-bar-height;
   padding: 4px;
 }
 
@@ -18,5 +19,5 @@
   width: 1px;
   height: 16px;
   margin: 0 4px;
-  background: var(--editor-color-border);
+  background: tokens.$editor-border-color;
 }

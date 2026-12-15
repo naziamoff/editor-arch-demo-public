@@ -1,15 +1,18 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import styles from "./ToolbarButton.module.scss";
+
+/** A tool tint token, `$editor-tool-tint-<n>-color`. */
+export type ToolTint = 1 | 2 | 3 | 4 | 5 | 6;
 
 interface ToolbarButtonProps {
   label?: string;
   ariaLabel?: string;
   icon?: ReactNode;
   /**
-   * Tints the shaded part of a duotone icon: what tells the tools apart at a glance.
+   * Tints the shaded part of a duotone icon with one of the tool tint tokens: what tells the tools apart at a glance.
    * Icons without a duotone layer stay in the text colour.
    */
-  accentColor?: string;
+  tint?: ToolTint;
   /** Shown as a key chip in the tooltip. */
   shortcut?: string;
   /** Second line of the tooltip; without it and without a shortcut the button gets a plain title. */
@@ -25,7 +28,7 @@ export function ToolbarButton({
   label,
   ariaLabel,
   icon,
-  accentColor,
+  tint,
   shortcut,
   description,
   tone = "default",
@@ -50,7 +53,7 @@ export function ToolbarButton({
       onClick={onClick}
     >
       {icon !== undefined && (
-        <span className={styles.icon} style={{ "--editor-tool-color": accentColor } as CSSProperties}>
+        <span className={styles.icon} data-tint={tint}>
           {icon}
         </span>
       )}

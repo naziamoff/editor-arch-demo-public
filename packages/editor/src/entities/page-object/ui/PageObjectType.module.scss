@@ -1,3 +1,5 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
 // Boxes on the page (next to the page view's own `.object`), and marks on a thumbnail.
 
 .textBox {
@@ -26,7 +28,7 @@
 
 .textMark {
   position: absolute;
-  color: var(--editor-color-text);
+  color: tokens.$editor-paper-text-color;
   line-height: 1.2;
   white-space: nowrap;
 }

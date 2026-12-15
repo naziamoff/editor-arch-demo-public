@@ -1,3 +1,5 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
 .layer {
   position: absolute;
   inset: 0;
@@ -16,9 +18,9 @@
   position: absolute;
   padding: 4px 8px;
   border-radius: 8px;
-  background: var(--editor-tooltip-background);
-  box-shadow: var(--editor-tooltip-shadow);
-  color: #f4f4f7;
+  background: tokens.$editor-tooltip-gradient;
+  box-shadow: tokens.$editor-tooltip-box-shadow;
+  color: tokens.$editor-tooltip-title-color;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.25;

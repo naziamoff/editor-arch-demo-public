@@ -1,13 +1,14 @@
-@use "@editor/ui-kit/styles/tokens";
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+@use "@editor/ui-kit/styles/tokens" as layout;
 
 .editor {
-  @include tokens.theme;
+  @include layout.theme;
 
   height: 100%;
   overflow: hidden;
-  background: var(--editor-color-surface);
-  color: var(--editor-color-text);
-  font-family: var(--editor-font);
+  background: tokens.$editor-chrome-color;
+  color: tokens.$editor-text-color;
+  font-family: tokens.$editor-ui-font;
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
 

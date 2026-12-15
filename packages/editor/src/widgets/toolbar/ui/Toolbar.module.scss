@@ -1,3 +1,4 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
 // The options bar anchors to the whole capsule by default (it is the nearest positioned box), centred under it.
@@ -21,7 +22,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 40px;
+  height: tokens.$editor-bar-height;
   padding: 4px;
   transform: translateX(-50%);
   transform-origin: 50% 0;
@@ -33,7 +34,7 @@
   width: 1px;
   height: 16px;
   margin: 0 2px;
-  background: var(--editor-color-border);
+  background: tokens.$editor-border-color;
 }
 
 // Holds the capsule and the first-time hint under it.
@@ -59,7 +60,7 @@
   }
 
   &[data-swap="in"] {
-    animation: tool-in 150ms var(--editor-ease-out) 40ms both;
+    animation: tool-in 150ms tokens.$editor-motion-ease-out 40ms both;
   }
 }
 
@@ -99,9 +100,9 @@
   width: 288px;
   padding: 16px 12px 12px 16px;
   border-radius: 16px;
-  background: var(--editor-tooltip-background);
-  box-shadow: var(--editor-tooltip-shadow);
-  color: #f4f4f7;
+  background: tokens.$editor-tooltip-gradient;
+  box-shadow: tokens.$editor-tooltip-box-shadow;
+  color: tokens.$editor-tooltip-title-color;
   transform: translateX(-50%);
   transform-origin: 50% 0;
 
@@ -114,7 +115,7 @@
     width: 12px;
     height: 12px;
     border-radius: 2px;
-    background: #2a2b31;
+    background: tokens.$editor-overlay-dark-background-top-color;
     box-shadow: -1px -1px 0 rgb(8 8 14 / 55%);
     content: "";
     rotate: 45deg;
@@ -130,7 +131,7 @@
 .hintText {
   margin: 0;
   padding-right: 4px;
-  color: #c9cad3;
+  color: tokens.$editor-tooltip-text-color;
   font-size: 13px;
   line-height: 1.4;
 }
@@ -144,21 +145,22 @@
 .hintButton {
   @include mixins.control-reset;
 
-  height: 32px;
+  height: tokens.$editor-control-height;
   padding: 0 12px;
   border-radius: 8px;
-  background: #e9eaef;
-  color: #15161b;
+  background: tokens.$editor-overlay-dark-on-gradient;
+  box-shadow: tokens.$editor-overlay-dark-on-shadow;
+  color: tokens.$editor-overlay-dark-on-text-color;
   font-size: 14px;
   font-weight: 600;
-  transition: background-color 150ms;
+  transition: filter tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
 
   &:hover {
-    background: #fff;
+    filter: brightness(1.06);
   }
 
   &:focus-visible {
-    outline: 2px solid #e9eaef;
+    outline: 2px solid tokens.$editor-overlay-dark-accent-color;
     outline-offset: 2px;
   }
 }

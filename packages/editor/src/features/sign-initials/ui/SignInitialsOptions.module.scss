@@ -1,3 +1,4 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
 .button,
@@ -5,15 +6,15 @@
   @include mixins.control-reset;
   @include mixins.focus-ring;
 
-  height: 32px;
+  height: tokens.$editor-control-height;
   padding: 0 12px;
   border-radius: var(--editor-radius-control);
-  color: var(--editor-color-text);
+  color: tokens.$editor-text-color;
   font-size: 14px;
   font-weight: 500;
 
   &:hover {
-    background: var(--editor-color-hover);
+    background: tokens.$editor-hover-color;
   }
 }
 
@@ -29,12 +30,12 @@
   width: 28px;
   height: 16px;
   border-radius: 8px;
-  background: var(--editor-color-border-strong);
-  transition: background-color 150ms ease;
+  background: color-mix(in oklab, tokens.$editor-text-color 30%, transparent);
+  transition: background-color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
 
   .switch[aria-checked="true"] & {
-    // The tool colour (`sign-initials-feature.ts`).
-    background: #774fff;
+    // The tool's tint (`tool-look.ts`).
+    background: tokens.$editor-tool-tint-1-color;
   }
 }
 
@@ -45,9 +46,9 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #fff;
+  background: tokens.$editor-surface-color;
   box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
-  transition: translate 150ms ease;
+  transition: translate tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
 
   .switch[aria-checked="true"] & {
     translate: 12px 0;

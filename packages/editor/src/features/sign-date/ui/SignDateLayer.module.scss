@@ -1,3 +1,5 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
 .layer {
   position: absolute;
   inset: 0;
@@ -9,7 +11,7 @@
 // The date as the page will draw it: the writer's default face, one line.
 .date {
   position: absolute;
-  color: var(--editor-color-text);
+  color: tokens.$editor-paper-text-color;
   font-family: Helvetica, Arial, sans-serif;
   line-height: 1.2;
   white-space: nowrap;
@@ -24,9 +26,9 @@
   position: absolute;
   padding: 4px 8px;
   border-radius: 8px;
-  background: var(--editor-tooltip-background);
-  box-shadow: var(--editor-tooltip-shadow);
-  color: #f4f4f7;
+  background: tokens.$editor-tooltip-gradient;
+  box-shadow: tokens.$editor-tooltip-box-shadow;
+  color: tokens.$editor-tooltip-title-color;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.25;
