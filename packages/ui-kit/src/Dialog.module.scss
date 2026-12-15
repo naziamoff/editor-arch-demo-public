@@ -1,3 +1,4 @@
+@use "./styles/design-tokens" as tokens;
 @use "./styles/mixins";
 
 .dialog {
@@ -7,14 +8,14 @@
   overflow: auto;
   border: 0;
   border-radius: 16px;
-  background: var(--editor-color-surface);
-  box-shadow: var(--editor-shadow-popover);
-  color: var(--editor-color-text);
-  font-family: var(--editor-font);
+  background: tokens.$editor-overlay-light-background-top-color;
+  box-shadow: tokens.$editor-overlay-light-shadow;
+  color: tokens.$editor-overlay-light-text-color;
+  font-family: tokens.$editor-ui-font;
   font-size: 14px;
   transition:
-    opacity 200ms var(--editor-ease-out),
-    scale 200ms var(--editor-ease-out);
+    opacity tokens.$editor-motion-appear-duration tokens.$editor-motion-ease-out,
+    scale tokens.$editor-motion-appear-duration tokens.$editor-motion-ease-out;
 
   @starting-style {
     opacity: 0;
@@ -51,14 +52,14 @@
 
   display: grid;
   width: 32px;
-  height: 32px;
+  height: tokens.$editor-control-height;
   place-items: center;
   border-radius: var(--editor-radius-control);
-  color: var(--editor-color-muted);
+  color: tokens.$editor-overlay-light-text-tertiary-color;
 
   &:hover {
-    background: var(--editor-color-hover);
-    color: var(--editor-color-text);
+    background: tokens.$editor-overlay-light-hover-color;
+    color: tokens.$editor-overlay-light-text-color;
   }
 
   svg {

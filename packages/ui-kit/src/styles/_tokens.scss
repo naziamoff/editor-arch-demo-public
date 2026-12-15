@@ -1,24 +1,6 @@
-@use "design-tokens" as tokens;
-
+// Layout constants of the editor's own components: radii and spacing. Colors, depth, sizes, type and motion are the
+// design tokens (_design-tokens.scss), which components use directly.
 @mixin theme {
-  --editor-color-surface: #{tokens.$editor-surface-color};
-  --editor-color-surface-raised: #f3f4f7;
-  --editor-color-well: #{tokens.$editor-well-color};
-  --editor-color-canvas: #f5f6f9;
-  --editor-color-canvas-dot: #dcdee5;
-  --editor-color-border: #{tokens.$editor-border-color};
-  --editor-color-border-strong: #b4b7c2;
-  --editor-color-text: #{tokens.$editor-text-color};
-  --editor-color-text-2: #{tokens.$editor-text-secondary-color};
-  --editor-color-muted: #{tokens.$editor-text-tertiary-color};
-  --editor-color-hover: #{tokens.$editor-hover-color};
-  --editor-color-pressed: #{tokens.$editor-tool-active-color};
-  // Selection handles, text frames and focus rings: the selection color of the tokens.
-  --editor-color-accent: #{tokens.$editor-selection-color};
-  --editor-color-accent-strong: #1f5fd6;
-  --editor-color-accent-soft: #e8f0ff;
-  --editor-color-danger: #{tokens.$editor-danger-color};
-
   --editor-radius-control: 8px;
   --editor-radius-small: 4px;
   --editor-radius-bar: 12px;
@@ -29,17 +11,5 @@
   --editor-space-4: 16px;
   --editor-space-6: 24px;
 
-  --editor-shadow-page: #{tokens.$editor-page-shadow};
-  --editor-shadow-bar: 0 1px 0 var(--editor-color-border);
-  --editor-shadow-float: #{tokens.$editor-float-shadow};
-  --editor-shadow-popover:
-    0 0 0 1px rgb(20 22 40 / 6%), 0 1px 2px rgb(20 22 40 / 6%), 0 6px 16px -4px rgb(20 22 40 / 12%),
-    0 20px 40px -12px rgb(20 22 40 / 20%);
-  --editor-tooltip-background: #{tokens.$editor-tooltip-gradient};
-  --editor-tooltip-shadow: #{tokens.$editor-tooltip-box-shadow};
-
-  --editor-ease-out: #{tokens.$editor-motion-ease-out};
-
-  --editor-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --editor-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }

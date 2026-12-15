@@ -1,3 +1,4 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
 .toggle {
@@ -7,24 +8,24 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
+  height: tokens.$editor-control-height;
   padding: 0 14px 0 10px;
   border-radius: var(--editor-radius-control);
-  color: var(--editor-color-text-2);
+  color: tokens.$editor-text-secondary-color;
   font-size: 14px;
   white-space: nowrap;
   transition:
-    background-color 150ms,
-    color 150ms;
+    background-color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease,
+    color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
 
   &:hover {
-    background: var(--editor-color-hover);
-    color: var(--editor-color-text);
+    background: tokens.$editor-hover-color;
+    color: tokens.$editor-text-color;
   }
 
   &[aria-pressed="true"] {
     background: rgb(20 22 40 / 7%);
-    color: var(--editor-color-text);
+    color: tokens.$editor-text-color;
   }
 }
 
@@ -42,13 +43,13 @@
 }
 
 .label {
-  color: var(--editor-color-text);
+  color: tokens.$editor-text-color;
   font-weight: 600;
   letter-spacing: -0.006em;
 }
 
 .count {
-  color: var(--editor-color-muted);
+  color: tokens.$editor-text-tertiary-color;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }

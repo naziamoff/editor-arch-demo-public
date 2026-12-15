@@ -1,3 +1,4 @@
+@use "./styles/design-tokens" as tokens;
 @use "./styles/mixins";
 
 .picker {
@@ -6,7 +7,7 @@
 
 .section {
   padding: 10px 10px 6px;
-  color: var(--editor-color-muted);
+  color: tokens.$editor-overlay-light-text-tertiary-color;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -37,8 +38,8 @@
 
   &[aria-selected="true"] .swatch {
     box-shadow:
-      0 0 0 2px #f4f5f8,
-      0 0 0 3.5px var(--editor-color-text),
+      0 0 0 2px tokens.$editor-overlay-light-background-color,
+      0 0 0 3.5px tokens.$editor-overlay-light-text-color,
       inset 0 0 0 0.5px rgb(0 0 0 / 25%);
   }
 }
@@ -53,7 +54,7 @@
     inset 0 1px 1px rgb(255 255 255 / 45%),
     inset 0 -1px 2px rgb(0 0 0 / 18%),
     0 1px 2px rgb(0 0 0 / 18%);
-  transition: transform 200ms var(--editor-ease-out);
+  transition: transform tokens.$editor-motion-appear-duration tokens.$editor-motion-ease-out;
 }
 
 .any {
@@ -106,13 +107,14 @@
   margin: 8px 6px 4px;
   padding: 0 10px;
   border-radius: 10px;
-  background: var(--editor-color-well);
-  color: var(--editor-color-muted);
+  background: tokens.$editor-overlay-light-well-color;
+  box-shadow: tokens.$editor-overlay-light-well-shadow;
+  color: tokens.$editor-overlay-light-text-tertiary-color;
   font-weight: 500;
 
   &:focus-within {
-    background: #fff;
-    box-shadow: 0 0 0 2px var(--editor-color-text);
+    background: tokens.$editor-overlay-light-field-focus-color;
+    box-shadow: 0 0 0 2px tokens.$editor-overlay-light-accent-color;
   }
 
   input {
@@ -122,7 +124,7 @@
     border: 0;
     outline: none;
     background: none;
-    color: var(--editor-color-text);
+    color: tokens.$editor-overlay-light-text-color;
     font: inherit;
     font-variant-numeric: tabular-nums;
     text-transform: uppercase;

@@ -1,3 +1,4 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
 .bar {
@@ -8,15 +9,16 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 40px;
+  height: tokens.$editor-bar-height;
   padding: 4px;
   border-radius: var(--editor-radius-bar);
-  background: #fff;
-  box-shadow:
-    0 0 0 1px rgb(20 22 40 / 10%),
-    0 2px 4px rgb(20 22 40 / 8%),
-    0 12px 32px -8px rgb(20 22 40 / 30%);
-  color: var(--editor-color-text);
+  background: linear-gradient(
+    180deg,
+    tokens.$editor-overlay-light-background-top-color,
+    tokens.$editor-overlay-light-background-color
+  );
+  box-shadow: tokens.$editor-overlay-light-shadow;
+  color: tokens.$editor-overlay-light-text-color;
   translate: -50% -100%;
   transform-origin: 50% 100%;
   white-space: nowrap;

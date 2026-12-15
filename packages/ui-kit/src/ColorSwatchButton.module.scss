@@ -1,3 +1,4 @@
+@use "./styles/design-tokens" as tokens;
 @use "./styles/mixins";
 
 .swatch {
@@ -10,8 +11,8 @@
   border-radius: 50%;
   box-shadow:
     inset 0 0 0 1px rgb(16 24 40 / 14%),
-    0 0 0 2px var(--editor-color-surface);
-  transition: transform 120ms ease;
+    0 0 0 2px tokens.$editor-surface-color;
+  transition: transform tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
 
   &:hover {
     transform: scale(1.1);
@@ -20,7 +21,7 @@
   &[aria-pressed="true"] {
     box-shadow:
       inset 0 0 0 1px rgb(16 24 40 / 14%),
-      0 0 0 2px var(--editor-color-surface),
-      0 0 0 3.5px var(--editor-swatch-color, var(--editor-color-accent));
+      0 0 0 2px tokens.$editor-surface-color,
+      0 0 0 3.5px var(--editor-swatch-color, #{tokens.$editor-accent-color});
   }
 }

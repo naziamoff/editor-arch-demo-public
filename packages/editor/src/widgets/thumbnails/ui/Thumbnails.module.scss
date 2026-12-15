@@ -1,3 +1,4 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
 .list {
@@ -8,8 +9,8 @@
   width: 148px;
   padding: var(--editor-space-4);
   overflow: auto;
-  border-right: 1px solid var(--editor-color-border);
-  background: var(--editor-color-surface);
+  border-right: 1px solid tokens.$editor-border-color;
+  background: tokens.$editor-surface-color;
 }
 
 .thumbnail {
@@ -22,9 +23,9 @@
 .preview {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--editor-color-border);
+  border: 1px solid tokens.$editor-border-color;
   border-radius: var(--editor-radius-small);
-  background: var(--editor-color-surface);
+  background: tokens.$editor-paper-color;
 }
 
 .sheet {
@@ -39,12 +40,12 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
-  color: var(--editor-color-muted);
+  color: tokens.$editor-text-tertiary-color;
   font-size: 12px;
 }
 
 .pageNumber {
-  color: var(--editor-color-text);
+  color: tokens.$editor-text-color;
   font-weight: 600;
 }
 

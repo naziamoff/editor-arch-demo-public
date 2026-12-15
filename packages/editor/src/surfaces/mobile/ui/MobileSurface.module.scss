@@ -1,3 +1,5 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
 .layout {
   --editor-page-view-inset: var(--editor-space-4);
 
@@ -22,6 +24,6 @@
   justify-content: center;
   gap: var(--editor-space-2);
   padding: var(--editor-space-2) var(--editor-space-3);
-  border-top: 1px solid var(--editor-color-border);
-  background: var(--editor-color-surface);
+  border-top: 1px solid tokens.$editor-border-color;
+  background: tokens.$editor-surface-color;
 }
