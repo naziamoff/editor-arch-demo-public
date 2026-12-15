@@ -23,6 +23,7 @@ import type {
   PaintCommand,
   Rgb,
 } from "@editor/engine-contract/document-writer";
+import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { ObjectBounds, PageId, Point } from "@editor/engine-contract/page";
 import type { PdfSource, PdfSourcePage } from "@editor/engine-contract/pdf-source";
 import { rewriteContent, type RewriteInput, type RewriteStream } from "./pdf-rewrite";
@@ -110,6 +111,7 @@ interface WriterState {
   currentBytes: Uint8Array;
   pageByIndex: PageState[];
   faceRefByName: Map<string, PDFRef>;
+  onDegraded?: (degradation: EngineDegradation) => void;
 }
 
 export interface OpenPdflibWriterOptions {
@@ -121,6 +123,11 @@ export interface OpenPdflibWriterOptions {
    * Polish, Arabic, CJK…). Without it such text is refused with `font-unavailable`.
    */
   loadFont?: LoadFont;
+  /**
+   * Told after a page is rebuilt worse than asked (see `EngineDegradationCode`): the change is in, nothing is
+   * thrown. Called once per font that fell back, per rebuild.
+   */
+  onDegraded?: (degradation: EngineDegradation) => void;
 }
 
 function pageIndexForId(pageId: PageId): number {
@@ -399,7 +406,7 @@ function substituteFileOf(page: PageState, text: string, script: Script, fontNam
  */
 async function rebuildPage(state: WriterState, page: PageState, textList: TextEntry[], changedText: string): Promise<void> {
   const editList = textEditList(page, textList);
-  const rewrite = (substitute: RewriteInput["substitute"]) =>
+  const rewrite = (substitute: RewriteInput["substitute"], onFallback?: RewriteInput["onFallback"]) =>
     rewriteContent({
       streams: page.base.streams,
       edits: editList,
@@ -408,7 +415,10 @@ async function rebuildPage(state: WriterState, page: PageState, textList: TextEn
       fallbackFor: (fontName) => fallbackNameFor(page, fontName),
       encodeFallback: encodeWinAnsi,
       substitute,
+      ...(onFallback === undefined ? {} : { onFallback }),
     });
+  // The runs' fonts whose letters went to a standard face in the pass that is written, for `onDegraded`.
+  const fellBackFontNameSet = new Set<string>();
 
   // The rewriter asks for a substitute face synchronously, so a first pass only notes which faces it wants;
   // they are loaded and embedded, and the second pass sets the text in them. WinAnsi text never needs one.
@@ -439,7 +449,7 @@ async function rebuildPage(state: WriterState, page: PageState, textList: TextEn
           substituteFaceList.push(face);
 
           return { font: face.resourceName, operators: showInFace(face, text, script, at.spaceEm) };
-        });
+        }, (fontName) => fellBackFontNameSet.add(fontName));
 
   if (outcome !== null && !outcome.ok) {
     const detail = outcome.failure.detail === undefined ? "" : ` (${outcome.failure.detail})`;
@@ -460,6 +470,22 @@ async function rebuildPage(state: WriterState, page: PageState, textList: TextEn
   for (const name of fallbackNameList) addedFontRefByName.set(name, await ensureFace(state, faceOfFallbackName(name)));
   if (overlay.length > 0) addedFontRefByName.set(OVERLAY_FONT_NAME, await ensureFace(state, OVERLAY_FACE));
   for (const face of [...substituteFaceList, ...overlayFaceList]) addedFontRefByName.set(face.resourceName, face.ref);
+
+  // Past the last step that can refuse: what is told here is in the page.
+  for (const fontName of fellBackFontNameSet) {
+    const baseFont = baseFontOf(page, fontName);
+
+    state.onDegraded?.({
+      code: "font-fallback",
+      facts: {
+        engine: "pdflib",
+        font: traitsOf(baseFont).name,
+        fallback: fallbackFace(baseFont),
+        scripts: scriptsIn(changedText).join(","),
+        pageIndex: page.pageIndex,
+      },
+    });
+  }
 
   const context = state.pdfLibDoc.context;
   const node = page.pdfLibPage.node;
@@ -672,7 +698,7 @@ function createWriter(state: WriterState): DocumentWriter {
   };
 }
 
-export async function openPdflibWriter({ bytes, source, loadFont }: OpenPdflibWriterOptions): Promise<DocumentWriter> {
+export async function openPdflibWriter({ bytes, source, loadFont, onDegraded }: OpenPdflibWriterOptions): Promise<DocumentWriter> {
   const pdfLibDoc = await loadPdfWithFault(bytes);
   const pageByIndex = pdfLibDoc
     .getPages()
@@ -684,5 +710,6 @@ export async function openPdflibWriter({ bytes, source, loadFont }: OpenPdflibWr
     currentBytes: copyBytes(bytes),
     pageByIndex,
     faceRefByName: new Map(),
+    ...(onDegraded === undefined ? {} : { onDegraded }),
   });
 }

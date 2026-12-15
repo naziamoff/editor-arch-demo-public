@@ -224,6 +224,12 @@ export type RewriteInput = {
    */
   readonly encodeFallback: (text: string) => Uint8Array | null;
   /**
+   * Told each time letters of a run in `fontName` are actually written in the
+   * standard fallback face: the text is in, but not in the document's own
+   * face. Not told for a substitute face, which is matched to the run's own.
+   */
+  readonly onFallback?: (fontName: string) => void;
+  /**
    * Sets text that neither the document's face nor the standard fallback
    * can: in a face that has its letters, chosen by `script` and matched to
    * the run's own face (`fontName`, in the stream being written), and shaped

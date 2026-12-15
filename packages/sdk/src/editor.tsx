@@ -68,7 +68,12 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     const source = await reader.readPdfSource();
 
     loadStep = "writer.open";
-    const writer = await openPdflibWriter({ bytes: source.rawBytes, source, loadFont: loadBundledFont });
+    const writer = await openPdflibWriter({
+      bytes: source.rawBytes,
+      source,
+      loadFont: loadBundledFont,
+      onDegraded: (degradation) => reporter.reportDegradation(degradation),
+    });
 
     loadStep = "session.create";
     const session = createDocumentSession({

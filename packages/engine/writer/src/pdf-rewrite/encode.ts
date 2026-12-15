@@ -294,6 +294,7 @@ export function fallbackBody(
         : input.encodeFallback;
     const content = arrayContent(encode, text, adjustEm);
     if (content === null) return null;
+    if (piece.how !== "own") input.onFallback?.(slot.fontName);
     show(piece.how === "own" ? slot.fontName : fallbackFont, content, adjustEm !== 0);
   }
   if (parts.length === 0) return null;

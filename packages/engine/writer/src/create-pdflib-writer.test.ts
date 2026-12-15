@@ -229,3 +229,64 @@ describe("why the writer refuses", () => {
     });
   });
 });
+
+/** A one-page PDF in a subset font that has only the letters of "Hello": what most producers embed. */
+async function pdfInSubsetFont(): Promise<Uint8Array> {
+  const document = await PDFDocument.create();
+  const page = document.addPage([400, PAGE_HEIGHT]);
+  const context = document.context;
+  const toUnicode = context.stream(
+    [
+      "/CIDInit /ProcSet findresource begin 12 dict begin begincmap",
+      "1 begincodespacerange <00> <FF> endcodespacerange",
+      "4 beginbfchar <48> <0048> <65> <0065> <6C> <006C> <6F> <006F> endbfchar",
+      "endcmap CMapName currentdict /CMap defineresource pop end end",
+    ].join("\n"),
+  );
+  const font = context.obj({
+    Type: "Font",
+    Subtype: "TrueType",
+    BaseFont: "ABCDEF+Lato-Italic",
+    ToUnicode: context.register(toUnicode),
+  });
+
+  page.node.set(PDFName.of("Resources"), context.obj({ Font: { F1: context.register(font) } }));
+  page.node.set(PDFName.of("Contents"), context.register(context.stream("BT /F1 12 Tf 40 340 Td (Hello) Tj ET")));
+
+  return document.save();
+}
+
+describe("what the writer does worse than asked", () => {
+  it("tells which font fell back to which standard face, without the text", async () => {
+    const bytes = await pdfInSubsetFont();
+    const degradationList: unknown[] = [];
+    const writer = await openPdflibWriter({
+      bytes,
+      source: sourceOf(bytes, ["Hello"]),
+      onDegraded: (degradation) => degradationList.push(degradation),
+    });
+
+    await writer.renderPageText("page-1", [fileRun(0, "Hello Quinn")]);
+
+    expect(degradationList).toEqual([
+      {
+        code: "font-fallback",
+        facts: { engine: "pdflib", font: "Lato-Italic", fallback: "Helvetica-Oblique", scripts: "latin", pageIndex: 0 },
+      },
+    ]);
+  });
+
+  it("tells nothing when the run's own font has every letter", async () => {
+    const bytes = await pdfInSubsetFont();
+    const degradationList: unknown[] = [];
+    const writer = await openPdflibWriter({
+      bytes,
+      source: sourceOf(bytes, ["Hello"]),
+      onDegraded: (degradation) => degradationList.push(degradation),
+    });
+
+    await writer.renderPageText("page-1", [fileRun(0, "Hell")]);
+
+    expect(degradationList).toEqual([]);
+  });
+});
