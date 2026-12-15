@@ -15,10 +15,10 @@
 // ---------- Accent themes ----------
 // Only the interface accent changes. Functionals keep their colors and the selection on the page stays blue.
 $_accent-theme-map: (
-  violet: (accent: #774fff, accent-light: #a891ff, accent-text: #6440f0, primary: #774fff),
-  red: (accent: #e5383b, accent-light: #ff8a93, accent-text: #c4243a, primary: #d92d3a),
-  blue: (accent: #2563eb, accent-light: #7fa6ff, accent-text: #1d4ed8, primary: #2563eb),
-  green: (accent: #16a34a, accent-light: #5fd38d, accent-text: #137538, primary: #15803d),
+  "violet": (accent: #774fff, accent-light: #a891ff, accent-text: #6440f0, primary: #774fff),
+  "red": (accent: #e5383b, accent-light: #ff8a93, accent-text: #c4243a, primary: #d92d3a),
+  "blue": (accent: #2563eb, accent-light: #7fa6ff, accent-text: #1d4ed8, primary: #2563eb),
+  "green": (accent: #16a34a, accent-light: #5fd38d, accent-text: #137538, primary: #15803d),
 );
 
 @each $name, $theme in $_accent-theme-map {
