@@ -1,3 +1,5 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
 // The same frame as the resize handles': 3.75px out from the box, in screen pixels divided by the zoom.
 .frame {
   --rotate-frame-offset: calc(3.75px / var(--rotate-scale, 1));
@@ -15,7 +17,7 @@
   left: 50%;
   width: calc(1.5px / var(--rotate-scale, 1));
   height: var(--rotate-stem);
-  background: var(--editor-color-accent);
+  background: tokens.$editor-selection-color;
   transform: translateX(-50%);
 }
 
@@ -26,9 +28,9 @@
   width: var(--rotate-handle-size);
   height: var(--rotate-handle-size);
   box-sizing: border-box;
-  border: calc(1.5px / var(--rotate-scale, 1)) solid var(--editor-color-accent);
+  border: calc(1.5px / var(--rotate-scale, 1)) solid tokens.$editor-selection-color;
   border-radius: 50%;
-  background: var(--editor-color-surface);
+  background: tokens.$editor-surface-color;
   transform: translate(-50%, 50%);
   cursor: grab;
   pointer-events: auto;

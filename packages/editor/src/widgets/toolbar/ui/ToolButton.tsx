@@ -21,14 +21,14 @@ interface ToolButtonViewProps {
 
 function ToolButtonView({ dataId, look, isActive, onToggle, options }: ToolButtonViewProps) {
   const text = useText();
-  const { labelKey, descriptionKey, Icon, color, shortcutKey } = look;
+  const { labelKey, descriptionKey, Icon, tint, shortcutKey } = look;
 
   return (
     <div className={styles.tool} data-tool={dataId}>
       <ToolbarButton
         label={text(labelKey)}
         icon={<Icon weight="duotone" />}
-        accentColor={color}
+        tint={tint}
         shortcut={shortcutKey}
         description={text(descriptionKey)}
         isPressed={isActive}

@@ -1,5 +1,7 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
 .cover {
   position: absolute;
-  background: var(--editor-color-surface);
+  background: tokens.$editor-paper-color;
   pointer-events: none;
 }

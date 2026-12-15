@@ -1,17 +1,18 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
 .button {
   @include mixins.control-reset;
   @include mixins.focus-ring;
 
-  height: 32px;
+  height: tokens.$editor-control-height;
   padding: 0 12px;
   border-radius: var(--editor-radius-control);
-  color: var(--editor-color-text);
+  color: tokens.$editor-text-color;
   font-size: 14px;
   font-weight: 500;
 
   &:hover {
-    background: var(--editor-color-hover);
+    background: tokens.$editor-hover-color;
   }
 }

@@ -1,3 +1,4 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
 .scroller {
@@ -9,7 +10,7 @@
   padding: var(--editor-page-view-top-inset, 36px) var(--editor-page-view-inset, var(--editor-space-6))
     var(--editor-page-view-bottom-inset, var(--editor-space-6));
   overflow: auto;
-  background: var(--editor-page-view-background, var(--editor-color-canvas));
+  background: var(--editor-page-view-background, tokens.$editor-workspace-color);
 }
 
 .page {
@@ -17,8 +18,8 @@
   flex-shrink: 0;
   margin-inline: auto;
   border-radius: 3px;
-  background: var(--editor-color-surface);
-  box-shadow: var(--editor-shadow-page);
+  background: tokens.$editor-paper-color;
+  box-shadow: tokens.$editor-page-shadow;
 }
 
 .sheet {
@@ -45,12 +46,12 @@
   }
 
   &[data-selected="true"] {
-    outline: 1.5px solid var(--editor-color-accent);
+    outline: 1.5px solid tokens.$editor-selection-color;
     outline-offset: 3px;
   }
 
   &:hover:not([data-selected="true"]) {
-    outline: 1px solid var(--editor-color-border-strong);
+    outline: 1px solid color-mix(in oklab, tokens.$editor-selection-color 65%, transparent);
     outline-offset: 3px;
   }
 }

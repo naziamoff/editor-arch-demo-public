@@ -1,3 +1,4 @@
+@use "./styles/design-tokens" as tokens;
 @use "./styles/mixins";
 
 .dots {
@@ -11,7 +12,7 @@
 
   display: grid;
   width: 28px;
-  height: 32px;
+  height: tokens.$editor-control-height;
   border-radius: var(--editor-radius-control);
   place-items: center;
 
@@ -35,11 +36,11 @@
     inset 0 1px 1px rgb(255 255 255 / 45%),
     inset 0 -1px 2px rgb(0 0 0 / 18%),
     0 1px 2px rgb(0 0 0 / 18%);
-  transition: transform 200ms var(--editor-ease-out);
+  transition: transform tokens.$editor-motion-appear-duration tokens.$editor-motion-ease-out;
 
   &[data-selected="true"] {
     box-shadow:
-      0 0 0 2px #fff,
+      0 0 0 2px tokens.$editor-surface-color,
       0 0 0 3.5px var(--editor-swatch-color),
       inset 0 0 0 0.5px rgb(0 0 0 / 25%),
       inset 0 1px 1px rgb(255 255 255 / 45%);

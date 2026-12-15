@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-functional-id";
 import type { FunctionalEntry } from "@/shared/config/navigation";
 import { useText } from "@/shared/i18n/use-text";
@@ -45,12 +45,12 @@ export function FunctionalRail({ functionalList }: FunctionalRailProps) {
     <nav
       className={styles.rail}
       aria-label={text("functional.railLabel")}
-      style={{ "--editor-functional-color": active.color } as CSSProperties}
+      data-active-functional={active.id}
       onKeyDown={handleKeyDown}
     >
       <span className={styles.mark} aria-hidden style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }} />
       {functionalList.map(({ functional }, index) => {
-        const { id: functionalId, labelKey, descriptionKey, Icon, color, ink } = functional;
+        const { id: functionalId, labelKey, descriptionKey, Icon } = functional;
         const isActive = index === activeIndex;
 
         return (
@@ -66,7 +66,6 @@ export function FunctionalRail({ functionalList }: FunctionalRailProps) {
             aria-describedby={`functional-tip-${functionalId}`}
             // Roving focus: Tab lands on the active block, the arrows move between blocks.
             tabIndex={isActive ? 0 : -1}
-            style={{ "--editor-functional-color": color, "--editor-functional-ink": ink } as CSSProperties}
             onClick={() => switchFunctional(functional)}
           >
             <span className={styles.tile} aria-hidden>

@@ -1,19 +1,22 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
 .input {
   position: absolute;
   box-sizing: border-box;
   min-width: 40px;
   margin: -3px 0 0 -5px;
   padding: 2px 4px;
-  border: 1px solid var(--editor-color-accent);
+  border: 1px solid tokens.$editor-selection-color;
   border-radius: 3px;
-  outline: 3px solid var(--editor-color-accent-soft);
-  background: var(--editor-color-surface);
-  color: var(--editor-color-text);
+  outline: 3px solid color-mix(in oklab, tokens.$editor-selection-color 16%, transparent);
+  background: tokens.$editor-paper-color;
+  color: tokens.$editor-paper-text-color;
   font-family: Helvetica, Arial, sans-serif;
   line-height: 1.2;
+  caret-color: tokens.$editor-selection-color;
 
   &::placeholder {
-    color: var(--editor-color-border-strong);
+    color: tokens.$editor-paper-text-secondary-color;
   }
 }
 

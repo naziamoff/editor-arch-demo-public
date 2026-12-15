@@ -1,3 +1,5 @@
+@use "./styles/design-tokens" as tokens;
+
 .palette {
   display: inline-flex;
   align-items: center;
@@ -12,24 +14,24 @@
   background: conic-gradient(#ff8a8a, #ffd36b, #9be59b, #8ec5ff, #c49bff, #ff8a8a);
   box-shadow:
     inset 0 0 0 1px rgb(16 24 40 / 14%),
-    0 0 0 2px var(--editor-color-surface);
+    0 0 0 2px tokens.$editor-surface-color;
   cursor: pointer;
-  transition: transform 120ms ease;
+  transition: transform tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
 
   &:hover {
     transform: scale(1.1);
   }
 
   &:focus-within {
-    outline: 2px solid var(--editor-color-accent);
+    outline: 2px solid tokens.$editor-accent-color;
     outline-offset: 2px;
   }
 
   &[data-selected="true"] {
     box-shadow:
       inset 0 0 0 1px rgb(16 24 40 / 14%),
-      0 0 0 2px var(--editor-color-surface),
-      0 0 0 4px var(--editor-color-accent);
+      0 0 0 2px tokens.$editor-surface-color,
+      0 0 0 4px tokens.$editor-accent-color;
   }
 }
 
