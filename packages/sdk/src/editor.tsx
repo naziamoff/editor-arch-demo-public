@@ -7,9 +7,8 @@ import { EDITOR_EVENTS, eventCatalog, type NotifyHostAboutEvent } from "@editor/
 import { DEFAULT_MESSAGES, loadMessages } from "@editor/editor/shared/i18n/load-messages";
 import { DEFAULT_LOCALE, EDITOR_LOCALE_LIST } from "@editor/editor/shared/i18n/locales";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
-import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
-import { loadBundledFont } from "@editor/engine-pdflib/fonts/load-bundled-font";
 import { createReader } from "./create-reader";
+import { createWriter } from "./create-writer";
 import { createEventsChannel } from "./events/create-events-channel";
 import type { EditorEventCatalogEntry, EditorInstance, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
@@ -87,12 +86,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     const source = await reader.readPdfSource();
 
     loadStep = "writer.open";
-    const writer = await openPdflibWriter({
-      bytes: source.rawBytes,
-      source,
-      loadFont: loadBundledFont,
-      onDegraded: (degradation) => degradationList.push(degradation),
-    });
+    const writer = await createWriter(source, (degradation) => degradationList.push(degradation));
 
     loadStep = "session.create";
     const session = createDocumentSession({

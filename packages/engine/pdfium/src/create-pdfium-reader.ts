@@ -1,9 +1,9 @@
-import type { PageId } from "@editor/engine-contract/page";
 import type { PdfReader } from "@editor/engine-contract/pdf-reader";
 import type { PdfSourcePage, PdfSourceTextRun } from "@editor/engine-contract/pdf-source";
-import { toLoadError } from "./engine-error";
 import type { PdfiumModule } from "./init-pdfium";
 import { loadPdfium } from "./load-pdfium";
+import { pageIndexForId } from "./page-id";
+import { PdfiumApi } from "./pdfium-api";
 
 /** fpdfview.h render flags. */
 const FPDF_ANNOT = 0x01;
@@ -19,20 +19,6 @@ const DEVICE_PRECISION = 1000;
 export interface CreatePdfiumReaderOptions {
   /** Where PDFium comes from: the bundled wasm by default; tests pass one read from disk. */
   loadModule?: () => Promise<PdfiumModule>;
-}
-
-interface OpenDocument {
-  handle: number;
-  /** PDFium reads the bytes in place for as long as the document is open, so they stay allocated until then. */
-  bytesPointer: number;
-}
-
-function pageIndexForId(pageId: PageId): number {
-  const match = /^page-(\d+)$/.exec(pageId);
-
-  if (match === null || match[1] === undefined) throw new Error(`invalid pageId: ${pageId}`);
-
-  return Number.parseInt(match[1], 10) - 1;
 }
 
 /** Run text as the file has it, as the pdfjs reader cleans it: no control characters, no space before a mark. */
@@ -51,49 +37,9 @@ export async function createPdfiumReader(
   bytes: Uint8Array,
   { loadModule = loadPdfium }: CreatePdfiumReaderOptions = {},
 ): Promise<PdfReader<HTMLCanvasElement>> {
-  const pdfium = await loadModule();
-  const { wasmExports } = pdfium.pdfium;
-  // Read the heap afresh on every use: when wasm memory grows, the old view is detached. The package's types omit it.
-  const heapU8 = () => (pdfium.pdfium as unknown as { HEAPU8: Uint8Array }).HEAPU8;
-  const readValue = (pointer: number, type: "i32" | "float" | "double"): number =>
-    pdfium.pdfium.getValue(pointer, type) as number;
-  // One scratch block for every out-parameter: six doubles, enough for a matrix.
-  const scratch = wasmExports.malloc(6 * 8);
-
-  function openDocument(documentBytes: Uint8Array): OpenDocument {
-    const bytesPointer = wasmExports.malloc(documentBytes.length);
-
-    heapU8().set(documentBytes, bytesPointer);
-
-    const handle = pdfium.FPDF_LoadMemDocument(bytesPointer, documentBytes.length, "");
-
-    if (handle === 0) {
-      const errorCode = pdfium.FPDF_GetLastError();
-
-      wasmExports.free(bytesPointer);
-      throw toLoadError(errorCode);
-    }
-
-    return { handle, bytesPointer };
-  }
-
-  function closeDocument(document: OpenDocument): void {
-    pdfium.FPDF_CloseDocument(document.handle);
-    wasmExports.free(document.bytesPointer);
-  }
-
-  /** Runs `read` with the page loaded, and closes the page after. */
-  function withPage<TResult>(document: OpenDocument, pageIndex: number, read: (page: number) => TResult): TResult {
-    const page = pdfium.FPDF_LoadPage(document.handle, pageIndex);
-
-    if (page === 0) throw new Error(`PDFium could not load page ${pageIndex + 1}`);
-
-    try {
-      return read(page);
-    } finally {
-      pdfium.FPDF_ClosePage(page);
-    }
-  }
+  const api = new PdfiumApi(await loadModule());
+  const pdfium = api.m;
+  const { scratch } = api;
 
   /** A point in PDF user space into view space: y down, crop box origin, page rotation, as the page is drawn. */
   function toViewSpace(page: number, width: number, height: number, x: number, y: number): { x: number; y: number } {
@@ -102,11 +48,11 @@ export async function createPdfiumReader(
 
     pdfium.FPDF_PageToDevice(page, 0, 0, sizeX, sizeY, 0, x, y, scratch, scratch + 4);
 
-    return { x: readValue(scratch, "i32") / (sizeX / width), y: readValue(scratch + 4, "i32") / (sizeY / height) };
+    return { x: api.read(0, "i32") / (sizeX / width), y: api.read(4, "i32") / (sizeY / height) };
   }
 
   function readDouble(index: number): number {
-    return readValue(scratch + index * 8, "double");
+    return api.read(index * 8, "double");
   }
 
   /** Size the glyph is drawn at: the `Tf` size scaled by the character's matrix, as pdf.js reports it. */
@@ -114,10 +60,10 @@ export async function createPdfiumReader(
     const textObject = pdfium.FPDFText_GetTextObject(textPage, charIndex);
     const hasMatrix = pdfium.FPDFText_GetMatrix(textPage, charIndex, scratch);
     // FS_MATRIX is six floats: a b c d e f.
-    const c = readValue(scratch + 8, "float");
-    const d = readValue(scratch + 12, "float");
+    const c = api.read(8, "float");
+    const d = api.read(12, "float");
     const hasSize = textObject !== 0 && pdfium.FPDFTextObj_GetFontSize(textObject, scratch + 32);
-    const tfSize = readValue(scratch + 32, "float");
+    const tfSize = api.read(32, "float");
 
     if (hasMatrix && hasSize) return Math.abs(tfSize) * Math.hypot(c, d);
 
@@ -158,7 +104,7 @@ export async function createPdfiumReader(
 
         // FS_RECTF: left top right bottom, as floats. The loose box spans the glyph's advance, not its ink.
         pdfium.FPDFText_GetLooseCharBox(textPage, last, scratch);
-        const right = readValue(scratch + 8, "float");
+        const right = api.read(8, "float");
         const end = toViewSpace(page, width, height, right, originY);
         const fontSize = Math.max(1, finite(charFontSize(textPage, first), 1));
         const runWidth = Math.max(1, finite(Math.hypot(end.x - origin.x, end.y - origin.y), str.length * fontSize * 0.5));
@@ -197,7 +143,7 @@ export async function createPdfiumReader(
   }
 
   let currentBytes = bytes;
-  let document = openDocument(bytes);
+  let document = api.openDocument(bytes);
 
   return {
     readPdfSource: async () => {
@@ -206,7 +152,7 @@ export async function createPdfiumReader(
 
       for (let pageIndex = 0; pageIndex < pageCount; pageIndex += 1) {
         pageList.push(
-          withPage(document, pageIndex, (page) => {
+          api.withPage(document, pageIndex, (page) => {
             const width = pdfium.FPDF_GetPageWidthF(page);
             const height = pdfium.FPDF_GetPageHeightF(page);
 
@@ -231,7 +177,7 @@ export async function createPdfiumReader(
       signal?.throwIfAborted();
 
       const pixelScale = scale * devicePixelRatio;
-      const image = withPage(document, pageIndexForId(pageId), (page) => {
+      const image = api.withPage(document, pageIndexForId(pageId), (page) => {
         const width = Math.max(1, Math.floor(pdfium.FPDF_GetPageWidthF(page) * pixelScale));
         const height = Math.max(1, Math.floor(pdfium.FPDF_GetPageHeightF(page) * pixelScale));
         const bitmap = pdfium.FPDFBitmap_Create(width, height, 1);
@@ -244,7 +190,7 @@ export async function createPdfiumReader(
 
           const pointer = pdfium.FPDFBitmap_GetBuffer(bitmap);
           // Copied out: the bitmap's memory is freed below, and the wasm heap may move when it grows.
-          const pixels = new Uint8ClampedArray(heapU8().buffer, pointer, width * height * 4).slice();
+          const pixels = new Uint8ClampedArray(api.heap().buffer, pointer, width * height * 4).slice();
 
           return new ImageData(pixels, width, height);
         } finally {
@@ -263,15 +209,15 @@ export async function createPdfiumReader(
     },
     refresh: async (newBytes) => {
       // Synchronous: no later refresh can overtake this one, so the newest bytes always win.
-      const next = openDocument(newBytes);
+      const next = api.openDocument(newBytes);
 
-      closeDocument(document);
+      api.closeDocument(document);
       document = next;
       currentBytes = newBytes;
     },
     close: () => {
-      closeDocument(document);
-      wasmExports.free(scratch);
+      api.closeDocument(document);
+      api.dispose();
     },
   };
 }
