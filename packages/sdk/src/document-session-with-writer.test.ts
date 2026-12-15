@@ -5,9 +5,11 @@ import { describe, expect, it } from "vitest";
 import type { ChangeKind } from "@editor/document/model/change-kind";
 import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
 import type { DocumentPrimitive } from "@editor/document/model/primitive";
+import type { DocumentWriter } from "@editor/engine-contract/document-writer";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import { readPageContent } from "@editor/engine-writer/content-stream-io";
 import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
+import { openWriterOverChannel } from "@editor/engine-writer/testing/open-writer-over-channel";
 
 // The core keeps the document and its history; the writer only sets text and paints. These check the two together,
 // as the sdk wires them, on the bundled sample: three pages, each with one 20 pt run "Sample page N".
@@ -28,11 +30,13 @@ function sampleSource(bytes: Uint8Array): PdfSource {
   };
 }
 
-async function openSampleSession(): Promise<DocumentSession> {
+type OpenWriter = (options: { bytes: Uint8Array; source: PdfSource }) => Promise<DocumentWriter>;
+
+async function openSampleSession(openWriter: OpenWriter): Promise<DocumentSession> {
   const bytes = new Uint8Array(readFileSync(SAMPLE_PDF_PATH));
   const source = sampleSource(bytes);
 
-  return createDocumentSession({ writer: await openPdflibWriter({ bytes, source }), source });
+  return createDocumentSession({ writer: await openWriter({ bytes, source }), source });
 }
 
 async function pageContent(bytes: Uint8Array, pageIndex: number): Promise<string> {
@@ -43,9 +47,13 @@ async function pageContent(bytes: Uint8Array, pageIndex: number): Promise<string
   return new TextDecoder("latin1").decode(readPageContent(page));
 }
 
-describe("document session with the real writer", () => {
+// The same checks with the writer on this thread and with the one the editor runs in a worker.
+describe.each<[string, OpenWriter]>([
+  ["on this thread", openPdflibWriter],
+  ["behind the worker protocol", openWriterOverChannel],
+])("document session with the real writer %s", (_name, openWriter) => {
   it("exports every mark type the session holds, and drops the ones undone", async () => {
-    const session = await openSampleSession();
+    const session = await openSampleSession(openWriter);
 
     await session.applyChange(applyList, [
       {
@@ -101,7 +109,7 @@ describe("document session with the real writer", () => {
   });
 
   it("exports a signature as vector paths, not an image, and drops it once removed", async () => {
-    const session = await openSampleSession();
+    const session = await openSampleSession(openWriter);
 
     await session.applyChange(applyList, [
       {
@@ -146,7 +154,7 @@ describe("document session with the real writer", () => {
   });
 
   it("puts initials on every page in one change, and one undo takes them all away", async () => {
-    const session = await openSampleSession();
+    const session = await openSampleSession(openWriter);
     const { pageIdList } = session.getSnapshot();
     const initialsInk = /0\.46\d* 0\.30\d* 1 RG/;
 
@@ -186,7 +194,7 @@ describe("document session with the real writer", () => {
   });
 
   it("undoes a text edit back to the page the file had, and redoes it", async () => {
-    const session = await openSampleSession();
+    const session = await openSampleSession(openWriter);
     const original = await pageContent(await session.exportBytes(), 0);
     const objectId = session.getSnapshot().pageById["page-1"]?.objectList[0]?.id ?? "";
 
@@ -206,7 +214,7 @@ describe("document session with the real writer", () => {
   });
 
   it("leaves the document, the file and the history as they were when the writer refuses part of a change", async () => {
-    const session = await openSampleSession();
+    const session = await openSampleSession(openWriter);
     const original = await pageContent(await session.exportBytes(), 0);
     const snapshotBefore = session.getSnapshot();
     const objectId = snapshotBefore.pageById["page-1"]?.objectList[0]?.id ?? "";
