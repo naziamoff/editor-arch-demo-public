@@ -44,8 +44,8 @@ export interface Breadcrumb {
 /**
  * A failure the editor caught: the user's action did not happen, or the editor could not start. Says what failed
  * (`operation`) and why (`code`, `chain`), never with text from the document except in foreign links of `chain`.
- * Failures of calls the host makes itself (`exportDocument`, headless) reject that call instead; `describeFailure`
- * turns their error into the same `EditorFailure`.
+ * Failures of calls the host makes itself (`exportDocument`, headless) are not reported here: the call rejects with
+ * an `EditorError` that carries the same `code`, `facts` and `chain`.
  *
  * Group by `operation` + `code`; a host on Sentry:
  * `captureException(report.error, { level, tags: { operation, code }, contexts: { editor: report.facts } })`,
@@ -76,6 +76,7 @@ export interface EditorOptions {
 }
 
 export interface EditorHandle {
+  /** Rejects with an `EditorError`; not reported through `onError`. */
   exportDocument(): Promise<File>;
   destroy(): void;
 }

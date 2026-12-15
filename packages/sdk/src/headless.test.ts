@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { describeFailure, headlessExecutor } from "./headless";
+import { EditorError, headlessExecutor } from "./headless";
 
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../apps/host/public/sample.pdf", import.meta.url));
 
@@ -44,13 +44,16 @@ it("merges several PDFs into one without a browser", async () => {
   expect(new Uint8Array(buffer, 0, 4)).toEqual(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
 });
 
-async function failureOf(call: Promise<unknown>) {
+async function failureOf(call: Promise<unknown>): Promise<EditorError> {
   const error: unknown = await call.then(
     () => undefined,
     (rejection: unknown) => rejection,
   );
 
-  return describeFailure(error);
+  // The host reads the failure straight off the rejection: nothing of ours to call first.
+  expect(error).toBeInstanceOf(EditorError);
+
+  return error as EditorError;
 }
 
 it("rejects bytes that are not a PDF with the engine's code, pdf-lib's words under it", async () => {

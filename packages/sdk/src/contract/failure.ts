@@ -1,6 +1,7 @@
 import type { DocumentFaultCode } from "@editor/document/model/document-error";
 import type { EngineFailureReason } from "@editor/engine-contract/engine-failure";
 import type { FaultLayer, SafeFacts } from "@editor/engine-contract/fault";
+import type { EditorError } from "../error-reporting/describe-failure";
 
 export type { DocumentFaultCode } from "@editor/document/model/document-error";
 export type { EngineFailureReason } from "@editor/engine-contract/engine-failure";
@@ -35,7 +36,7 @@ export type CauseFrame =
       message: string;
     };
 
-/** What went wrong in a call that failed, read from the error it rejected with. */
+/** What went wrong, read from the chain of errors under the failed operation. */
 export interface EditorFailure {
   code: EditorFaultCode;
   /**
@@ -51,5 +52,5 @@ export interface EditorFailure {
    * For the host's monitoring, `captureException(failure.error)`: one error per link, joined by the standard
    * `cause`, each with its original stack. Errors of ours carry their code instead of their own message.
    */
-  error: Error;
+  error: EditorError;
 }

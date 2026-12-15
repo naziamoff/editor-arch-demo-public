@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { describeFailure, EditorError } from "./describe-failure";
+import { describeFailure, EditorError, toEditorError } from "./describe-failure";
 
 const DOCUMENT_TEXT = "Contract between Alice and Bob";
 
@@ -67,4 +67,13 @@ it("stops at a cycle in the cause chain", () => {
   first.cause = second;
 
   expect(describeFailure(first).chain).toHaveLength(2);
+});
+
+it("hands the host an EditorError that already carries the code, the facts and the chain", () => {
+  const error = toEditorError(ours("document", "page-range-empty", { partIndex: 0, pageCount: 1 }, "range 5-6 is empty"));
+
+  expect(error).toBeInstanceOf(EditorError);
+  expect(error).toMatchObject({ code: "page-range-empty", facts: { partIndex: 0, pageCount: 1 }, message: "page-range-empty" });
+  expect(error.chain).toEqual([{ origin: "ours", layer: "document", code: "page-range-empty", facts: { partIndex: 0, pageCount: 1 } }]);
+  expect(toEditorError(error)).toBe(error);
 });

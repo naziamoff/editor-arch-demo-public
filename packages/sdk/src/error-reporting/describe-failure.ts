@@ -73,8 +73,23 @@ function unexpectedMessage(root: CauseFrame | undefined): string {
   return root.message === "" ? `unexpected: ${root.code}` : `unexpected: ${root.code}: ${root.message}`;
 }
 
+/**
+ * What every call the host makes (`exportDocument`, headless `split` and `merge`) rejects with, and the top error of
+ * every `onError` report: the failure already read from the chain, so the host needs nothing of ours to read it.
+ * Its `cause` is the chain itself, one link per error, for monitoring that shows linked exceptions.
+ */
 export class EditorError extends Error {
   override name = "EditorError";
+  readonly code: EditorFaultCode;
+  readonly facts: SafeFacts;
+  readonly chain: CauseFrame[];
+
+  constructor(message: string, { code, facts, chain }: Pick<EditorFailure, "code" | "facts" | "chain">, options?: ErrorOptions) {
+    super(message, options);
+    this.code = code;
+    this.facts = facts;
+    this.chain = chain;
+  }
 }
 
 /** Builds the failure the host sees from whatever an editor call threw. `title` heads the top-level error. */
@@ -86,11 +101,23 @@ export function describeFailure(error: unknown, title?: string): EditorFailure {
   const code = (root?.code ?? "unexpected") as EditorFaultCode;
   const facts = Object.assign({}, ...ours.map((frame) => frame.facts)) as SafeFacts;
   const message = root?.code ?? unexpectedMessage(chain.at(-1));
-  const top = new EditorError(title === undefined ? message : `${title}: ${code}`, { cause: toErrorChain(causeList, chain) });
+  const top = new EditorError(
+    title === undefined ? message : `${title}: ${code}`,
+    { code, facts, chain },
+    { cause: toErrorChain(causeList, chain) },
+  );
 
   // No frames of its own: the outermost link right under it has the same ones, and printing them twice only hides
   // where the chain goes on.
   top.stack = `${top.name}: ${top.message}`;
 
   return { code, message, facts, chain, error: top };
+}
+
+/**
+ * For the calls the host makes itself: they reject with an `EditorError`, never with what the layers below threw.
+ * Not reported through `onError`: the host gets the failure from the call and reporting it too would send it twice.
+ */
+export function toEditorError(error: unknown): EditorError {
+  return error instanceof EditorError ? error : describeFailure(error).error;
 }

@@ -10,10 +10,11 @@ import { loadBundledFont } from "@editor/engine-writer/fonts/load-bundled-font";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
+import { toEditorError } from "./error-reporting/describe-failure";
 import { withErrorReporting } from "./error-reporting/with-error-reporting";
 
 export type * from "./contract/editor";
-export { describeFailure, EditorError } from "./error-reporting/describe-failure";
+export { EditorError } from "./error-reporting/describe-failure";
 
 /** Every event name, in the catalog's shape: the host keys its handlers with them, `[EDITOR_EVENTS.text.added]: …`. */
 export { EDITOR_EVENTS };
@@ -121,7 +122,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     track(EDITOR_EVENTS.document.opened, { pageCount });
   };
 
-  // `exportDocument` still rejects with the cause: the host called it and catches it itself.
+  // `exportDocument` rejects too, with an `EditorError`: the host called it and catches it itself.
   void bootstrapPromise.then(renderEditor, (cause: unknown) => {
     if (isDestroyed) return;
 
@@ -130,13 +131,22 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
 
   return {
     exportDocument: async () => {
-      const { session } = await bootstrapPromise;
-      const bytes = await session.exportBytes();
+      let bytes: Uint8Array;
+      let pageCount: number;
+
+      try {
+        const { session } = await bootstrapPromise;
+
+        bytes = await session.exportBytes();
+        pageCount = session.getSnapshot().pageIdList.length;
+      } catch (error) {
+        throw toEditorError(error);
+      }
 
       const copy = new Uint8Array(bytes.byteLength);
 
       copy.set(bytes);
-      track(EDITOR_EVENTS.document.exported, { pageCount: session.getSnapshot().pageIdList.length });
+      track(EDITOR_EVENTS.document.exported, { pageCount });
 
       return new File([copy as BlobPart], options.file.name, { type: options.file.type });
     },

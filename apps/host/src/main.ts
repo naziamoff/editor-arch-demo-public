@@ -1,6 +1,6 @@
 import {
-  describeFailure,
   EDITOR_EVENTS,
+  EditorError,
   editorEventCatalog,
   mountEditor,
   type EditorAnalytics,
@@ -123,7 +123,7 @@ function readEnabledFeatureMap(): Record<string, boolean> {
   );
 }
 
-function logChain(failure: EditorFailure): void {
+function logChain(failure: Pick<EditorFailure, "chain">): void {
   failure.chain.forEach((frame, index) => {
     const line =
       frame.origin === "ours"
@@ -290,11 +290,11 @@ exportButton.addEventListener("click", async () => {
   try {
     exportedFile = await editorHandle.exportDocument();
   } catch (error) {
-    // The host called it, so the failure comes back to it as a rejection, not through onError.
-    const failure = describeFailure(error);
+    // The host called it, so the failure comes back to it as a rejection with an EditorError, not through onError.
+    if (!(error instanceof EditorError)) throw error;
 
-    log(`експорт не вдався: ${failure.message}`);
-    logChain(failure);
+    log(`експорт не вдався: ${error.message}`);
+    logChain(error);
     return;
   }
 
@@ -314,10 +314,10 @@ splitButton.addEventListener("click", async () => {
     partList.forEach(downloadFile);
   } catch (error) {
     // A user's own file may have fewer than 3 pages for the fixed ranges above.
-    const failure = describeFailure(error);
+    if (!(error instanceof EditorError)) throw error;
 
-    log(`headless-поділ не вдався: ${failure.message}`);
-    logChain(failure);
+    log(`headless-поділ не вдався: ${error.message}`);
+    logChain(error);
   }
 });
 
