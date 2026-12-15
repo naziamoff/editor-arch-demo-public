@@ -54,7 +54,7 @@ export interface Breadcrumb {
 export interface EditorErrorReport extends EditorFailure {
   /** What the user or the editor was doing, e.g. `"change.apply"`. Stable across releases. */
   operation: EditorOperation;
-  /** Set by the operation: `fatal` the editor cannot be used, `error` one action failed, `warning` it looks wrong. */
+  /** Set by the operation: `fatal` the editor cannot be used, `error` one action failed and the editor still works. */
   severity: ErrorSeverity;
   /** The operation and the cause, e.g. `"Applying a change to the document failed: font-unavailable"`. */
   message: string;

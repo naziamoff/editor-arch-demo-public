@@ -40,7 +40,7 @@ it("takes severity from the operation, so the same cause can be fatal or not", (
   reporter.reportError(engineError(), { operation: "document.load" });
   reporter.reportError(engineError(), { operation: "page.render" });
 
-  expect(reportList.map((report) => report.severity)).toEqual(["fatal", "warning"]);
+  expect(reportList.map((report) => report.severity)).toEqual(["fatal", "error"]);
 });
 
 it("sends an error once, however many owners report it on its way up", () => {
