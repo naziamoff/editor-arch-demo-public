@@ -14,19 +14,3 @@ export class EngineError extends Error {
     this.fault = { layer: "engine", code, facts: { engine: "pdfjs", ...options.facts } };
   }
 }
-
-/** pdfjs names its exceptions, and the name survives the trip from its worker. */
-const LOAD_REASON_BY_PDFJS_NAME: Record<string, EngineFailureReason> = {
-  PasswordException: "password-required",
-  InvalidPDFException: "invalid-pdf",
-  MissingPDFException: "invalid-pdf",
-  FormatError: "invalid-pdf",
-};
-
-/** Turns a pdfjs load failure into an `EngineError` when pdfjs said why; anything else stays as it is. */
-export function toLoadError(cause: unknown): unknown {
-  const name = cause instanceof Error ? cause.name : undefined;
-  const reason = name === undefined ? undefined : LOAD_REASON_BY_PDFJS_NAME[name];
-
-  return reason === undefined ? cause : new EngineError(reason, { message: `pdfjs could not open the file: ${name}`, cause });
-}

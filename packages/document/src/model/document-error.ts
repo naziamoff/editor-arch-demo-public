@@ -1,7 +1,19 @@
 import type { Fault, SafeFacts } from "@editor/engine-contract/fault";
 
-/** What the core can fail with. No codes yet: each comes with the place in the core that throws it. */
-export type DocumentFaultCode = never;
+export type DocumentFaultCode =
+  /** A primitive named a page the document does not have. */
+  | "unknown-page"
+  /** A primitive named an object the page does not have. */
+  | "unknown-object"
+  /** A primitive meant for one kind of mark named a mark of another kind. */
+  | "object-type-mismatch"
+  /** The writer refused to rebuild a page for the new state; `cause` says why. */
+  | "page-rebuild-failed"
+  /** The pages were rebuilt, but the new bytes could not be handed on (the reader could not reopen them). */
+  | "bytes-refresh-failed"
+  /** After a refused change, the writer could not put back the pages it had already rebuilt. */
+  | "rollback-failed"
+  | "page-range-empty";
 
 /**
  * What the core throws. The message is for developers and may name ids; the host is only sent `fault`.

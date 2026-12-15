@@ -10,6 +10,7 @@ import type {
   PageObjectType,
   TextObject,
 } from "./primitive";
+import { DocumentError } from "./document-error";
 import { resizeMark, rotateMark } from "./mark-rule";
 
 /** A text object as the core keeps it: what the editor sees, plus which of the file's runs it came from. */
@@ -68,7 +69,7 @@ export function toPageTextList(page: PageState): PageText[] {
 function pageOf(state: DocumentState, pageId: PageId): PageState {
   const page = state.pageById[pageId];
 
-  if (page === undefined) throw new Error(`document has no page ${pageId}`);
+  if (page === undefined) throw new DocumentError("unknown-page", { message: `document has no page ${pageId}` });
 
   return page;
 }
@@ -85,8 +86,8 @@ function replaceObject<O extends { id: ObjectId }>(list: readonly O[], objectId:
   return list.map((candidate) => (candidate.id === objectId ? change(candidate) : candidate));
 }
 
-function missing(pageId: PageId, objectId: ObjectId): Error {
-  return new Error(`page ${pageId} has no object ${objectId}`);
+function missing(pageId: PageId, objectId: ObjectId): DocumentError {
+  return new DocumentError("unknown-object", { message: `page ${pageId} has no object ${objectId}` });
 }
 
 /** The state after one primitive. Pure: the given state is left as it was. */
@@ -113,7 +114,10 @@ export function applyPrimitive(state: DocumentState, primitive: DocumentPrimitiv
 
         if (mark === undefined) throw missing(pageId, primitive.objectId);
         if (mark.type !== primitive.markType) {
-          throw new Error(`mark ${primitive.objectId} is a ${mark.type}, not a ${primitive.markType}`);
+          throw new DocumentError("object-type-mismatch", {
+            message: `mark ${primitive.objectId} is a ${mark.type}, not a ${primitive.markType}`,
+            facts: { markType: mark.type, expectedMarkType: primitive.markType },
+          });
         }
 
         const patch = primitive.patch as MarkPatch<MarkObject>;

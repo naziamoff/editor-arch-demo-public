@@ -5,6 +5,7 @@ import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
 import { ShapeGraphic } from "@/entities/page-object/ui/ShapeGraphic";
@@ -30,6 +31,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
   const track = useTrack();
+  const fireAndForget = useFireAndForget();
   const scale = useScale();
   const text = useText();
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -65,10 +67,12 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
     const { from, to } = isClick ? clickEnds(settings.shapeKind, finished.from) : { from: finished.from, to: endOf(finished) };
 
     setDrag(null);
-    void commitShape(
-      { commitChange: applyChange, track },
-      { pageId, shape: buildShapeFields(settings, from, to) },
-      { pageIndex, isClick },
+    fireAndForget(
+      () => commitShape(
+        { commitChange: applyChange, track },
+        { pageId, shape: buildShapeFields(settings, from, to) },
+        { pageIndex, isClick },
+      ),
     );
   };
 

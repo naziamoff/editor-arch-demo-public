@@ -1,9 +1,9 @@
 import {
   EDITOR_EVENTS,
+  EditorError,
   editorEventCatalog,
   mountEditor,
   type EditorAnalytics,
-  type EditorError,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
 import { printReport } from "./print-report";
@@ -285,7 +285,18 @@ exportButton.addEventListener("click", async () => {
     return;
   }
 
-  const exportedFile = await editorHandle.exportDocument();
+  let exportedFile: File;
+
+  try {
+    exportedFile = await editorHandle.exportDocument();
+  } catch (error) {
+    // The host called it, so the failure comes back to it as a rejection with an EditorError, not through onError.
+    if (!(error instanceof EditorError)) throw error;
+
+    log(`експорт не вдався: ${error.message}`);
+    logChain(error);
+    return;
+  }
 
   setCurrentFile(exportedFile, "export");
   log(`хост отримав файл ${exportedFile.name}, ${exportedFile.size} байт`);
@@ -303,7 +314,10 @@ splitButton.addEventListener("click", async () => {
     partList.forEach(downloadFile);
   } catch (error) {
     // A user's own file may have fewer than 3 pages for the fixed ranges above.
-    log(`headless-поділ не вдався: ${error instanceof Error ? error.message : String(error)}`);
+    if (!(error instanceof EditorError)) throw error;
+
+    log(`headless-поділ не вдався: ${error.message}`);
+    logChain(error);
   }
 });
 

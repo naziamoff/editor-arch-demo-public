@@ -6,6 +6,7 @@ import { useLastToolId } from "@/entities/tool/ui/use-last-tool-id";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import type { ToolEntry, ToolGroupEntry } from "@/shared/config/navigation";
 import type { ToolLook } from "@/shared/config/tool-look";
+import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
 import { useText } from "@/shared/i18n/use-text";
 import { resolveToolGroupState } from "../lib/resolve-tool-group-state";
 import styles from "./Toolbar.module.scss";
@@ -43,8 +44,12 @@ function ToolButtonView({ dataId, look, isActive, onToggle, options }: ToolButto
   );
 }
 
-function optionsOf(ToolOptions: ComponentType | undefined): ReactNode {
-  return ToolOptions === undefined ? null : <ToolOptions />;
+function optionsOf(featureId: string, ToolOptions: ComponentType | undefined): ReactNode {
+  return ToolOptions === undefined ? null : (
+    <FeatureErrorBoundary featureId={featureId} slot="ToolOptions">
+      <ToolOptions />
+    </FeatureErrorBoundary>
+  );
 }
 
 /** A tool feature: clicking it again goes back to Select. */
@@ -59,7 +64,7 @@ export function ToolButton({ entry }: { entry: ToolEntry }) {
       look={look}
       isActive={isActive}
       onToggle={() => (isActive ? deactivateTool() : activateTool(feature.id))}
-      options={optionsOf(feature.tool.ToolOptions)}
+      options={optionsOf(feature.id, feature.tool.ToolOptions)}
     />
   );
 }
@@ -79,7 +84,7 @@ export function ToolGroupButton({ entry }: { entry: ToolGroupEntry }) {
 
   const { currentMode, isActive } = state;
   const currentToolId = currentMode.feature.id;
-  const modeOptions = optionsOf(currentMode.feature.tool.ToolOptions);
+  const modeOptions = optionsOf(currentMode.feature.id, currentMode.feature.tool.ToolOptions);
   const options = modeList.length > 1
     ? (
         <>

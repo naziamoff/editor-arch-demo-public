@@ -1,13 +1,18 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { ChangeKind } from "@editor/document/model/change-kind";
 import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
 import type { DocumentPrimitive } from "@editor/document/model/primitive";
+import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import { readPageContent } from "@editor/engine-pdflib/content-stream-io";
 import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
+import type { EditorErrorReport } from "./contract/editor";
+import { createErrorReporter } from "./error-reporting/create-error-reporter";
+import { describeFailure } from "./error-reporting/describe-failure";
+import { withErrorReporting } from "./error-reporting/with-error-reporting";
 
 // The core keeps the document and its history; the writer only sets text and paints. These check the two together,
 // as the sdk wires them, on the bundled sample: three pages, each with one 20 pt run "Sample page N".
@@ -217,9 +222,92 @@ describe("document session with the real writer", () => {
         { kind: "edit-text-object", pageId: "page-1", objectId, text: "Changed" },
         { kind: "insert-text-object", pageId: "page-2", position: { x: 40, y: 100 }, text: "Привіт", fontSize: 14 },
       ]),
-    ).rejects.toMatchObject({ fault: { code: "font-unavailable" } });
+    ).rejects.toMatchObject({
+      fault: { layer: "document", code: "page-rebuild-failed" },
+      cause: { fault: { code: "font-unavailable" } },
+    });
 
     expect(session.getSnapshot()).toBe(snapshotBefore);
     expect(await pageContent(await session.exportBytes(), 0)).toBe(original);
+  });
+
+  it("rejects with the chain down to why the font was missing, which the host reads as one failure", async () => {
+    const session = await openSampleSession();
+    const error = await session
+      .applyChange(applyList, [
+        { kind: "insert-text-object", pageId: "page-2", position: { x: 40, y: 100 }, text: "Привіт", fontSize: 14 },
+      ])
+      .catch((rejection: unknown) => rejection);
+    const failure = describeFailure(error);
+
+    expect(failure.code).toBe("font-unavailable");
+    expect(failure.chain).toMatchObject([
+      { origin: "ours", layer: "document", code: "page-rebuild-failed", facts: { pageIndex: 1 } },
+      { origin: "ours", layer: "engine", code: "font-unavailable", facts: { scripts: "cyrillic" } },
+      { origin: "foreign", code: "Error", message: "the writer was opened without a font loader" },
+    ]);
+    expect(JSON.stringify(failure.chain)).not.toContain("Привіт");
+  });
+});
+
+/** One page, one run "Hello" in a subset font that has only those letters: what most producers embed. */
+async function subsetFontPdf(): Promise<Uint8Array> {
+  const document = await PDFDocument.create();
+  const page = document.addPage([420, 594]);
+  const context = document.context;
+  const toUnicode = context.stream(
+    [
+      "/CIDInit /ProcSet findresource begin 12 dict begin begincmap",
+      "1 begincodespacerange <00> <FF> endcodespacerange",
+      "4 beginbfchar <48> <0048> <65> <0065> <6C> <006C> <6F> <006F> endbfchar",
+      "endcmap CMapName currentdict /CMap defineresource pop end end",
+    ].join("\n"),
+  );
+  const font = context.obj({ Type: "Font", Subtype: "TrueType", BaseFont: "ABCDEF+Lato-Regular", ToUnicode: context.register(toUnicode) });
+
+  page.node.set(PDFName.of("Resources"), context.obj({ Font: { F1: context.register(font) } }));
+  page.node.set(PDFName.of("Contents"), context.register(context.stream("BT /F1 20 Tf 40 540 Td (Hello) Tj ET")));
+
+  return document.save();
+}
+
+describe("a page the writer rebuilds worse than asked", () => {
+  it("reaches the host once as a warning under the change that caused it, and the change is kept", async () => {
+    const bytes = await subsetFontPdf();
+    const source: PdfSource = {
+      rawBytes: bytes,
+      pageList: [
+        {
+          id: "page-1",
+          width: 420,
+          height: 594,
+          pdfPageHeight: 594,
+          textRunList: [{ position: { x: 40, y: 34 }, width: 50, height: 20, fontSize: 20, str: "Hello" }],
+        },
+      ],
+    };
+    const reportList: EditorErrorReport[] = [];
+    const reporter = createErrorReporter({
+      onError: (report) => reportList.push(report),
+      now: () => 0,
+      context: () => ({ document: { byteLength: bytes.byteLength } }),
+    });
+    const degradationList: EngineDegradation[] = [];
+    const writer = await openPdflibWriter({ bytes, source, onDegraded: (degradation) => degradationList.push(degradation) });
+    const session = withErrorReporting(createDocumentSession({ writer, source }), reporter, degradationList);
+    const objectId = session.getSnapshot().pageById["page-1"]?.objectList[0]?.id ?? "";
+
+    await session.applyChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Hello Quinn" }]);
+    await session.applyChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Hello Quinny" }]);
+
+    expect(reportList).toMatchObject([
+      {
+        operation: "change.apply",
+        severity: "warning",
+        code: "font-fallback",
+        facts: { changeType: "apply-list", font: "Lato-Regular", fallback: "Helvetica", pageIndex: 0 },
+      },
+    ]);
+    expect(JSON.stringify(reportList)).not.toContain("Quinn");
   });
 });

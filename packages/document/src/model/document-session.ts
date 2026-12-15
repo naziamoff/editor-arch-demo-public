@@ -1,6 +1,7 @@
 import type { DocumentWriter } from "@editor/engine-contract/document-writer";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import type { ChangeKind } from "./change-kind";
+import { DocumentError } from "./document-error";
 import {
   applyPrimitive,
   createInitialState,
@@ -48,8 +49,17 @@ export interface DocumentSessionAdapters {
   writer: DocumentWriter;
   /** The file as the reader saw it: the document starts from its pages and text. */
   source: PdfSource;
-  /** Called with the new bytes whenever a change rewrote some page, before subscribers hear of the change. */
+  /**
+   * Called with the new bytes whenever a change rewrote some page, before the change is kept. If it fails, the
+   * change is refused as a whole: the writer goes back to the current pages and the history stays as it was.
+   */
   onBytesChange?(bytes: Uint8Array): void | Promise<void>;
+  /**
+   * Hears that a refused change could not be rolled back: the writer failed to put the pages back, so they may no
+   * longer match the document. The change itself already rejects with its own cause, and a call cannot reject
+   * twice, so this is the only way the second failure gets out.
+   */
+  onRollbackFailed?(error: DocumentError): void;
 }
 
 function toTextObject({ sourceIndex: _sourceIndex, ...text }: DocumentText): TextObject {
@@ -87,7 +97,7 @@ function textChangedPageIdList(from: DocumentState, to: DocumentState): PageId[]
 function pageStateOf(state: DocumentState, pageId: PageId): PageState {
   const page = state.pageById[pageId];
 
-  if (page === undefined) throw new Error(`document has no page ${pageId}`);
+  if (page === undefined) throw new DocumentError("unknown-page", { message: `document has no page ${pageId}` });
 
   return page;
 }
@@ -97,7 +107,12 @@ function pageStateOf(state: DocumentState, pageId: PageId): PageState {
  * change. A change, an undo and a redo are all the same move: to another state. The writer only rebuilds the pages
  * whose text differs; marks reach it as paint on export.
  */
-export function createDocumentSession({ writer, source, onBytesChange }: DocumentSessionAdapters): DocumentSession {
+export function createDocumentSession({
+  writer,
+  source,
+  onBytesChange,
+  onRollbackFailed,
+}: DocumentSessionAdapters): DocumentSession {
   const listenerSet = new Set<() => void>();
   const undoStack: DocumentState[] = [];
   const redoStack: DocumentState[] = [];
@@ -139,9 +154,24 @@ export function createDocumentSession({ writer, source, onBytesChange }: Documen
     for (const pageId of pageIdList) await writer.renderPageText(pageId, toPageTextList(pageStateOf(from, pageId)));
   };
 
+  /** Hands the writer's new bytes on; an async function, so a listener that throws rejects instead. */
+  const handOnBytes = async () => {
+    await onBytesChange?.(writer.getBytes());
+  };
+
   /**
-   * Makes `next` the document. The writer rebuilds the pages whose text differs; if it refuses one, the pages it
-   * already rebuilt go back to the current state and nothing else changes. `recordHistory` runs only on success.
+   * Puts the pages back as `to` has them. The refused change still rejects with its own cause, so a failure here
+   * goes to `onRollbackFailed` instead: nobody is waiting on it, and without it it would leave no trace.
+   */
+  const rollBack = (to: DocumentState, pageIdList: readonly PageId[]) =>
+    renderPages(to, pageIdList).catch((cause: unknown) => {
+      onRollbackFailed?.(new DocumentError("rollback-failed", { facts: { pageCount: pageIdList.length }, cause }));
+    });
+
+  /**
+   * Makes `next` the document. The writer rebuilds the pages whose text differs and the new bytes go to
+   * `onBytesChange`; if either fails, the pages already rebuilt go back to the current state and nothing else
+   * changes. `recordHistory` runs only on success, so the history never holds a change the file does not have.
    */
   const moveTo = async (next: DocumentState, recordHistory: () => void) => {
     const current = state;
@@ -150,21 +180,29 @@ export function createDocumentSession({ writer, source, onBytesChange }: Documen
 
     try {
       for (const pageId of pageIdList) {
-        await renderPages(next, [pageId]);
+        await renderPages(next, [pageId]).catch((cause: unknown) => {
+          throw new DocumentError("page-rebuild-failed", {
+            message: `the writer could not rebuild ${pageId}`,
+            facts: { pageIndex: next.pageIdList.indexOf(pageId) },
+            cause,
+          });
+        });
         renderedPageIdList.push(pageId);
       }
-    } catch (cause) {
-      // The writer rendered these exactly so a moment ago; if it cannot now, the cause above is still the one to report.
-      await renderPages(current, renderedPageIdList).catch(() => undefined);
-      throw cause;
+
+      // Must settle before publish(): subscribers (e.g. the page canvas) read the new bytes on the new revision.
+      if (pageIdList.length > 0) {
+        await handOnBytes().catch((cause: unknown) => {
+          throw new DocumentError("bytes-refresh-failed", { facts: { pageCount: pageIdList.length }, cause });
+        });
+      }
+    } catch (error) {
+      await rollBack(current, renderedPageIdList);
+      throw error;
     }
 
     state = next;
     recordHistory();
-
-    // Must settle before publish(): subscribers (e.g. the page canvas) read the new bytes on the new revision.
-    if (pageIdList.length > 0) await onBytesChange?.(writer.getBytes());
-
     publish(current, new Set(pageIdList));
   };
 

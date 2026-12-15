@@ -1,5 +1,4 @@
 import { expect, it } from "vitest";
-import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { EditorErrorReport } from "../contract/editor";
 import { createErrorReporter } from "./create-error-reporter";
 
@@ -122,12 +121,10 @@ it("sends nothing once stopped, so an action that fails after destroy() does not
   expect(reportList).toEqual([]);
 });
 
-// No engine tells of a degradation yet (`EngineDegradationCode` has no codes): the mechanism with a stand-in one.
-const fontFallback = (font: string) =>
-  ({
-    code: "font-fallback",
-    facts: { engine: "pdflib", font, fallback: "Helvetica", scripts: "latin", pageIndex: 0 },
-  }) as unknown as EngineDegradation;
+const fontFallback = (font: string) => ({
+  code: "font-fallback" as const,
+  facts: { engine: "pdflib", font, fallback: "Helvetica", scripts: "latin", pageIndex: 0 },
+});
 
 it("reports a degradation as a warning under its operation, the action having happened", () => {
   const { reporter, reportList } = setup();
