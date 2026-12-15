@@ -17,7 +17,8 @@ export interface ErrorReporter {
   reportError: ReportError;
   /**
    * Reports something an operation that succeeded did worse than asked, as a `warning`. Called once the operation is
-   * known to have succeeded: a degradation of a change that was then rolled back did not happen.
+   * known to have succeeded: a degradation of a change that was then rolled back did not happen. Sent once per code
+   * and font for the instance: the same face falls back on every rebuild of the page, and once says it.
    */
   reportWarning(degradation: EngineDegradation, occurrence: { operation: EditorOperation; facts?: SafeFacts }): void;
   /** Notes an operation that succeeded, for the breadcrumbs of a later report. */
@@ -47,6 +48,7 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
   const reportedSet = new WeakSet<object>();
   const breadcrumbList: Breadcrumb[] = [];
   let isStopped = false;
+  const sentWarningSet = new Set<string>();
 
   const record = (breadcrumb: Breadcrumb) => {
     breadcrumbList.push(breadcrumb);
@@ -92,7 +94,11 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
       record({ operation, ok: false, code, facts, msSinceMount: now() });
     },
     reportWarning: ({ code, facts: degradationFacts }, { operation, facts = {} }) => {
-      if (isStopped) return;
+      const key = `${code}|${String(degradationFacts.font ?? "")}`;
+
+      if (isStopped || sentWarningSet.has(key)) return;
+
+      sentWarningSet.add(key);
 
       // Nothing was thrown: the degradation reads as a chain of one link of the engine's.
       send({ fault: { layer: "engine", code, facts: degradationFacts } }, operation, "warning", facts);

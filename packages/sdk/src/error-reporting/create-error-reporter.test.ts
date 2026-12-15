@@ -147,6 +147,16 @@ it("reports a degradation as a warning under its operation, the action having ha
   });
 });
 
+it("sends a warning once per code and font, however many rebuilds hit it", () => {
+  const { reporter, reportList } = setup();
+
+  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "change.apply" });
+  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "history.undo" });
+  reporter.reportWarning(fontFallback("Arial"), { operation: "change.apply" });
+
+  expect(reportList.map((report) => report.facts.font)).toEqual(["Lato-Italic", "Arial"]);
+});
+
 it("sends no warning once stopped", () => {
   const { reporter, reportList } = setup();
 
