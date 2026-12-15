@@ -4,7 +4,7 @@ import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { usePresetColor } from "@/entities/tool-preset/ui/use-preset-color";
 import { usePresetColorIndex } from "@/entities/tool-preset/ui/use-preset-color-index";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps, PagePoint } from "@/shared/config/feature-definition";
 import { toRect } from "@/shared/lib/rect";
@@ -22,7 +22,7 @@ export function HighlightAreaLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(HIGHLIGHT_AREA_TOOL_ID);
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const color = usePresetColor("highlighter");
   const colorIndex = usePresetColorIndex("highlighter");
@@ -51,7 +51,7 @@ export function HighlightAreaLayer({ pageId, toPagePoint }: PageLayerProps) {
     setDrag(null);
 
     if (payload !== null) {
-      fireAndForget(() => commitHighlightArea({ commitChange: applyChange, track }, payload, { pageIndex, colorIndex }));
+      fireAndForget(() => commitHighlightArea({ commitChange: applyChange, notifyHostAboutEvent }, payload, { pageIndex, colorIndex }));
     }
   };
 

@@ -2,13 +2,13 @@ import { createRoot } from "react-dom/client";
 import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
 import { EditorApp } from "@editor/editor/app/ui/EditorApp";
 import type { RenderPage } from "@editor/editor/entities/document/ui/RendererProvider";
-import { toEventCatalogEntryList } from "@editor/editor/shared/analytics/define-catalog";
-import { EDITOR_EVENTS, eventCatalog, type Track } from "@editor/editor/shared/analytics/event-catalog";
+import { toEventCatalogEntryList } from "@editor/editor/shared/events/define-catalog";
+import { EDITOR_EVENTS, eventCatalog, type NotifyHostAboutEvent } from "@editor/editor/shared/events/event-catalog";
 import { createPdfjsReader } from "@editor/engine-pdfjs/create-pdfjs-reader";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-pdflib/fonts/load-bundled-font";
-import { createAnalyticsRouter } from "./analytics/create-analytics-router";
+import { createEventRouter } from "./events/create-event-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
 import { toEditorError } from "./error-reporting/describe-failure";
@@ -31,11 +31,11 @@ async function fileToBytes(file: File): Promise<Uint8Array> {
 
 export function mountEditor(container: HTMLElement, options: EditorOptions): EditorHandle {
   const mountedAt = performance.now();
-  const emitEvent = createAnalyticsRouter(options.analytics, {
+  const emitEvent = createEventRouter(options.events, {
     knownNameList: editorEventCatalog.map((entry) => entry.name),
     isDev: import.meta.env.DEV,
   });
-  const track: Track = emitEvent;
+  const notifyHostAboutEvent: NotifyHostAboutEvent = emitEvent;
   // Set once the file has opened: the page count a report carries follows the document as it changes.
   let openSession: DocumentSession | null = null;
   const reporter = createErrorReporter({
@@ -110,7 +110,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
 
       if (!isFirstPageShown) {
         isFirstPageShown = true;
-        track(EDITOR_EVENTS.document.firstShown, { msSinceMount: Math.round(performance.now() - mountedAt) });
+        notifyHostAboutEvent(EDITOR_EVENTS.document.firstShown, { msSinceMount: Math.round(performance.now() - mountedAt) });
       }
     };
 
@@ -120,14 +120,14 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
         renderPage={renderPage}
         locale={options.locale}
         enabledFeatureMap={options.features ?? {}}
-        track={track}
+        notifyHostAboutEvent={notifyHostAboutEvent}
         reportError={reportError}
       />,
     );
     const pageCount = session.getSnapshot().pageIdList.length;
 
     reporter.recordSuccess("document.load", { pageCount });
-    track(EDITOR_EVENTS.document.opened, { pageCount });
+    notifyHostAboutEvent(EDITOR_EVENTS.document.opened, { pageCount });
   };
 
   // `exportDocument` rejects too, with an `EditorError`: the host called it and catches it itself.
@@ -154,7 +154,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
       const copy = new Uint8Array(bytes.byteLength);
 
       copy.set(bytes);
-      track(EDITOR_EVENTS.document.exported, { pageCount });
+      notifyHostAboutEvent(EDITOR_EVENTS.document.exported, { pageCount });
 
       return new File([copy as BlobPart], options.file.name, { type: options.file.type });
     },

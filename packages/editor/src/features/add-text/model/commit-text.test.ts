@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recordTrack } from "@/shared/analytics/testing/record-track";
+import { recordHostEvents } from "@/shared/events/testing/record-host-events";
 import { commitNewText, commitOwnTextEdit } from "./commit-text";
 
 const acceptChange = () => Promise.resolve();
@@ -9,35 +9,35 @@ const newText = { pageId: "p1", position: { x: 10, y: 20 }, lineList: ["Hello", 
 const ownTextEdit = { ...newText, objectId: "o1", lineList: ["Hi"] };
 
 describe("commitNewText", () => {
-  it("tracks the committed text once the core accepted it", async () => {
-    const { track, eventList } = recordTrack();
+  it("tells the host about the committed text once the core accepted it", async () => {
+    const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-    await commitNewText({ commitChange: acceptChange, track }, newText, 2);
+    await commitNewText({ commitChange: acceptChange, notifyHostAboutEvent }, newText, 2);
 
     expect(eventList).toEqual([{ name: "text.added", payload: { pageIndex: 2, length: 11, lineCount: 2 } }]);
   });
 
-  it("tracks nothing when the core refused the change", async () => {
-    const { track, eventList } = recordTrack();
+  it("tells the host nothing when the core refused the change", async () => {
+    const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-    await expect(commitNewText({ commitChange: rejectChange, track }, newText, 2)).rejects.toThrow();
+    await expect(commitNewText({ commitChange: rejectChange, notifyHostAboutEvent }, newText, 2)).rejects.toThrow();
     expect(eventList).toEqual([]);
   });
 });
 
 describe("commitOwnTextEdit", () => {
-  it("tracks the edit once the core accepted it", async () => {
-    const { track, eventList } = recordTrack();
+  it("tells the host about the edit once the core accepted it", async () => {
+    const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-    await commitOwnTextEdit({ commitChange: acceptChange, track }, ownTextEdit, 0);
+    await commitOwnTextEdit({ commitChange: acceptChange, notifyHostAboutEvent }, ownTextEdit, 0);
 
     expect(eventList).toEqual([{ name: "text.edited", payload: { pageIndex: 0, length: 2, origin: "added" } }]);
   });
 
-  it("tracks nothing when the core refused the change", async () => {
-    const { track, eventList } = recordTrack();
+  it("tells the host nothing when the core refused the change", async () => {
+    const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-    await expect(commitOwnTextEdit({ commitChange: rejectChange, track }, ownTextEdit, 0)).rejects.toThrow();
+    await expect(commitOwnTextEdit({ commitChange: rejectChange, notifyHostAboutEvent }, ownTextEdit, 0)).rejects.toThrow();
     expect(eventList).toEqual([]);
   });
 });

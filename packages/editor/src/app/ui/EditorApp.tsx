@@ -12,8 +12,8 @@ import { createToolPresetStore } from "@/entities/tool-preset/model/tool-preset-
 import { ToolPresetStoreProvider } from "@/entities/tool-preset/ui/ToolPresetStoreProvider";
 import { createViewportStore } from "@/entities/viewport/model/viewport-store";
 import { ViewportStoreProvider } from "@/entities/viewport/ui/ViewportStoreProvider";
-import { AnalyticsProvider } from "@/shared/analytics/AnalyticsProvider";
-import type { Track } from "@/shared/analytics/event-catalog";
+import { HostEventsProvider } from "@/shared/events/HostEventsProvider";
+import type { NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import type { EnabledFeatureMap } from "@/shared/config/feature-definition";
 import type { ReportError } from "@/shared/error-reporting/editor-operation";
 import { ErrorReportingProvider } from "@/shared/error-reporting/ErrorReportingProvider";
@@ -32,13 +32,13 @@ interface EditorAppProps {
   renderPage: RenderPage;
   locale: Locale;
   enabledFeatureMap: EnabledFeatureMap;
-  /** Receives every event a feature tracked, under its full name. */
-  track: Track;
+  /** Receives every event a feature sent to the host, under its full name. */
+  notifyHostAboutEvent: NotifyHostAboutEvent;
   /** Receives every failure the editor caught; the sdk turns it into the host's report. */
   reportError: ReportError;
 }
 
-export function EditorApp({ session, renderPage, locale, enabledFeatureMap, track, reportError }: EditorAppProps) {
+export function EditorApp({ session, renderPage, locale, enabledFeatureMap, notifyHostAboutEvent, reportError }: EditorAppProps) {
   const [toolStore] = useState(createToolStore);
   const [toolPresetStore] = useState(createToolPresetStore);
   const [selectionStore] = useState(createSelectionStore);
@@ -50,7 +50,7 @@ export function EditorApp({ session, renderPage, locale, enabledFeatureMap, trac
 
   return (
     <ErrorReportingProvider reportError={reportError}>
-      <AnalyticsProvider track={track}>
+      <HostEventsProvider notifyHostAboutEvent={notifyHostAboutEvent}>
         <TextProvider locale={locale}>
           <DocumentSessionProvider session={session}>
             <RendererProvider renderPage={renderPage}>
@@ -72,7 +72,7 @@ export function EditorApp({ session, renderPage, locale, enabledFeatureMap, trac
             </RendererProvider>
           </DocumentSessionProvider>
         </TextProvider>
-      </AnalyticsProvider>
+      </HostEventsProvider>
     </ErrorReportingProvider>
   );
 }

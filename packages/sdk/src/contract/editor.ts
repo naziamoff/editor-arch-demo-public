@@ -1,5 +1,5 @@
-import type { EventCatalogEntry } from "@editor/editor/shared/analytics/define-catalog";
-import type { EventMap } from "@editor/editor/shared/analytics/event-catalog";
+import type { EventCatalogEntry } from "@editor/editor/shared/events/define-catalog";
+import type { EventMap } from "@editor/editor/shared/events/event-catalog";
 import type { EnabledFeatureMap } from "@editor/editor/shared/config/feature-definition";
 import type { EditorOperation, ErrorSeverity } from "@editor/editor/shared/error-reporting/editor-operation";
 import type { SafeFacts } from "@editor/engine-contract/fault";
@@ -7,7 +7,7 @@ import type { Locale } from "@editor/editor/shared/i18n/text-dictionary";
 import type { EditorError } from "../error-reporting/describe-failure";
 import type { EditorFaultCode } from "./failure";
 
-export type { FieldSpec } from "@editor/editor/shared/analytics/define-catalog";
+export type { FieldSpec } from "@editor/editor/shared/events/define-catalog";
 export type { EditorOperation, ErrorSeverity } from "@editor/editor/shared/error-reporting/editor-operation";
 export type * from "./failure";
 
@@ -23,7 +23,7 @@ export type EditorEventName = keyof EditorEventMap;
  * What the host does with each editor event it wants, keyed by the event name. An event without a key is not sent.
  * A misspelled or removed event, or a payload field that is gone, fails to compile in the host.
  */
-export type EditorAnalytics = { [TName in EditorEventName]?: (payload: EditorEventMap[TName]) => void };
+export type EditorEvents = { [TName in EditorEventName]?: (payload: EditorEventMap[TName]) => void };
 
 /** One operation the editor did before a failure; the failed one ends the list of the next report. */
 export interface Breadcrumb {
@@ -74,7 +74,7 @@ export interface EditorOptions {
   file: File;
   locale: Locale;
   features?: EnabledFeatureMap;
-  analytics?: EditorAnalytics;
+  events?: EditorEvents;
   /** Required: an editor that fails must not fail unnoticed. Called from the moment `mountEditor` is called. */
   onError(report: EditorErrorReport): void;
 }

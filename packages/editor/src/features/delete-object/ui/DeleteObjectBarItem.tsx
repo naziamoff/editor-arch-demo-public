@@ -5,7 +5,7 @@ import { ToolbarDivider } from "@editor/ui-kit/ToolbarGroup";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
@@ -17,15 +17,15 @@ export function DeleteObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) 
   const { clearSelection } = useSelectionActions();
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const text = useText();
   const objectId = pageObject.id;
 
   const deleteSelectedObject = useCallback(() => {
     clearSelection();
-    fireAndForget(() => deleteObject({ commitChange: applyChange, track }, { pageId, objectId }, pageIndex));
-  }, [clearSelection, applyChange, track, pageId, objectId, pageIndex]);
+    fireAndForget(() => deleteObject({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId }, pageIndex));
+  }, [clearSelection, applyChange, notifyHostAboutEvent, pageId, objectId, pageIndex]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

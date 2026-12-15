@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { EditorAnalytics } from "../contract/editor";
-import { createAnalyticsRouter } from "./create-analytics-router";
+import type { EditorEvents } from "../contract/editor";
+import { createEventRouter } from "./create-event-router";
 
 const knownNameList = ["document.opened", "document.exported", "text.added"];
 
-function createRouter(analytics: EditorAnalytics | undefined, isDev = true) {
-  return createAnalyticsRouter(analytics, { knownNameList, isDev });
+function createRouter(events: EditorEvents | undefined, isDev = true) {
+  return createEventRouter(events, { knownNameList, isDev });
 }
 
-describe("createAnalyticsRouter", () => {
+describe("createEventRouter", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -29,7 +29,7 @@ describe("createAnalyticsRouter", () => {
     expect(handle).not.toHaveBeenCalled();
   });
 
-  it("sends nothing and does not fail when the host passed no analytics", () => {
+  it("sends nothing and does not fail when the host passed no events", () => {
     expect(() => createRouter(undefined)("document.opened", { pageCount: 1 })).not.toThrow();
   });
 
@@ -53,7 +53,7 @@ describe("createAnalyticsRouter", () => {
     const logError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const handle = vi.fn();
 
-    createRouter({ "text.typo": handle } as EditorAnalytics, false)("text.typo", {});
+    createRouter({ "text.typo": handle } as EditorEvents, false)("text.typo", {});
 
     expect(handle).not.toHaveBeenCalled();
     expect(logError).toHaveBeenCalledOnce();

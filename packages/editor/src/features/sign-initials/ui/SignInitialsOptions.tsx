@@ -41,7 +41,7 @@ export function SignInitialsOptions() {
         className={styles.switch}
         onClick={() => store.getState().setAllPages(!isAllPages)}
       >
-        <span className={styles.track} aria-hidden="true">
+        <span className={styles.notifyHostAboutEvent} aria-hidden="true">
           <span className={styles.thumb} />
         </span>
         {text("signInitials.allPages")}

@@ -3,7 +3,7 @@ import {
   EditorError,
   editorEventCatalog,
   mountEditor,
-  type EditorAnalytics,
+  type EditorEvents,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
 import { createJournal } from "./journal/journal";
@@ -63,7 +63,7 @@ function track(name: string, props: Record<string, unknown> = {}): void {
  * on a key lands on the event in the editor's catalog. An event without a key is not sent; a removed event, or a payload
  * field a handler reads that is gone, breaks this object at compile time.
  */
-const analytics: EditorAnalytics = {
+const events: EditorEvents = {
   [EDITOR_EVENTS.document.opened]: (payload) => track("pdf_opened", payload),
   [EDITOR_EVENTS.document.firstShown]: (payload) => track("pdf_first_paint", payload),
   [EDITOR_EVENTS.document.exported]: (payload) => track("pdf_export_done", payload),
@@ -190,7 +190,7 @@ async function mount(): Promise<void> {
     file,
     locale: localeSelect.value === "en" ? "en" : "uk",
     features: readEnabledFeatureMap(),
-    analytics,
+    events,
     // A real host forwards it to its monitoring, e.g. Sentry:
     //   report.breadcrumbs.forEach(({ operation, ok, facts }) =>
     //     Sentry.addBreadcrumb({ category: "editor", message: operation, level: ok ? "info" : "error", data: facts }));

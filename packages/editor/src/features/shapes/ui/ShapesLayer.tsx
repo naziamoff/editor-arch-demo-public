@@ -4,7 +4,7 @@ import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
@@ -30,7 +30,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
   const settings = useShapeSettings();
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const scale = useScale();
   const text = useText();
@@ -69,7 +69,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
     setDrag(null);
     fireAndForget(
       () => commitShape(
-        { commitChange: applyChange, track },
+        { commitChange: applyChange, notifyHostAboutEvent },
         { pageId, shape: buildShapeFields(settings, from, to) },
         { pageIndex, isClick },
       ),

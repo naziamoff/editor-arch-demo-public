@@ -3,7 +3,7 @@ import { defineCatalog, toEventNames, type EventMapOf } from "./define-catalog";
 /**
  * Every event the editor can send, grouped by subject. This is the contract with the host: names here are what the
  * host keys its handlers with, so they describe what the user did, not which feature or widget did it.
- * To add an event: a line here, then `track(EDITOR_EVENTS.<subject>.<event>, payload)` where it happens.
+ * To add an event: a line here, then `notifyHostAboutEvent(EDITOR_EVENTS.<subject>.<event>, payload)` where it happens.
  */
 export const eventCatalog = defineCatalog({
   document: {
@@ -130,5 +130,5 @@ export type EventName = keyof EventMap;
  */
 export const EDITOR_EVENTS = toEventNames(eventCatalog);
 
-/** Sends one event of the catalog: `track(EDITOR_EVENTS.text.added, { … })`. The compiler checks the name and payload. */
-export type Track = <TName extends EventName>(name: TName, payload: EventMap[TName]) => void;
+/** Sends one event of the catalog: `notifyHostAboutEvent(EDITOR_EVENTS.text.added, { … })`. The compiler checks the name and payload. */
+export type NotifyHostAboutEvent = <TName extends EventName>(name: TName, payload: EventMap[TName]) => void;

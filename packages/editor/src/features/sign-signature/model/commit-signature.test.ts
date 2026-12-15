@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { SignatureDrawing } from "@editor/document/model/primitive";
-import { recordTrack } from "@/shared/analytics/testing/record-track";
+import { recordHostEvents } from "@/shared/events/testing/record-host-events";
 import { commitSignature } from "./commit-signature";
 import { insertSignatureChange } from "./signature-change";
 
@@ -13,12 +13,12 @@ it("places the signature as one mark: one undo step", () => {
   ]);
 });
 
-it("tracks how the signature was made once the core accepted it", async () => {
-  const { track, eventList } = recordTrack();
+it("tells the host about how the signature was made once the core accepted it", async () => {
+  const { notifyHostAboutEvent, eventList } = recordHostEvents();
   const committed: unknown[] = [];
 
   await commitSignature(
-    { commitChange: async (_kind, payload) => void committed.push(payload), track },
+    { commitChange: async (_kind, payload) => void committed.push(payload), notifyHostAboutEvent },
     { pageId: "p1", box, drawing },
     { pageIndex: 0, source: "type" },
   );
@@ -27,11 +27,11 @@ it("tracks how the signature was made once the core accepted it", async () => {
   expect(eventList).toEqual([{ name: "signSignature.committed", payload: { pageIndex: 0, source: "type" } }]);
 });
 
-it("tracks nothing when the core refused the signature", async () => {
-  const { track, eventList } = recordTrack();
+it("tells the host nothing when the core refused the signature", async () => {
+  const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
   await expect(
-    commitSignature({ commitChange: () => Promise.reject(new Error("refused")), track }, { pageId: "p1", box, drawing }, { pageIndex: 0, source: "draw" }),
+    commitSignature({ commitChange: () => Promise.reject(new Error("refused")), notifyHostAboutEvent }, { pageId: "p1", box, drawing }, { pageIndex: 0, source: "draw" }),
   ).rejects.toThrow();
   expect(eventList).toEqual([]);
 });
