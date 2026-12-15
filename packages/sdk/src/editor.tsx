@@ -6,8 +6,8 @@ import { toEventCatalogEntryList } from "@editor/editor/shared/analytics/define-
 import { EDITOR_EVENTS, eventCatalog, type Track } from "@editor/editor/shared/analytics/event-catalog";
 import type { ReportError } from "@editor/editor/shared/error-reporting/editor-error";
 import { createPdfjsReader } from "@editor/engine-reader-pdfjs/create-pdfjs-reader";
-import { openPdflibWriter } from "@editor/engine-writer/create-pdflib-writer";
-import { loadBundledFont } from "@editor/engine-writer/fonts/load-bundled-font";
+import { openWorkerWriter } from "@editor/engine-writer/worker/open-worker-writer";
+import WriterWorker from "@editor/engine-writer/worker/writer.worker?worker";
 import { createAnalyticsRouter } from "./analytics/create-analytics-router";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
 import { toErrorReport } from "./error-reporting/to-error-report";
@@ -43,7 +43,8 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     const bytes = await fileToBytes(options.file);
     const reader = await createPdfjsReader(bytes);
     const source = await reader.readPdfSource();
-    const writer = await openPdflibWriter({ bytes: source.rawBytes, source, loadFont: loadBundledFont });
+    // pdf-lib parses, rebuilds and saves in a worker, so a large file never holds up the page; fonts load there too.
+    const writer = await openWorkerWriter({ worker: new WriterWorker({ name: "editor-writer" }), bytes: source.rawBytes, source });
     const session = createDocumentSession({
       writer,
       source,
