@@ -6,9 +6,11 @@ $color-border: #dde1e7;
 $color-text: #1b2330;
 $color-muted: #687182;
 $color-ink: #1b2330;
+$color-analytics: #2f7cf6;
+$color-sentry: #ea7a26;
 $radius: 8px;
 $font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-$panel-width: 320px;
+$panel-width: 360px;
 // Room on the left for the toggle once the panel is collapsed.
 $collapsed-gutter: 56px;
 $duration: 200ms;
@@ -335,10 +337,96 @@ body {
     text-overflow: ellipsis;
   }
 
+  &__log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__link {
+    @include focus-ring;
+
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: $color-muted;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+
+    &:hover {
+      color: $color-text;
+      text-decoration: underline;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  &__chip {
+    @include focus-ring;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border: 1px solid $color-border;
+    border-radius: 999px;
+    background: $color-surface;
+    color: $color-muted;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+
+    &:hover {
+      border-color: #b4bcc8;
+      color: $color-text;
+    }
+
+    &[aria-pressed="true"] {
+      border-color: $color-ink;
+      background: $color-ink;
+      color: #ffffff;
+    }
+
+    &--analytics[aria-pressed="true"] {
+      border-color: $color-analytics;
+      background: $color-analytics;
+    }
+
+    &--sentry[aria-pressed="true"] {
+      border-color: $color-sentry;
+      background: $color-sentry;
+    }
+  }
+
+  &__chip-count {
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 7%);
+    font-family: $font-mono;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  &__chip[aria-pressed="true"] &__chip-count {
+    background: rgb(255 255 255 / 22%);
+  }
+
   &__log {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -349,21 +437,326 @@ body {
       content: attr(data-placeholder);
     }
 
-    li {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 8px;
-      overflow-wrap: anywhere;
+    @each $kind in analytics, sentry, host {
+      &[data-filter="#{$kind}"] > :not([data-kind="#{$kind}"]) {
+        display: none;
+      }
+    }
+  }
+}
+
+// One journal entry. The accent says what it is at a glance: blue for analytics, orange for what would go to Sentry.
+.card {
+  --accent: #{$color-muted};
+  --tint: #{$color-surface};
+  --edge: #{$color-border};
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--accent);
+  border-radius: $radius;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+  animation: card-in 160ms $ease both;
+
+  &--analytics {
+    --accent: #{$color-analytics};
+    --tint: #f3f8ff;
+    --edge: #d4e4fd;
+  }
+
+  &--sentry {
+    --accent: #{$color-sentry};
+    --tint: #fff8f1;
+    --edge: #fbdcc0;
+  }
+
+  &--host {
+    padding-bottom: 8px;
+  }
+
+  &__header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  &__badge {
+    flex: none;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  &--host &__badge {
+    background: #eef0f3;
+    color: $color-muted;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 550;
+  }
+
+  &--analytics &__title,
+  &--sentry &__title {
+    font-family: $font-mono;
+    font-size: 12px;
+  }
+
+  &__time {
+    flex: none;
+    color: $color-muted;
+    font-family: $font-mono;
+    font-size: 10px;
+  }
+
+  &__message {
+    margin: 0;
+    color: $color-text;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  &__tag {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    font-family: $font-mono;
+    font-size: 11px;
+  }
+
+  &__tag-key {
+    padding: 0 5px;
+    background: var(--edge);
+    color: #8a4a12;
+  }
+
+  &__tag-value {
+    padding: 0 5px;
+    background: $color-surface;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__label {
+    color: $color-muted;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  // Linked exceptions, from the action down to the root: each a step further in, the root in bold.
+  &__chain,
+  &__crumbs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__frame {
+    display: flex;
+    flex-direction: column;
+    padding: 3px 8px;
+    border-left: 2px solid var(--edge);
+    background: $color-surface;
+
+    @for $depth from 1 through 6 {
+      &:nth-child(#{$depth + 1}) {
+        margin-left: #{$depth * 10}px;
+      }
     }
 
-    time {
+    &:last-child {
+      border-left-color: var(--accent);
+    }
+
+    &:last-child .card__frame-type {
+      font-weight: 650;
+    }
+
+    &--foreign .card__frame-type {
       color: $color-muted;
-      font-family: $font-mono;
-      font-size: 11px;
-      line-height: 17px;
     }
   }
 
+  &__frame-type {
+    font-family: $font-mono;
+    font-size: 11px;
+  }
+
+  &__frame-value {
+    color: $color-muted;
+  }
+
+  &__crumb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 8px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: $color-surface;
+    font-size: 11px;
+
+    code {
+      font-family: $font-mono;
+    }
+
+    .tree {
+      grid-column: 1 / -1;
+    }
+
+    &--error code {
+      color: $color-sentry;
+      font-weight: 600;
+    }
+
+    &--error code::after {
+      content: " ✗";
+    }
+  }
+
+  &__crumb-time {
+    color: $color-muted;
+    font-family: $font-mono;
+    font-size: 10px;
+  }
+}
+
+// A value to open like in the devtools console.
+.tree {
+  min-width: 0;
+  font-family: $font-mono;
+  font-size: 11px;
+  line-height: 1.5;
+
+  &__row,
+  &__summary {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    padding-left: 12px;
+  }
+
+  &__summary {
+    position: relative;
+    border-radius: 3px;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      position: absolute;
+      left: 1px;
+      color: $color-muted;
+      font-size: 8px;
+      line-height: 16px;
+      content: "▶";
+      transition: transform 120ms ease;
+    }
+
+    &:hover {
+      background: rgb(0 0 0 / 4%);
+    }
+
+    @include focus-ring;
+  }
+
+  &__fold[open] > &__summary::before {
+    transform: rotate(90deg);
+  }
+
+  // Once open, the children say it all; the one-line preview would repeat them.
+  &__fold[open]:not(&__fold--error) > &__summary > &__preview {
+    visibility: hidden;
+  }
+
+  &__children {
+    margin-left: 5px;
+    padding-left: 6px;
+    border-left: 1px solid rgb(0 0 0 / 8%);
+  }
+
+  &__key {
+    flex: none;
+    color: #7c3aed;
+  }
+
+  &__colon {
+    flex: none;
+    margin-left: -4px;
+    color: $color-muted;
+  }
+
+  &__preview {
+    min-width: 0;
+    overflow: hidden;
+    color: $color-muted;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__fold--error > &__summary > &__preview {
+    color: #b91c1c;
+  }
+
+  &__value {
+    min-width: 0;
+
+    &--string {
+      color: #b45309;
+    }
+
+    &--number,
+    &--boolean {
+      color: #1d4ed8;
+    }
+
+    &--nil {
+      color: $color-muted;
+    }
+  }
+
+  &__stack {
+    margin: 2px 0 4px 12px;
+    padding: 6px 8px;
+    overflow: auto;
+    border-radius: 4px;
+    background: #f6f7f9;
+    color: $color-text;
+    font-size: 10px;
+    white-space: pre;
+  }
+}
+
+.host {
   &__stage {
     display: flex;
     flex: 1;
@@ -409,6 +802,13 @@ body {
       width: 460px;
       border-radius: 24px;
     }
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
   }
 }
 
