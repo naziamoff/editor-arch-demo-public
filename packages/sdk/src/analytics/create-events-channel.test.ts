@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createEventChannel } from "./create-event-channel";
+import { createEventsChannel } from "./create-events-channel";
 
 const knownNameList = ["document.opened", "document.exported", "text.added"];
 
 function createChannel(isDev = true) {
-  return createEventChannel({ knownNameList, isDev });
+  return createEventsChannel({ knownNameList, isDev });
 }
 
-describe("createEventChannel", () => {
+describe("createEventsChannel", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });

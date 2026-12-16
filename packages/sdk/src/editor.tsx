@@ -8,7 +8,7 @@ import { createPdfjsReader } from "@editor/engine-pdfjs/create-pdfjs-reader";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-pdflib/fonts/load-bundled-font";
-import { createEventChannel } from "./analytics/create-event-channel";
+import { createEventsChannel } from "./analytics/create-events-channel";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
 import { toEditorError } from "./error-reporting/describe-failure";
@@ -31,11 +31,11 @@ async function fileToBytes(file: File): Promise<Uint8Array> {
 
 export function mountEditor(container: HTMLElement, options: EditorOptions): EditorHandle {
   const mountedAt = performance.now();
-  const eventChannel = createEventChannel({
+  const eventsChannel = createEventsChannel({
     knownNameList: editorEventCatalog.map((entry) => entry.name),
     isDev: import.meta.env.DEV,
   });
-  const track: Track = eventChannel.emit;
+  const track: Track = eventsChannel.emit;
   // Set once the file has opened: the page count a report carries follows the document as it changes.
   let openSession: DocumentSession | null = null;
   const reporter = createErrorReporter({
@@ -138,7 +138,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
   });
 
   return {
-    events: eventChannel.events,
+    events: eventsChannel.events,
     exportDocument: async () => {
       let bytes: Uint8Array;
       let pageCount: number;
@@ -163,7 +163,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
       isDestroyed = true;
       // First: closing the session and the reader below may fail what is still running, and that is not a bug.
       reporter.stop();
-      eventChannel.close();
+      eventsChannel.close();
       root.unmount();
       void bootstrapPromise.then(
         ({ session, reader }) => {

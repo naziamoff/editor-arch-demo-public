@@ -1,5 +1,5 @@
 import type { EmitEvent, EventPayload } from "@editor/editor/shared/analytics/define-catalog";
-import type { EditorEvents } from "../contract/editor";
+import type { EventsChannel } from "../contract/editor";
 
 interface ChannelOptions {
   /** Every name in the catalog. A name outside it is a bug in the editor: thrown in development, logged in production. */
@@ -7,11 +7,11 @@ interface ChannelOptions {
   isDev: boolean;
 }
 
-interface EventChannel {
+interface OwnedEventsChannel {
   /** The editor's event sink: an event goes to every listener subscribed to its name, or nowhere. */
   emit: EmitEvent;
   /** What the host gets on the handle. */
-  events: EditorEvents;
+  events: EventsChannel;
   /** Drops every listener and stops delivering: nothing reaches the host after the editor is destroyed. */
   close(): void;
 }
@@ -23,7 +23,7 @@ type Listener = (payload: EventPayload) => void;
  * per event as it likes. A listener that throws never breaks the editor or the other listeners: the error is logged
  * and that listener misses the event.
  */
-export function createEventChannel({ knownNameList, isDev }: ChannelOptions): EventChannel {
+export function createEventsChannel({ knownNameList, isDev }: ChannelOptions): OwnedEventsChannel {
   const knownNameSet = new Set(knownNameList);
   const listenerSetByName = new Map<string, Set<Listener>>();
   let isClosed = false;
@@ -73,7 +73,7 @@ export function createEventChannel({ knownNameList, isDev }: ChannelOptions): Ev
 
   return {
     emit,
-    events: { on: on as EditorEvents["on"] },
+    events: { on: on as EventsChannel["on"] },
     close: () => {
       isClosed = true;
       listenerSetByName.clear();
