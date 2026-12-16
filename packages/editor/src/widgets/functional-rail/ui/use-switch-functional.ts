@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useFunctionalStore } from "@/entities/functional/ui/FunctionalStoreProvider";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
 import { EDITOR_EVENTS } from "@/shared/analytics/event-catalog";
 import type { FunctionalDefinition } from "@/shared/config/functional";
 
@@ -14,7 +14,7 @@ export function useSwitchFunctional() {
   const store = useFunctionalStore();
   const { deactivateTool } = useToolActions();
   const { clearSelection } = useSelectionActions();
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
 
   return useCallback(
     ({ id: functionalId, hint }: FunctionalDefinition) => {
@@ -25,8 +25,8 @@ export function useSwitchFunctional() {
       deactivateTool();
       clearSelection();
       store.getState().switchFunctional(functionalId, { hasHint: hint !== undefined });
-      track(EDITOR_EVENTS.functional.switched, { from, to: functionalId });
+      notifyHostAboutEvent(EDITOR_EVENTS.functional.switched, { from, to: functionalId });
     },
-    [store, deactivateTool, clearSelection, track],
+    [store, deactivateTool, clearSelection, notifyHostAboutEvent],
   );
 }

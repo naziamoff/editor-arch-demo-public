@@ -1,6 +1,6 @@
 /**
  * How the editor's analytics catalog is described. The catalog itself is `event-catalog.ts`: one place for every
- * event the editor can send, grouped by subject. Anything in the editor sends an event with `useTrack()`; the sdk
+ * event the editor can send, grouped by subject. Anything in the editor sends an event with `useNotifyHostAboutEvent()`; the sdk
  * hands the same catalog to the host as a type and as data.
  */
 
@@ -61,7 +61,7 @@ export type EventValue = number | boolean | string;
 
 export type EventPayload = Record<string, EventValue>;
 
-/** Where an event goes once it was tracked: this editor instance's sink. */
+/** Where an event goes once a feature sent it: this editor instance's sink. */
 export type EmitEvent = (name: string, payload: EventPayload) => void;
 
 export function defineCatalog<const TCatalog extends CatalogSpec>(catalog: TCatalog): TCatalog {

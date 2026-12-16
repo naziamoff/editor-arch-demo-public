@@ -1,25 +1,27 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { Track } from "./event-catalog";
+import type { NotifyHostAboutEvent } from "./event-catalog";
 
-const TrackContext = createContext<Track | null>(null);
+const NotifyHostAboutEventContext = createContext<NotifyHostAboutEvent | null>(null);
 
 interface AnalyticsProviderProps {
-  /** This editor instance's tracker: two editors on one page each send to their own host. */
-  track: Track;
+  /** This editor instance's sink: two editors on one page each send to their own host. */
+  notifyHostAboutEvent: NotifyHostAboutEvent;
   children: ReactNode;
 }
 
-export function AnalyticsProvider({ track, children }: AnalyticsProviderProps) {
-  return <TrackContext.Provider value={track}>{children}</TrackContext.Provider>;
+export function AnalyticsProvider({ notifyHostAboutEvent, children }: AnalyticsProviderProps) {
+  return (
+    <NotifyHostAboutEventContext.Provider value={notifyHostAboutEvent}>{children}</NotifyHostAboutEventContext.Provider>
+  );
 }
 
-/** `track` of this editor instance: `track(EDITOR_EVENTS.text.added, { pageIndex, length, lineCount })`. */
-export function useTrack(): Track {
-  const track = useContext(TrackContext);
+/** `notifyHostAboutEvent` of this editor instance: `notifyHostAboutEvent(EDITOR_EVENTS.text.added, { pageIndex, length, lineCount })`. */
+export function useNotifyHostAboutEvent(): NotifyHostAboutEvent {
+  const notifyHostAboutEvent = useContext(NotifyHostAboutEventContext);
 
-  if (track === null) {
+  if (notifyHostAboutEvent === null) {
     throw new Error("AnalyticsProvider is missing");
   }
 
-  return track;
+  return notifyHostAboutEvent;
 }
