@@ -12,8 +12,8 @@ import { createToolPresetStore } from "@/entities/tool-preset/model/tool-preset-
 import { ToolPresetStoreProvider } from "@/entities/tool-preset/ui/ToolPresetStoreProvider";
 import { createViewportStore } from "@/entities/viewport/model/viewport-store";
 import { ViewportStoreProvider } from "@/entities/viewport/ui/ViewportStoreProvider";
-import { AnalyticsProvider } from "@/shared/analytics/AnalyticsProvider";
-import type { NotifyHostAboutEvent } from "@/shared/analytics/event-catalog";
+import { HostEventsProvider } from "@/shared/events/HostEventsProvider";
+import type { NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import type { EnabledFeatureMap } from "@/shared/config/feature-definition";
 import type { ReportError } from "@/shared/error-reporting/editor-operation";
 import { ErrorReportingProvider } from "@/shared/error-reporting/ErrorReportingProvider";
@@ -57,7 +57,7 @@ export function EditorApp({
 
   return (
     <ErrorReportingProvider reportError={reportError}>
-      <AnalyticsProvider notifyHostAboutEvent={notifyHostAboutEvent}>
+      <HostEventsProvider notifyHostAboutEvent={notifyHostAboutEvent}>
         <TextProvider locale={locale}>
           <DocumentSessionProvider session={session}>
             <RendererProvider renderPage={renderPage}>
@@ -79,7 +79,7 @@ export function EditorApp({
             </RendererProvider>
           </DocumentSessionProvider>
         </TextProvider>
-      </AnalyticsProvider>
+      </HostEventsProvider>
     </ErrorReportingProvider>
   );
 }

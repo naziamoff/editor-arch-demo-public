@@ -1,5 +1,5 @@
 import type { CommitChange } from "@/entities/document/model/commit-change";
-import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/analytics/event-catalog";
+import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import { highlightTextChange, type HighlightTextPayload } from "./highlight-text-change";
 
 interface CommitHighlightTextDeps {
@@ -10,8 +10,8 @@ interface CommitHighlightTextDeps {
 export async function commitHighlightText(
   { commitChange, notifyHostAboutEvent }: CommitHighlightTextDeps,
   payload: HighlightTextPayload,
-  analytics: { pageIndex: number; colorIndex: number },
+  eventFields: { pageIndex: number; colorIndex: number },
 ) {
   await commitChange(highlightTextChange, payload);
-  notifyHostAboutEvent(EDITOR_EVENTS.highlight.textAdded, { ...analytics, lineCount: payload.rectList.length });
+  notifyHostAboutEvent(EDITOR_EVENTS.highlight.textAdded, { ...eventFields, lineCount: payload.rectList.length });
 }

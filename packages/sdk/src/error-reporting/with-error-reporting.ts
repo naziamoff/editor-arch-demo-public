@@ -6,7 +6,7 @@ import type { ErrorReporter } from "./create-error-reporter";
 
 /**
  * The session the editor's UI gets: every change, undo and redo that fails is reported here, under its operation,
- * and still rejects, so the feature can drop its preview and skip its analytics event. Being the one way the UI
+ * and still rejects, so the feature can drop its preview and skip its host event. Being the one way the UI
  * changes the document, it covers each action without a `try/catch` in the hooks, including actions added later.
  * Calls the host makes itself (`exportDocument`) use the session underneath and reject to the host instead.
  *

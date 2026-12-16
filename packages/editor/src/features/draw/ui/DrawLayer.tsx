@@ -4,7 +4,7 @@ import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
-import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { InkGraphic } from "@/entities/page-object/ui/InkGraphic";

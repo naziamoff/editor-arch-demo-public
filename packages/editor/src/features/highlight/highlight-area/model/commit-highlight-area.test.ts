@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { recordHostEvents } from "@/shared/analytics/testing/record-host-events";
+import { recordHostEvents } from "@/shared/events/testing/record-host-events";
 import { commitHighlightArea } from "./commit-highlight-area";
 
 const area = { pageId: "p1", position: { x: 0, y: 0 }, width: 40, height: 10, color: "#ffe066" };

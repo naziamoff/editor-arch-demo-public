@@ -7,7 +7,7 @@ import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { resizePageObject } from "@/entities/page-object/model/resize-page-object";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import { useScale } from "@/entities/viewport/ui/use-scale";
-import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
 import { handleListFor, resizeTurnedFrame, type ResizeHandle } from "../model/resize-frame";
 import { resizeObject } from "../model/resize-object";

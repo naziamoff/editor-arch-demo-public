@@ -1,7 +1,7 @@
 import type { InkPatch } from "@editor/document/model/primitive";
 import { ColorField } from "@editor/ui-kit/ColorField";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
-import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";

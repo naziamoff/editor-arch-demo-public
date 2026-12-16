@@ -2,8 +2,8 @@ import { useCallback } from "react";
 import { useFunctionalStore } from "@/entities/functional/ui/FunctionalStoreProvider";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
-import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
-import { EDITOR_EVENTS } from "@/shared/analytics/event-catalog";
+import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
+import { EDITOR_EVENTS } from "@/shared/events/event-catalog";
 import type { FunctionalDefinition } from "@/shared/config/functional";
 
 /**

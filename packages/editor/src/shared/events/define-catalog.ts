@@ -1,5 +1,5 @@
 /**
- * How the editor's analytics catalog is described. The catalog itself is `event-catalog.ts`: one place for every
+ * How the editor's event catalog is described. The catalog itself is `event-catalog.ts`: one place for every
  * event the editor can send, grouped by subject. Anything in the editor sends an event with `useNotifyHostAboutEvent()`; the sdk
  * hands the same catalog to the host as a type and as data.
  */

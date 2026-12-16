@@ -2,7 +2,7 @@ import type { SignatureDrawing } from "@editor/document/model/primitive";
 import type { CommitChange } from "@/entities/document/model/commit-change";
 import type { PlacedBox } from "@/entities/signature/model/place-signature";
 import type { SignatureSource } from "@/entities/signature/model/signature-result";
-import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/analytics/event-catalog";
+import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import { insertSignatureChange } from "./signature-change";
 
 /** A signature is placed this tall, in page units (points). */
@@ -17,8 +17,8 @@ interface CommitSignatureDeps {
 export async function commitSignature(
   { commitChange, notifyHostAboutEvent }: CommitSignatureDeps,
   { pageId, box, drawing }: { pageId: string; box: PlacedBox; drawing: SignatureDrawing },
-  analytics: { pageIndex: number; source: SignatureSource },
+  eventFields: { pageIndex: number; source: SignatureSource },
 ) {
   await commitChange(insertSignatureChange, { pageId, signature: { ...box, role: "signature", drawing } });
-  notifyHostAboutEvent(EDITOR_EVENTS.signSignature.committed, analytics);
+  notifyHostAboutEvent(EDITOR_EVENTS.signSignature.committed, eventFields);
 }

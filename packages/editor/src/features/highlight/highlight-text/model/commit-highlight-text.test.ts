@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { recordHostEvents } from "@/shared/analytics/testing/record-host-events";
+import { recordHostEvents } from "@/shared/events/testing/record-host-events";
 import { commitHighlightText } from "./commit-highlight-text";
 
 const rect = (y: number) => ({ position: { x: 0, y }, width: 40, height: 10 });

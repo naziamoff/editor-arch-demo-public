@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { recordHostEvents } from "@/shared/analytics/testing/record-host-events";
+import { recordHostEvents } from "@/shared/events/testing/record-host-events";
 import { commitNewText, commitOwnTextEdit } from "./commit-text";
 
 const acceptChange = () => Promise.resolve();

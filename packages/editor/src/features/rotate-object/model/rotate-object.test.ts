@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { recordHostEvents } from "@/shared/analytics/testing/record-host-events";
+import { recordHostEvents } from "@/shared/events/testing/record-host-events";
 import { rotateObject } from "./rotate-object";
 
 const target = { pageId: "p1", objectId: "o1", rotation: 45 };
