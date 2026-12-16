@@ -3,6 +3,7 @@ import {
   EditorError,
   editorEventCatalog,
   mountEditor,
+  type EditorEvents,
   type EditorInstance,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
@@ -57,12 +58,12 @@ function track(name: string, props: Record<string, unknown> = {}): void {
 }
 
 /**
- * What the host does with the editor events it wants, under its own names. It subscribes on the mounted editor's
- * `eventsChannel`, so any other part of the host can subscribe on the same instance too. Go to definition on an
+ * What the host does with the editor events it wants, under its own names. It gets the mounted editor's
+ * `eventsChannel`; any other part of the host can subscribe on the same channel too. Go to definition on an
  * `EDITOR_EVENTS` name lands on the event in the editor's catalog; a removed event, or a payload field a listener
  * reads that is gone, breaks this function at compile time. `destroy` drops every listener.
  */
-function subscribeAnalytics({ eventsChannel }: EditorInstance): void {
+function subscribeToEvents(eventsChannel: EditorEvents): void {
   eventsChannel.on(EDITOR_EVENTS.document.opened, (payload) => track("pdf_opened", payload));
   eventsChannel.on(EDITOR_EVENTS.document.firstShown, (payload) => track("pdf_first_paint", payload));
   eventsChannel.on(EDITOR_EVENTS.document.exported, (payload) => track("pdf_export_done", payload));
@@ -204,7 +205,7 @@ async function mount(): Promise<void> {
     },
   });
   // Right after mount, in the same tick: the editor has sent nothing yet, so `document.opened` is not missed.
-  subscribeAnalytics(editorInstance);
+  subscribeToEvents(editorInstance.eventsChannel);
   setMounted(true);
   journal.host(`редактор змонтовано з файлом ${file.name}`);
 }
