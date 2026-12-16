@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toEventCatalogEntryList } from "@editor/editor/shared/analytics/define-catalog";
-import { eventCatalog } from "@editor/editor/shared/analytics/event-catalog";
+import { toEventCatalogEntryList } from "@editor/editor/shared/events/define-catalog";
+import { eventCatalog } from "@editor/editor/shared/events/event-catalog";
 
 /** Every source file that may send an event: the editor and the sdk, tests left out. */
 const sourceByPath = {

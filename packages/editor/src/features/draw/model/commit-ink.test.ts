@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { recordHostEvents } from "@/shared/analytics/testing/record-host-events";
+import { recordHostEvents } from "@/shared/events/testing/record-host-events";
 import { DEFAULT_DRAW_SETTINGS } from "../config/draw-config";
 import { buildInkFields } from "./build-stroke";
 import { commitInk, eraseInk, restyleInk } from "./commit-ink";

@@ -1,5 +1,5 @@
 import type { CommitChange } from "@/entities/document/model/commit-change";
-import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/analytics/event-catalog";
+import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import type { DateFormat } from "../config/date-format";
 import { insertDateChange, type InsertDatePayload } from "./sign-date-change";
 

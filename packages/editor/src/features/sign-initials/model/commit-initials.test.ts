@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { SignatureDrawing } from "@editor/document/model/primitive";
-import { recordHostEvents } from "@/shared/analytics/testing/record-host-events";
+import { recordHostEvents } from "@/shared/events/testing/record-host-events";
 import { commitInitials } from "./commit-initials";
 import { insertInitialsChange } from "./initials-change";
 

@@ -1,7 +1,7 @@
 import type { ShapeKind, ShapePatch } from "@editor/document/model/primitive";
 import { isClosedShape } from "@editor/geometry/shape-path";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
-import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/events/AnalyticsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { restyleShape } from "../model/commit-shape";

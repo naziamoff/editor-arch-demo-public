@@ -1,4 +1,4 @@
-import type { EmitEvent, EventPayload } from "@editor/editor/shared/analytics/define-catalog";
+import type { EmitEvent, EventPayload } from "@editor/editor/shared/events/define-catalog";
 import type { EventsChannel } from "../contract/editor";
 
 interface ChannelOptions {
@@ -30,7 +30,7 @@ export function createEventsChannel({ knownNameList, isDev }: ChannelOptions): O
 
   const emit: EmitEvent = (name, payload) => {
     if (!knownNameSet.has(name)) {
-      const message = `Event "${name}" is not in the catalog: add it to shared/analytics/event-catalog.ts`;
+      const message = `Event "${name}" is not in the catalog: add it to shared/events/event-catalog.ts`;
 
       if (isDev) throw new Error(message);
 

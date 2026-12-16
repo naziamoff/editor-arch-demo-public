@@ -2,7 +2,7 @@ import type { SignatureDrawing } from "@editor/document/model/primitive";
 import type { CommitChange } from "@/entities/document/model/commit-change";
 import type { PlacedBox } from "@/entities/signature/model/place-signature";
 import type { SignatureSource } from "@/entities/signature/model/signature-result";
-import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/analytics/event-catalog";
+import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import { insertSignatureChange } from "./signature-change";
 
 /** A signature is placed this tall, in page units (points). */

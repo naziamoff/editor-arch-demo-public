@@ -1,7 +1,7 @@
 import type { SignatureDrawing } from "@editor/document/model/primitive";
 import type { CommitChange } from "@/entities/document/model/commit-change";
 import type { PlacedBox } from "@/entities/signature/model/place-signature";
-import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/analytics/event-catalog";
+import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import { insertInitialsChange } from "./initials-change";
 
 /** Initials are placed this tall, in page units (points): smaller than a signature. */

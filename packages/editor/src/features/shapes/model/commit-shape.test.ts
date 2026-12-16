@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { recordHostEvents } from "@/shared/analytics/testing/record-host-events";
+import { recordHostEvents } from "@/shared/events/testing/record-host-events";
 import { DEFAULT_SHAPE_SETTINGS } from "../config/shape-config";
 import { buildShapeFields } from "./build-shape";
 import { commitShape, restyleShape } from "./commit-shape";

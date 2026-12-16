@@ -1,5 +1,5 @@
 import type { CommitChange } from "@/entities/document/model/commit-change";
-import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/analytics/event-catalog";
+import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import { addTextChange, type AddTextPayload } from "./add-text-change";
 import { editOwnTextChange, type EditOwnTextPayload } from "./edit-own-text-change";
 

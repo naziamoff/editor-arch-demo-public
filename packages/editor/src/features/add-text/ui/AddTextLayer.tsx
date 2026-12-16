@@ -9,8 +9,8 @@ import { useActivatedObject } from "@/entities/selection/ui/use-activated-object
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
-import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
-import { EDITOR_EVENTS } from "@/shared/analytics/event-catalog";
+import { useNotifyHostAboutEvent } from "@/shared/events/AnalyticsProvider";
+import { EDITOR_EVENTS } from "@/shared/events/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
 import { useText } from "@/shared/i18n/use-text";

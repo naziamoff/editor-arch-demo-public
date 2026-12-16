@@ -5,7 +5,7 @@ import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { rotatePageObject, rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import { useScale } from "@/entities/viewport/ui/use-scale";
-import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/events/AnalyticsProvider";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
 import { pointerAngle, rotationAt } from "../model/rotation-angle";
 import { rotateObject } from "../model/rotate-object";

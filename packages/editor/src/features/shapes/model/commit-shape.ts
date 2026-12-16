@@ -1,6 +1,6 @@
 import type { ShapePatch } from "@editor/document/model/primitive";
 import type { CommitChange } from "@/entities/document/model/commit-change";
-import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/analytics/event-catalog";
+import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import { insertShapeChange, restyleShapeChange, type InsertShapePayload, type RestyleShapePayload } from "./shape-changes";
 
 interface CommitShapeDeps {
