@@ -10,7 +10,7 @@ interface ChannelOptions {
 interface OwnedEventsChannel {
   /** The editor's event sink: an event goes to every listener subscribed to its name, or nowhere. */
   emit: EmitEvent;
-  /** What the host gets on the handle. */
+  /** What the host gets on the editor instance. */
   events: EditorEvents;
   /** Drops every listener and stops delivering: nothing reaches the host after the editor is destroyed. */
   close(): void;
@@ -19,7 +19,7 @@ interface OwnedEventsChannel {
 type Listener = (payload: EventPayload) => void;
 
 /**
- * One editor instance's events. The host subscribes on the handle whenever and wherever it wants, as many listeners
+ * One editor instance's events. The host subscribes on the editor instance whenever and wherever it wants, as many listeners
  * per event as it likes. A listener that throws never breaks the editor or the other listeners: the error is logged
  * and that listener misses the event.
  */

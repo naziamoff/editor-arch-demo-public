@@ -3,7 +3,7 @@ import {
   EditorError,
   editorEventCatalog,
   mountEditor,
-  type EditorHandle,
+  type EditorInstance,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
 import { createJournal } from "./journal/journal";
@@ -58,11 +58,11 @@ function track(name: string, props: Record<string, unknown> = {}): void {
 
 /**
  * What the host does with the editor events it wants, under its own names. It subscribes on the mounted editor's
- * `eventsChannel`, so any other part of the host can subscribe on the same handle too. Go to definition on an
+ * `eventsChannel`, so any other part of the host can subscribe on the same instance too. Go to definition on an
  * `EDITOR_EVENTS` name lands on the event in the editor's catalog; a removed event, or a payload field a listener
  * reads that is gone, breaks this function at compile time. `destroy` drops every listener.
  */
-function subscribeAnalytics({ eventsChannel }: EditorHandle): void {
+function subscribeAnalytics({ eventsChannel }: EditorInstance): void {
   eventsChannel.on(EDITOR_EVENTS.document.opened, (payload) => track("pdf_opened", payload));
   eventsChannel.on(EDITOR_EVENTS.document.firstShown, (payload) => track("pdf_first_paint", payload));
   eventsChannel.on(EDITOR_EVENTS.document.exported, (payload) => track("pdf_export_done", payload));
@@ -84,7 +84,7 @@ function subscribeAnalytics({ eventsChannel }: EditorHandle): void {
   eventsChannel.on(EDITOR_EVENTS.object.deleted, (payload) => payload.pageIndex === 0 && track("pdf_object_deleted"));
 }
 
-let editorHandle: EditorHandle | null = null;
+let editorInstance: EditorInstance | null = null;
 // null means "use the bundled demo file".
 let currentFile: File | null = null;
 
@@ -187,7 +187,7 @@ function setMounted(isMounted: boolean): void {
 async function mount(): Promise<void> {
   const file = await resolveCurrentFile();
 
-  editorHandle = mountEditor(container, {
+  editorInstance = mountEditor(container, {
     file,
     locale: localeSelect.value === "en" ? "en" : "uk",
     features: readEnabledFeatureMap(),
@@ -204,14 +204,14 @@ async function mount(): Promise<void> {
     },
   });
   // Right after mount, in the same tick: the editor has sent nothing yet, so `document.opened` is not missed.
-  subscribeAnalytics(editorHandle);
+  subscribeAnalytics(editorInstance);
   setMounted(true);
   journal.host(`редактор змонтовано з файлом ${file.name}`);
 }
 
 function destroyEditor(): void {
-  editorHandle?.destroy();
-  editorHandle = null;
+  editorInstance?.destroy();
+  editorInstance = null;
   journal.host("редактор розмонтовано");
 }
 
@@ -222,7 +222,7 @@ function unmount(): void {
 
 // A new source file only reaches the editor through mount, so swap it in by remounting; the panel stays collapsed.
 async function applyFileChange(): Promise<void> {
-  if (editorHandle === null) {
+  if (editorInstance === null) {
     return;
   }
 
@@ -264,14 +264,14 @@ resetFileButton.addEventListener("click", async () => {
 });
 
 exportButton.addEventListener("click", async () => {
-  if (editorHandle === null) {
+  if (editorInstance === null) {
     return;
   }
 
   let exportedFile: File;
 
   try {
-    exportedFile = await editorHandle.exportDocument();
+    exportedFile = await editorInstance.exportDocument();
   } catch (error) {
     // The host called it, so the failure comes back to it as a rejection with an EditorError, not through onError.
     if (!(error instanceof EditorError)) throw error;

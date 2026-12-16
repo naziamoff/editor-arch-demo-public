@@ -9,7 +9,7 @@ import type { EngineDegradation } from "@editor/engine-contract/engine-degradati
 import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-pdflib/fonts/load-bundled-font";
 import { createEventsChannel } from "./analytics/create-events-channel";
-import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
+import type { EditorEventCatalogEntry, EditorInstance, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
 import { toEditorError } from "./error-reporting/describe-failure";
 import { withErrorReporting } from "./error-reporting/with-error-reporting";
@@ -29,7 +29,7 @@ async function fileToBytes(file: File): Promise<Uint8Array> {
   return new Uint8Array(buffer);
 }
 
-export function mountEditor(container: HTMLElement, options: EditorOptions): EditorHandle {
+export function mountEditor(container: HTMLElement, options: EditorOptions): EditorInstance {
   const mountedAt = performance.now();
   const eventsChannel = createEventsChannel({
     knownNameList: editorEventCatalog.map((entry) => entry.name),

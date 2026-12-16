@@ -23,7 +23,7 @@ export type EditorEventName = keyof EditorEventMap;
 export type EditorEventListener<TName extends EditorEventName> = (payload: EditorEventMap[TName]) => void;
 
 /**
- * The editor instance's events, on its handle: the host subscribes to the ones it wants, where and when it wants,
+ * The editor instance's events, on the instance itself: the host subscribes to the ones it wants, where and when it wants,
  * `editor.eventsChannel.on(EDITOR_EVENTS.text.added, (payload) => …)`. A misspelled or removed event, or a payload field
  * that is gone, fails to compile in the host.
  */
@@ -90,7 +90,7 @@ export interface EditorOptions {
   onError(report: EditorErrorReport): void;
 }
 
-export interface EditorHandle {
+export interface EditorInstance {
   /** The editor's events: subscribe with `eventsChannel.on`. */
   eventsChannel: EditorEvents;
   /** Rejects with an `EditorError`; not reported through `onError`. */
