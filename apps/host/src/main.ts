@@ -76,6 +76,10 @@ function subscribeToEvents(eventsChannel: EventsChannel): void {
   eventsChannel.on(EDITOR_EVENTS.highlight.areaAdded, (payload) => track("pdf_highlight", { mode: "area", ...payload }));
   eventsChannel.on(EDITOR_EVENTS.shape.added, (payload) => track("pdf_shape_added", { kind: payload.shapeKind }));
   eventsChannel.on(EDITOR_EVENTS.drawing.added, (payload) => track("pdf_drawing_added", { brush: payload.brush }));
+  // How often a document needs letters its fonts lack, by script: a quality metric, not a failure to alert on.
+  eventsChannel.on(EDITOR_EVENTS.text.fontFallback, (payload) =>
+    track("pdf_font_fallback", { font: payload.font, fallback: payload.fallback, scripts: payload.scripts }),
+  );
   eventsChannel.on(EDITOR_EVENTS.history.stepped, (payload) => track(`pdf_${payload.direction}`));
   eventsChannel.on(EDITOR_EVENTS.functional.switched, (payload) => track("pdf_functional_opened", { functional: payload.to }));
   eventsChannel.on(EDITOR_EVENTS.signSignature.committed, (payload) => track("pdf_signed", { source: payload.source }));

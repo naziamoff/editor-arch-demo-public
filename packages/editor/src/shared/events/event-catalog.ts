@@ -37,6 +37,10 @@ export const eventCatalog = defineCatalog({
       when: "ядро прийняло правку тексту; origin: доданого в цій сесії чи того, що вже був у файлі",
       payload: { pageIndex: "number", length: "number", origin: ["added", "file"] },
     },
+    fontFallback: {
+      when: "ядро прийняло зміну, але частину літер тексту поставлено стандартним шрифтом, бо в шрифті тексту їх немає; раз на шрифт за сесію. font — шрифт тексту, fallback — яким замінено, scripts — писемності через кому",
+      payload: { pageIndex: "number", font: "string", fallback: "string", scripts: "string" },
+    },
   },
   highlight: {
     textAdded: {

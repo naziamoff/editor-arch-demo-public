@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { ChangeKind } from "@editor/document/model/change-kind";
 import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
 import type { DocumentPrimitive } from "@editor/document/model/primitive";
+import type { NotifyHostAboutEvent } from "@editor/editor/shared/events/event-catalog";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import { readPageContent } from "@editor/engine-pdflib/content-stream-io";
@@ -13,6 +14,7 @@ import type { EditorErrorReport } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
 import { describeFailure } from "./error-reporting/describe-failure";
 import { withErrorReporting } from "./error-reporting/with-error-reporting";
+import { withDegradationEvents } from "./events/with-degradation-events";
 
 // The core keeps the document and its history; the writer only sets text and paints. These check the two together,
 // as the sdk wires them, on the bundled sample: three pages, each with one 20 pt run "Sample page N".
@@ -272,7 +274,7 @@ async function subsetFontPdf(): Promise<Uint8Array> {
 }
 
 describe("a page the writer rebuilds worse than asked", () => {
-  it("reaches the host once as a warning under the change that caused it, and the change is kept", async () => {
+  it("reaches the host once as an event after the change that caused it, not as a failure, and the change is kept", async () => {
     const bytes = await subsetFontPdf();
     const source: PdfSource = {
       rawBytes: bytes,
@@ -292,22 +294,23 @@ describe("a page the writer rebuilds worse than asked", () => {
       now: () => 0,
       context: () => ({ document: { byteLength: bytes.byteLength } }),
     });
+    const eventList: [string, unknown][] = [];
+    const notifyHostAboutEvent: NotifyHostAboutEvent = (name, payload) => eventList.push([name, payload]);
     const degradationList: EngineDegradation[] = [];
     const writer = await openPdflibWriter({ bytes, source, onDegraded: (degradation) => degradationList.push(degradation) });
-    const session = withErrorReporting(createDocumentSession({ writer, source }), reporter, degradationList);
+    const session = withErrorReporting(
+      withDegradationEvents(createDocumentSession({ writer, source }), degradationList, notifyHostAboutEvent),
+      reporter,
+    );
     const objectId = session.getSnapshot().pageById["page-1"]?.objectList[0]?.id ?? "";
 
     await session.applyChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Hello Quinn" }]);
     await session.applyChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Hello Quinny" }]);
 
-    expect(reportList).toMatchObject([
-      {
-        operation: "change.apply",
-        severity: "warning",
-        code: "font-fallback",
-        facts: { changeType: "apply-list", font: "Lato-Regular", fallback: "Helvetica", pageIndex: 0 },
-      },
+    expect(reportList).toEqual([]);
+    expect(eventList).toEqual([
+      ["text.fontFallback", { pageIndex: 0, font: "Lato-Regular", fallback: "Helvetica", scripts: "latin" }],
     ]);
-    expect(JSON.stringify(reportList)).not.toContain("Quinn");
+    expect(JSON.stringify(eventList)).not.toContain("Quinn");
   });
 });

@@ -1,4 +1,3 @@
-import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { SafeFacts } from "@editor/engine-contract/fault";
 import {
   editorOperationCatalog,
@@ -15,12 +14,6 @@ const BREADCRUMB_LIMIT = 10;
 
 export interface ErrorReporter {
   reportError: ReportError;
-  /**
-   * Reports something an operation that succeeded did worse than asked, as a `warning`. Called once the operation is
-   * known to have succeeded: a degradation of a change that was then rolled back did not happen. Sent once per code
-   * and font for the instance: the same face falls back on every rebuild of the page, and once says it.
-   */
-  reportWarning(degradation: EngineDegradation, occurrence: { operation: EditorOperation; facts?: SafeFacts }): void;
   /** Notes an operation that succeeded, for the breadcrumbs of a later report. */
   recordSuccess(operation: Breadcrumb["operation"], facts?: Breadcrumb["facts"]): void;
   /**
@@ -48,7 +41,6 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
   const reportedSet = new WeakSet<object>();
   const breadcrumbList: Breadcrumb[] = [];
   let isStopped = false;
-  const sentWarningSet = new Set<string>();
 
   const record = (breadcrumb: Breadcrumb) => {
     breadcrumbList.push(breadcrumb);
@@ -58,7 +50,7 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
 
   /** Builds the report of `source` and hands it to the host; returns the root code, for the breadcrumb. */
   const send = (source: unknown, operation: EditorOperation, severity: ErrorSeverity, facts: SafeFacts): EditorFaultCode => {
-    const error = describeFailure(source, `${operation} ${severity === "warning" ? "degraded" : "failed"}`);
+    const error = describeFailure(source, `${operation} failed`);
     const report: EditorErrorReport = {
       operation,
       severity,
@@ -92,16 +84,6 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
       const code = send(error, operation, editorOperationCatalog[operation], facts);
 
       record({ operation, ok: false, code, facts, msSinceMount: now() });
-    },
-    reportWarning: ({ code, facts: degradationFacts }, { operation, facts = {} }) => {
-      const key = `${code}|${String(degradationFacts.font ?? "")}`;
-
-      if (isStopped || sentWarningSet.has(key)) return;
-
-      sentWarningSet.add(key);
-
-      // Nothing was thrown: the degradation reads as a chain of one link of the engine's.
-      send({ fault: { layer: "engine", code, facts: degradationFacts } }, operation, "warning", facts);
     },
     recordSuccess: (operation, facts = {}) => record({ operation, ok: true, facts, msSinceMount: now() }),
     stop: () => {

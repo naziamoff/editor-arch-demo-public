@@ -48,8 +48,8 @@ export interface Breadcrumb {
 }
 
 /**
- * A failure the editor caught: the user's action did not happen, or the editor could not start. Or, as a `warning`,
- * an action that happened worse than asked. Says what (`operation`) and why (`code`, `error.chain`), never with text
+ * A failure the editor caught: the user's action did not happen, or the editor could not start. An action that
+ * happened worse than asked is not one: it comes as an event (`text.fontFallback`). Says what (`operation`) and why (`code`, `error.chain`), never with text
  * from the document except in foreign links of `error.chain`.
  * Failures of calls the host makes itself (`exportDocument`, headless) are not reported here: the call rejects with
  * an `EditorError` that carries the same `code`, `facts` and `chain`.
@@ -63,7 +63,7 @@ export interface EditorErrorReport {
   operation: EditorOperation;
   /**
    * A failure takes the operation's: `fatal` the editor cannot be used, `error` one action failed and the editor
-   * still works. `warning`: the action happened, worse than asked (a degradation, e.g. `font-fallback`).
+   * still works.
    */
   severity: ErrorSeverity;
   /** Why: the root cause, the same as `error.code`. */
@@ -76,7 +76,7 @@ export interface EditorErrorReport {
   document: { byteLength: number; pageCount?: number };
   /**
    * For the host's monitoring, `captureException(report.error)`. Its message reads
-   * `"change.apply failed: font-unavailable"` (`"… degraded: …"` for a warning); `chain` is the cause chain as data,
+   * `"change.apply failed: font-unavailable"`; `chain` is the cause chain as data,
    * and `cause` the same chain as errors, each with its original stack.
    */
   error: EditorError;

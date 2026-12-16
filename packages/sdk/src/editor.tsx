@@ -13,6 +13,7 @@ import type { EditorEventCatalogEntry, EditorInstance, EditorOptions } from "./c
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
 import { toEditorError } from "./error-reporting/describe-failure";
 import { withErrorReporting } from "./error-reporting/with-error-reporting";
+import { withDegradationEvents } from "./events/with-degradation-events";
 
 export type * from "./contract/editor";
 export { EditorError } from "./error-reporting/describe-failure";
@@ -49,7 +50,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     }),
   });
   const { reportError } = reporter;
-  // What the writer did worse than asked, until the operation it came with settles (see `withErrorReporting`).
+  // What the writer did worse than asked, until the change it came with settles (see `withDegradationEvents`).
   const degradationList: EngineDegradation[] = [];
   // A throw outside every feature's boundary takes the whole tree down: the host must hear of it, not only a
   // blank area. React no longer logs it itself once this is set; the host's onError does.
@@ -118,7 +119,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
 
     root.render(
       <EditorApp
-        session={withErrorReporting(session, reporter, degradationList)}
+        session={withErrorReporting(withDegradationEvents(session, degradationList, notifyHostAboutEvent), reporter)}
         renderPage={renderPage}
         locale={options.locale}
         enabledFeatureMap={options.features ?? {}}

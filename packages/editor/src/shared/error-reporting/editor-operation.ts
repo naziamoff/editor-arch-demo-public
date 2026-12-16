@@ -25,13 +25,13 @@ export const editorOperationCatalog = {
   "document.recover": "error",
   // An action failed and nothing below it reported why.
   "action.unhandled": "error",
-} as const satisfies Record<string, Exclude<ErrorSeverity, "warning">>;
+} as const satisfies Record<string, ErrorSeverity>;
 
 /**
- * Two questions, in order. Did the action happen? No: a failure, as bad as its operation says (`fatal` or `error`).
- * Yes, but worse than asked, e.g. letters set in a standard face (a degradation): `warning`, whatever the operation.
+ * How bad a failure is, from its operation. An action that happened, only worse than asked (letters set in a
+ * standard face), is not a failure: it reaches the host as an event, not as a report.
  */
-export type ErrorSeverity = "fatal" | "error" | "warning";
+export type ErrorSeverity = "fatal" | "error";
 
 export type EditorOperation = keyof typeof editorOperationCatalog;
 
