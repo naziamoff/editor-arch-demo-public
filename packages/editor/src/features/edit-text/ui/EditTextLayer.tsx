@@ -5,7 +5,7 @@ import { useCommitChange } from "@/entities/document/ui/use-commit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useActivatedObject } from "@/entities/selection/ui/use-activated-object";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
 import { EDITOR_EVENTS } from "@/shared/analytics/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
@@ -29,7 +29,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
   const commitChange = useCommitChange();
   const [committingList, holdUntilPainted] = usePendingList<CommittingEdit>();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const text = useText();
   const activatedObject = useActivatedObject();
   const processedActivationRef = useRef<typeof activatedObject>(null);
@@ -77,8 +77,8 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
       },
       activatedTextObject.text,
     );
-    track(EDITOR_EVENTS.text.editStarted, { pageIndex, origin: "file" });
-  }, [activatedObject, activatedTextObject, activatedBounds, pageId, pageIndex, editTextStore, track]);
+    notifyHostAboutEvent(EDITOR_EVENTS.text.editStarted, { pageIndex, origin: "file" });
+  }, [activatedObject, activatedTextObject, activatedBounds, pageId, pageIndex, editTextStore, notifyHostAboutEvent]);
 
   const pageWidth = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.width ?? 0);
 
@@ -101,7 +101,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
     holdUntilPainted(
       { target: currentTarget, text: currentDraft },
       commitTextEdit(
-        { commitChange, track },
+        { commitChange, notifyHostAboutEvent },
         { pageId: currentTarget.pageId, objectId: currentTarget.objectId, text: trimmed },
         pageIndex,
       ),

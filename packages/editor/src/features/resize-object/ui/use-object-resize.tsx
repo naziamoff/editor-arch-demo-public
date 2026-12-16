@@ -7,7 +7,7 @@ import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { resizePageObject } from "@/entities/page-object/model/resize-page-object";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import { useScale } from "@/entities/viewport/ui/use-scale";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
 import { handleListFor, resizeTurnedFrame, type ResizeHandle } from "../model/resize-frame";
 import { resizeObject } from "../model/resize-object";
@@ -23,7 +23,7 @@ function isSameFrame(a: ObjectFrame, b: ObjectFrame): boolean {
  */
 export function useObjectResize({ pageId, pageObject, isSelected }: ObjectInteractionOptions): ObjectInteraction {
   const commitChange = useCommitChange();
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const pageIndex = usePageIndex(pageId);
   const scale = useScale();
   const bounds = useObjectBounds(pageId, pageObject.id);
@@ -80,7 +80,7 @@ export function useObjectResize({ pageId, pageObject, isSelected }: ObjectIntera
         if (displayFrameRef.current === dropFrame) showFrame(null);
       };
 
-      resizeObject({ commitChange, track }, { pageId, objectId: pageObject.id, frame: dropFrame }, pageIndex).then(release, release);
+      resizeObject({ commitChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, frame: dropFrame }, pageIndex).then(release, release);
     };
 
     window.addEventListener("mousemove", handleMove);

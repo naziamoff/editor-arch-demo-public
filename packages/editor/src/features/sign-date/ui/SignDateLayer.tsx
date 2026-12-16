@@ -4,7 +4,7 @@ import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
 import { useLocale } from "@/shared/i18n/TextProvider";
@@ -33,7 +33,7 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
   const settings = useSignDateSettings();
   const applyChange = useApplyChange();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const scale = useScale();
   const locale = useLocale();
   const today = useToday();
@@ -63,7 +63,7 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     holdUntilPainted(
       placed,
-      commitDate({ commitChange: applyChange, track }, { pageId, ...placed }, { pageIndex, format: settings.format }),
+      commitDate({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, ...placed }, { pageIndex, format: settings.format }),
     );
   };
 

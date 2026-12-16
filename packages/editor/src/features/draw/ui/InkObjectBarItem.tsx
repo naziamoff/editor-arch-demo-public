@@ -1,7 +1,7 @@
 import type { InkPatch } from "@editor/document/model/primitive";
 import { ColorField } from "@editor/ui-kit/ColorField";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { useText } from "@/shared/i18n/use-text";
@@ -12,7 +12,7 @@ import { InkSizeControls } from "./InkStyleControls";
 /** The selected drawing's colour, thickness and opacity: each change is one undo step. The brush stays. */
 export function InkObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   const applyChange = useApplyChange();
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const pickerText = useColorPickerText();
   const text = useText();
@@ -22,7 +22,9 @@ export function InkObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   }
 
   const restyle = (patch: InkPatch) =>
-    fireAndForget(() => restyleInk({ commitChange: applyChange, track }, { pageId, objectId: pageObject.id, patch }));
+    fireAndForget(() =>
+      restyleInk({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, patch }),
+    );
 
   return (
     <>

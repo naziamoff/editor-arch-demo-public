@@ -5,7 +5,7 @@ import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { rotatePageObject, rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import { useScale } from "@/entities/viewport/ui/use-scale";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
 import { pointerAngle, rotationAt } from "../model/rotation-angle";
 import { rotateObject } from "../model/rotate-object";
@@ -17,7 +17,7 @@ import { RotateHandle } from "./RotateHandle";
  */
 export function useObjectRotate({ pageId, pageObject, isSelected }: ObjectInteractionOptions): ObjectInteraction {
   const commitChange = useCommitChange();
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const pageIndex = usePageIndex(pageId);
   const scale = useScale();
   const bounds = useObjectBounds(pageId, pageObject.id);
@@ -75,7 +75,7 @@ export function useObjectRotate({ pageId, pageObject, isSelected }: ObjectIntera
         if (dropIdRef.current === dropId) showRotation(null);
       };
 
-      rotateObject({ commitChange, track }, { pageId, objectId: pageObject.id, rotation }, pageIndex).then(release, release);
+      rotateObject({ commitChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, rotation }, pageIndex).then(release, release);
     };
 
     window.addEventListener("mousemove", handleMove);

@@ -9,7 +9,7 @@ import { useActivatedObject } from "@/entities/selection/ui/use-activated-object
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
-import { useTrack } from "@/shared/analytics/AnalyticsProvider";
+import { useNotifyHostAboutEvent } from "@/shared/analytics/AnalyticsProvider";
 import { EDITOR_EVENTS } from "@/shared/analytics/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
@@ -48,7 +48,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const [committingList, holdUntilPainted] = usePendingList<CommittingText>();
   const { selectObject, activateObject } = useSelectionActions();
   const pageIndex = usePageIndex(pageId);
-  const track = useTrack();
+  const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const text = useText();
   const [draft, setDraft] = useState<AddTextDraft | null>(null);
   const draftRef = useRef<AddTextDraft | null>(null);
@@ -106,8 +106,8 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
       originalBounds: activatedBounds,
     });
     setEditDraftText(activatedOwnText.text);
-    track(EDITOR_EVENTS.text.editStarted, { pageIndex, origin: "added" });
-  }, [activatedObject, activatedOwnText, activatedBounds, pageId, pageIndex, track, isActive, activateTool]);
+    notifyHostAboutEvent(EDITOR_EVENTS.text.editStarted, { pageIndex, origin: "added" });
+  }, [activatedObject, activatedOwnText, activatedBounds, pageId, pageIndex, notifyHostAboutEvent, isActive, activateTool]);
 
   const updateDraft = (nextDraft: AddTextDraft | null) => {
     draftRef.current = nextDraft;
@@ -123,7 +123,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (currentDraft !== null && payload !== null) {
       holdUntilPainted(
         { position: currentDraft.position, fontSize: currentDraft.fontSize, text: currentDraft.text, originalBounds: null },
-        commitNewText({ commitChange, track }, payload, pageIndex),
+        commitNewText({ commitChange, notifyHostAboutEvent }, payload, pageIndex),
       );
     }
 
@@ -147,7 +147,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     holdUntilPainted(
       { position: target.position, fontSize: target.fontSize, text: draftText, originalBounds: target.originalBounds },
       commitOwnTextEdit(
-        { commitChange, track },
+        { commitChange, notifyHostAboutEvent },
         {
           pageId: target.pageId,
           objectId: target.objectId,
@@ -168,7 +168,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   };
 
   const cancelDraft = () => {
-    track(EDITOR_EVENTS.text.draftCancelled, { pageIndex, hadText: (draftRef.current?.text.trim() ?? "") !== "" });
+    notifyHostAboutEvent(EDITOR_EVENTS.text.draftCancelled, { pageIndex, hadText: (draftRef.current?.text.trim() ?? "") !== "" });
     updateDraft(null);
   };
 
