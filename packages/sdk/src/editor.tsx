@@ -17,7 +17,7 @@ import { withErrorReporting } from "./error-reporting/with-error-reporting";
 export type * from "./contract/editor";
 export { EditorError } from "./error-reporting/describe-failure";
 
-/** Every event name, in the catalog's shape: the host subscribes with them, `editor.events.on(EDITOR_EVENTS.text.added, …)`. */
+/** Every event name, in the catalog's shape: the host subscribes with them, `editor.eventsChannel.on(EDITOR_EVENTS.text.added, …)`. */
 export { EDITOR_EVENTS };
 
 /** The catalog as data: every event with its description and payload fields, for a table analysts read. */
@@ -138,7 +138,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
   });
 
   return {
-    events: eventsChannel.events,
+    eventsChannel: eventsChannel.events,
     exportDocument: async () => {
       let bytes: Uint8Array;
       let pageCount: number;

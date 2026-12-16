@@ -58,30 +58,30 @@ function track(name: string, props: Record<string, unknown> = {}): void {
 
 /**
  * What the host does with the editor events it wants, under its own names. It subscribes on the mounted editor's
- * `events`, so any other part of the host can subscribe on the same handle too. Go to definition on an
+ * `eventsChannel`, so any other part of the host can subscribe on the same handle too. Go to definition on an
  * `EDITOR_EVENTS` name lands on the event in the editor's catalog; a removed event, or a payload field a listener
  * reads that is gone, breaks this function at compile time. `destroy` drops every listener.
  */
-function subscribeAnalytics({ events }: EditorHandle): void {
-  events.on(EDITOR_EVENTS.document.opened, (payload) => track("pdf_opened", payload));
-  events.on(EDITOR_EVENTS.document.firstShown, (payload) => track("pdf_first_paint", payload));
-  events.on(EDITOR_EVENTS.document.exported, (payload) => track("pdf_export_done", payload));
-  events.on(EDITOR_EVENTS.text.added, (payload) => track("pdf_text_added", { chars: payload.length, lines: payload.lineCount }));
-  events.on(EDITOR_EVENTS.text.draftCancelled, (payload) => payload.hadText && track("pdf_text_abandoned"));
-  events.on(EDITOR_EVENTS.text.edited, (payload) =>
+function subscribeAnalytics({ eventsChannel }: EditorHandle): void {
+  eventsChannel.on(EDITOR_EVENTS.document.opened, (payload) => track("pdf_opened", payload));
+  eventsChannel.on(EDITOR_EVENTS.document.firstShown, (payload) => track("pdf_first_paint", payload));
+  eventsChannel.on(EDITOR_EVENTS.document.exported, (payload) => track("pdf_export_done", payload));
+  eventsChannel.on(EDITOR_EVENTS.text.added, (payload) => track("pdf_text_added", { chars: payload.length, lines: payload.lineCount }));
+  eventsChannel.on(EDITOR_EVENTS.text.draftCancelled, (payload) => payload.hadText && track("pdf_text_abandoned"));
+  eventsChannel.on(EDITOR_EVENTS.text.edited, (payload) =>
     track(payload.origin === "added" ? "pdf_own_text_edited" : "pdf_text_edited", payload),
   );
-  events.on(EDITOR_EVENTS.highlight.textAdded, (payload) => track("pdf_highlight", { mode: "text", ...payload }));
-  events.on(EDITOR_EVENTS.highlight.areaAdded, (payload) => track("pdf_highlight", { mode: "area", ...payload }));
-  events.on(EDITOR_EVENTS.shape.added, (payload) => track("pdf_shape_added", { kind: payload.shapeKind }));
-  events.on(EDITOR_EVENTS.drawing.added, (payload) => track("pdf_drawing_added", { brush: payload.brush }));
-  events.on(EDITOR_EVENTS.history.stepped, (payload) => track(`pdf_${payload.direction}`));
-  events.on(EDITOR_EVENTS.functional.switched, (payload) => track("pdf_functional_opened", { functional: payload.to }));
-  events.on(EDITOR_EVENTS.signSignature.committed, (payload) => track("pdf_signed", { source: payload.source }));
-  events.on(EDITOR_EVENTS.signInitials.committed, (payload) => track("pdf_initials_added", { all_pages: payload.allPages }));
-  events.on(EDITOR_EVENTS.signDate.committed, (payload) => track("pdf_date_added", { format: payload.format }));
+  eventsChannel.on(EDITOR_EVENTS.highlight.textAdded, (payload) => track("pdf_highlight", { mode: "text", ...payload }));
+  eventsChannel.on(EDITOR_EVENTS.highlight.areaAdded, (payload) => track("pdf_highlight", { mode: "area", ...payload }));
+  eventsChannel.on(EDITOR_EVENTS.shape.added, (payload) => track("pdf_shape_added", { kind: payload.shapeKind }));
+  eventsChannel.on(EDITOR_EVENTS.drawing.added, (payload) => track("pdf_drawing_added", { brush: payload.brush }));
+  eventsChannel.on(EDITOR_EVENTS.history.stepped, (payload) => track(`pdf_${payload.direction}`));
+  eventsChannel.on(EDITOR_EVENTS.functional.switched, (payload) => track("pdf_functional_opened", { functional: payload.to }));
+  eventsChannel.on(EDITOR_EVENTS.signSignature.committed, (payload) => track("pdf_signed", { source: payload.source }));
+  eventsChannel.on(EDITOR_EVENTS.signInitials.committed, (payload) => track("pdf_initials_added", { all_pages: payload.allPages }));
+  eventsChannel.on(EDITOR_EVENTS.signDate.committed, (payload) => track("pdf_date_added", { format: payload.format }));
   // The host keeps deletions only from the first page.
-  events.on(EDITOR_EVENTS.object.deleted, (payload) => payload.pageIndex === 0 && track("pdf_object_deleted"));
+  eventsChannel.on(EDITOR_EVENTS.object.deleted, (payload) => payload.pageIndex === 0 && track("pdf_object_deleted"));
 }
 
 let editorHandle: EditorHandle | null = null;
