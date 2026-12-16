@@ -3,8 +3,8 @@ import {
   EditorError,
   editorEventCatalog,
   mountEditor,
-  type EditorEvents,
   type EditorInstance,
+  type EventsChannel,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
 import { createJournal } from "./journal/journal";
@@ -63,7 +63,7 @@ function track(name: string, props: Record<string, unknown> = {}): void {
  * `EDITOR_EVENTS` name lands on the event in the editor's catalog; a removed event, or a payload field a listener
  * reads that is gone, breaks this function at compile time. `destroy` drops every listener.
  */
-function subscribeToEvents(eventsChannel: EditorEvents): void {
+function subscribeToEvents(eventsChannel: EventsChannel): void {
   eventsChannel.on(EDITOR_EVENTS.document.opened, (payload) => track("pdf_opened", payload));
   eventsChannel.on(EDITOR_EVENTS.document.firstShown, (payload) => track("pdf_first_paint", payload));
   eventsChannel.on(EDITOR_EVENTS.document.exported, (payload) => track("pdf_export_done", payload));

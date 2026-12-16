@@ -27,7 +27,7 @@ export type EditorEventListener<TName extends EditorEventName> = (payload: Edito
  * `editor.eventsChannel.on(EDITOR_EVENTS.text.added, (payload) => …)`. A misspelled or removed event, or a payload field
  * that is gone, fails to compile in the host.
  */
-export interface EditorEvents {
+export interface EventsChannel {
   /**
    * Calls `listener` on every `name` event from now on; returns the function that unsubscribes it. Any number of
    * listeners per event; one that throws breaks neither the editor nor the others. The editor sends nothing during
@@ -92,7 +92,7 @@ export interface EditorOptions {
 
 export interface EditorInstance {
   /** The editor's events: subscribe with `eventsChannel.on`. */
-  eventsChannel: EditorEvents;
+  eventsChannel: EventsChannel;
   /** Rejects with an `EditorError`; not reported through `onError`. */
   exportDocument(): Promise<File>;
   /**
