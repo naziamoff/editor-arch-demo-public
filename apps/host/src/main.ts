@@ -3,14 +3,13 @@ import {
   EditorError,
   editorEventCatalog,
   mountEditor,
-  type EditorEvents,
+  type EditorInstance,
+  type EventsChannel,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
 import { createJournal } from "./journal/journal";
 import { printReport } from "./print-report";
 import "./host.scss";
-
-type EditorHandle = ReturnType<typeof mountEditor>;
 
 function getElement<TElement extends HTMLElement>(id: string): TElement {
   const element = document.getElementById(id);
@@ -59,31 +58,34 @@ function track(name: string, props: Record<string, unknown> = {}): void {
 }
 
 /**
- * What the host does with each editor event it wants, under its own names, keyed by `EDITOR_EVENTS`: go to definition
- * on a key lands on the event in the editor's catalog. An event without a key is not sent; a removed event, or a payload
- * field a handler reads that is gone, breaks this object at compile time.
+ * What the host does with the editor events it wants, under its own names. It gets the mounted editor's
+ * `eventsChannel`; any other part of the host can subscribe on the same channel too. Go to definition on an
+ * `EDITOR_EVENTS` name lands on the event in the editor's catalog; a removed event, or a payload field a listener
+ * reads that is gone, breaks this function at compile time. `destroy` drops every listener.
  */
-const events: EditorEvents = {
-  [EDITOR_EVENTS.document.opened]: (payload) => track("pdf_opened", payload),
-  [EDITOR_EVENTS.document.firstShown]: (payload) => track("pdf_first_paint", payload),
-  [EDITOR_EVENTS.document.exported]: (payload) => track("pdf_export_done", payload),
-  [EDITOR_EVENTS.text.added]: (payload) => track("pdf_text_added", { chars: payload.length, lines: payload.lineCount }),
-  [EDITOR_EVENTS.text.draftCancelled]: (payload) => payload.hadText && track("pdf_text_abandoned"),
-  [EDITOR_EVENTS.text.edited]: (payload) => track(payload.origin === "added" ? "pdf_own_text_edited" : "pdf_text_edited", payload),
-  [EDITOR_EVENTS.highlight.textAdded]: (payload) => track("pdf_highlight", { mode: "text", ...payload }),
-  [EDITOR_EVENTS.highlight.areaAdded]: (payload) => track("pdf_highlight", { mode: "area", ...payload }),
-  [EDITOR_EVENTS.shape.added]: (payload) => track("pdf_shape_added", { kind: payload.shapeKind }),
-  [EDITOR_EVENTS.drawing.added]: (payload) => track("pdf_drawing_added", { brush: payload.brush }),
-  [EDITOR_EVENTS.history.stepped]: (payload) => track(`pdf_${payload.direction}`),
-  [EDITOR_EVENTS.functional.switched]: (payload) => track("pdf_functional_opened", { functional: payload.to }),
-  [EDITOR_EVENTS.signSignature.committed]: (payload) => track("pdf_signed", { source: payload.source }),
-  [EDITOR_EVENTS.signInitials.committed]: (payload) => track("pdf_initials_added", { all_pages: payload.allPages }),
-  [EDITOR_EVENTS.signDate.committed]: (payload) => track("pdf_date_added", { format: payload.format }),
+function subscribeToEvents(eventsChannel: EventsChannel): void {
+  eventsChannel.on(EDITOR_EVENTS.document.opened, (payload) => track("pdf_opened", payload));
+  eventsChannel.on(EDITOR_EVENTS.document.firstShown, (payload) => track("pdf_first_paint", payload));
+  eventsChannel.on(EDITOR_EVENTS.document.exported, (payload) => track("pdf_export_done", payload));
+  eventsChannel.on(EDITOR_EVENTS.text.added, (payload) => track("pdf_text_added", { chars: payload.length, lines: payload.lineCount }));
+  eventsChannel.on(EDITOR_EVENTS.text.draftCancelled, (payload) => payload.hadText && track("pdf_text_abandoned"));
+  eventsChannel.on(EDITOR_EVENTS.text.edited, (payload) =>
+    track(payload.origin === "added" ? "pdf_own_text_edited" : "pdf_text_edited", payload),
+  );
+  eventsChannel.on(EDITOR_EVENTS.highlight.textAdded, (payload) => track("pdf_highlight", { mode: "text", ...payload }));
+  eventsChannel.on(EDITOR_EVENTS.highlight.areaAdded, (payload) => track("pdf_highlight", { mode: "area", ...payload }));
+  eventsChannel.on(EDITOR_EVENTS.shape.added, (payload) => track("pdf_shape_added", { kind: payload.shapeKind }));
+  eventsChannel.on(EDITOR_EVENTS.drawing.added, (payload) => track("pdf_drawing_added", { brush: payload.brush }));
+  eventsChannel.on(EDITOR_EVENTS.history.stepped, (payload) => track(`pdf_${payload.direction}`));
+  eventsChannel.on(EDITOR_EVENTS.functional.switched, (payload) => track("pdf_functional_opened", { functional: payload.to }));
+  eventsChannel.on(EDITOR_EVENTS.signSignature.committed, (payload) => track("pdf_signed", { source: payload.source }));
+  eventsChannel.on(EDITOR_EVENTS.signInitials.committed, (payload) => track("pdf_initials_added", { all_pages: payload.allPages }));
+  eventsChannel.on(EDITOR_EVENTS.signDate.committed, (payload) => track("pdf_date_added", { format: payload.format }));
   // The host keeps deletions only from the first page.
-  [EDITOR_EVENTS.object.deleted]: (payload) => payload.pageIndex === 0 && track("pdf_object_deleted"),
-};
+  eventsChannel.on(EDITOR_EVENTS.object.deleted, (payload) => payload.pageIndex === 0 && track("pdf_object_deleted"));
+}
 
-let editorHandle: EditorHandle | null = null;
+let editorInstance: EditorInstance | null = null;
 // null means "use the bundled demo file".
 let currentFile: File | null = null;
 
@@ -186,11 +188,10 @@ function setMounted(isMounted: boolean): void {
 async function mount(): Promise<void> {
   const file = await resolveCurrentFile();
 
-  editorHandle = mountEditor(container, {
+  editorInstance = mountEditor(container, {
     file,
     locale: localeSelect.value === "en" ? "en" : "uk",
     features: readEnabledFeatureMap(),
-    events,
     // A real host forwards it to its monitoring, e.g. Sentry:
     //   report.breadcrumbs.forEach(({ operation, ok, facts }) =>
     //     Sentry.addBreadcrumb({ category: "editor", message: operation, level: ok ? "info" : "error", data: facts }));
@@ -203,13 +204,15 @@ async function mount(): Promise<void> {
       printReport(report);
     },
   });
+  // Right after mount, in the same tick: the editor has sent nothing yet, so `document.opened` is not missed.
+  subscribeToEvents(editorInstance.eventsChannel);
   setMounted(true);
   journal.host(`редактор змонтовано з файлом ${file.name}`);
 }
 
 function destroyEditor(): void {
-  editorHandle?.destroy();
-  editorHandle = null;
+  editorInstance?.destroy();
+  editorInstance = null;
   journal.host("редактор розмонтовано");
 }
 
@@ -220,7 +223,7 @@ function unmount(): void {
 
 // A new source file only reaches the editor through mount, so swap it in by remounting; the panel stays collapsed.
 async function applyFileChange(): Promise<void> {
-  if (editorHandle === null) {
+  if (editorInstance === null) {
     return;
   }
 
@@ -262,14 +265,14 @@ resetFileButton.addEventListener("click", async () => {
 });
 
 exportButton.addEventListener("click", async () => {
-  if (editorHandle === null) {
+  if (editorInstance === null) {
     return;
   }
 
   let exportedFile: File;
 
   try {
-    exportedFile = await editorHandle.exportDocument();
+    exportedFile = await editorInstance.exportDocument();
   } catch (error) {
     // The host called it, so the failure comes back to it as a rejection with an EditorError, not through onError.
     if (!(error instanceof EditorError)) throw error;

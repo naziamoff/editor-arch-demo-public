@@ -15,12 +15,20 @@ interface CommitInkDeps {
   notifyHostAboutEvent: NotifyHostAboutEvent;
 }
 
-export async function commitInk({ commitChange, notifyHostAboutEvent }: CommitInkDeps, payload: InsertInkPayload, pageIndex: number) {
+export async function commitInk(
+  { commitChange, notifyHostAboutEvent }: CommitInkDeps,
+  payload: InsertInkPayload,
+  pageIndex: number,
+) {
   await commitChange(insertInkChange, payload);
   notifyHostAboutEvent(EDITOR_EVENTS.drawing.added, { pageIndex, brush: payload.ink.brush });
 }
 
-export async function eraseInk({ commitChange, notifyHostAboutEvent }: CommitInkDeps, target: InkTarget, pageIndex: number) {
+export async function eraseInk(
+  { commitChange, notifyHostAboutEvent }: CommitInkDeps,
+  target: InkTarget,
+  pageIndex: number,
+) {
   await commitChange(eraseInkChange, target);
   notifyHostAboutEvent(EDITOR_EVENTS.drawing.erased, { pageIndex });
 }

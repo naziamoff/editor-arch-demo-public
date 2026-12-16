@@ -10,7 +10,10 @@ interface StepHistoryDeps {
 }
 
 /** Undoes or redoes one change; the event goes out only once the core has done it. */
-export async function stepHistory({ step, canStep, notifyHostAboutEvent }: StepHistoryDeps, direction: HistoryDirection) {
+export async function stepHistory(
+  { step, canStep, notifyHostAboutEvent }: StepHistoryDeps,
+  direction: HistoryDirection,
+) {
   if (!canStep) return;
 
   await step();

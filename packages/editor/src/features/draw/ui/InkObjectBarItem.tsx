@@ -22,7 +22,9 @@ export function InkObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   }
 
   const restyle = (patch: InkPatch) =>
-    fireAndForget(() => restyleInk({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, patch }));
+    fireAndForget(() =>
+      restyleInk({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, patch }),
+    );
 
   return (
     <>

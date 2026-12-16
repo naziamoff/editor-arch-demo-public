@@ -21,7 +21,7 @@ it("puts initials on every page in one change: one undo step takes them all away
   ]);
 });
 
-it("commits once and tells the host whether every page got the initials", async () => {
+it("commits once and tracks whether every page got the initials", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
   const committed: unknown[] = [];
 
@@ -35,7 +35,7 @@ it("commits once and tells the host whether every page got the initials", async 
   expect(eventList).toEqual([{ name: "signInitials.committed", payload: { pageIndex: 1, allPages: true } }]);
 });
 
-it("tells the host nothing when the core refused the initials", async () => {
+it("tracks nothing when the core refused the initials", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
   await expect(

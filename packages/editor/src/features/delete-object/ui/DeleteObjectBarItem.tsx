@@ -24,7 +24,9 @@ export function DeleteObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) 
 
   const deleteSelectedObject = useCallback(() => {
     clearSelection();
-    fireAndForget(() => deleteObject({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId }, pageIndex));
+    fireAndForget(() =>
+      deleteObject({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId }, pageIndex),
+    );
   }, [clearSelection, applyChange, notifyHostAboutEvent, pageId, objectId, pageIndex]);
 
   useEffect(() => {

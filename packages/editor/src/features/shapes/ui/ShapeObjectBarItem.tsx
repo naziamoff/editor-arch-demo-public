@@ -21,7 +21,9 @@ export function ShapeObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   }
 
   const restyle = (patch: ShapePatch) =>
-    fireAndForget(() => restyleShape({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, patch }));
+    fireAndForget(() =>
+      restyleShape({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, patch }),
+    );
 
   return (
     <>

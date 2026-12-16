@@ -13,7 +13,7 @@ it("places the signature as one mark: one undo step", () => {
   ]);
 });
 
-it("tells the host about how the signature was made once the core accepted it", async () => {
+it("tracks how the signature was made once the core accepted it", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
   const committed: unknown[] = [];
 
@@ -27,7 +27,7 @@ it("tells the host about how the signature was made once the core accepted it", 
   expect(eventList).toEqual([{ name: "signSignature.committed", payload: { pageIndex: 0, source: "type" } }]);
 });
 
-it("tells the host nothing when the core refused the signature", async () => {
+it("tracks nothing when the core refused the signature", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
   await expect(

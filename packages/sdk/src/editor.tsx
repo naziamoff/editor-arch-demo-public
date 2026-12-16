@@ -8,8 +8,8 @@ import { createPdfjsReader } from "@editor/engine-pdfjs/create-pdfjs-reader";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-pdflib/fonts/load-bundled-font";
-import { createEventRouter } from "./events/create-event-router";
-import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
+import { createEventsChannel } from "./events/create-events-channel";
+import type { EditorEventCatalogEntry, EditorInstance, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
 import { toEditorError } from "./error-reporting/describe-failure";
 import { withErrorReporting } from "./error-reporting/with-error-reporting";
@@ -17,7 +17,7 @@ import { withErrorReporting } from "./error-reporting/with-error-reporting";
 export type * from "./contract/editor";
 export { EditorError } from "./error-reporting/describe-failure";
 
-/** Every event name, in the catalog's shape: the host keys its handlers with them, `[EDITOR_EVENTS.text.added]: …`. */
+/** Every event name, in the catalog's shape: the host subscribes with them, `editor.eventsChannel.on(EDITOR_EVENTS.text.added, …)`. */
 export { EDITOR_EVENTS };
 
 /** The catalog as data: every event with its description and payload fields, for a table analysts read. */
@@ -29,13 +29,13 @@ async function fileToBytes(file: File): Promise<Uint8Array> {
   return new Uint8Array(buffer);
 }
 
-export function mountEditor(container: HTMLElement, options: EditorOptions): EditorHandle {
+export function mountEditor(container: HTMLElement, options: EditorOptions): EditorInstance {
   const mountedAt = performance.now();
-  const emitEvent = createEventRouter(options.events, {
+  const eventsChannel = createEventsChannel({
     knownNameList: editorEventCatalog.map((entry) => entry.name),
     isDev: import.meta.env.DEV,
   });
-  const notifyHostAboutEvent: NotifyHostAboutEvent = emitEvent;
+  const notifyHostAboutEvent: NotifyHostAboutEvent = eventsChannel.emit;
   // Set once the file has opened: the page count a report carries follows the document as it changes.
   let openSession: DocumentSession | null = null;
   const reporter = createErrorReporter({
@@ -110,7 +110,9 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
 
       if (!isFirstPageShown) {
         isFirstPageShown = true;
-        notifyHostAboutEvent(EDITOR_EVENTS.document.firstShown, { msSinceMount: Math.round(performance.now() - mountedAt) });
+        notifyHostAboutEvent(EDITOR_EVENTS.document.firstShown, {
+          msSinceMount: Math.round(performance.now() - mountedAt),
+        });
       }
     };
 
@@ -138,6 +140,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
   });
 
   return {
+    eventsChannel: eventsChannel.events,
     exportDocument: async () => {
       let bytes: Uint8Array;
       let pageCount: number;
@@ -162,6 +165,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
       isDestroyed = true;
       // First: closing the session and the reader below may fail what is still running, and that is not a bug.
       reporter.stop();
+      eventsChannel.close();
       root.unmount();
       void bootstrapPromise.then(
         ({ session, reader }) => {

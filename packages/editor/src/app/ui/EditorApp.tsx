@@ -32,13 +32,20 @@ interface EditorAppProps {
   renderPage: RenderPage;
   locale: Locale;
   enabledFeatureMap: EnabledFeatureMap;
-  /** Receives every event a feature sent to the host, under its full name. */
+  /** Receives every event a feature notified the host about, under its full name. */
   notifyHostAboutEvent: NotifyHostAboutEvent;
   /** Receives every failure the editor caught; the sdk turns it into the host's report. */
   reportError: ReportError;
 }
 
-export function EditorApp({ session, renderPage, locale, enabledFeatureMap, notifyHostAboutEvent, reportError }: EditorAppProps) {
+export function EditorApp({
+  session,
+  renderPage,
+  locale,
+  enabledFeatureMap,
+  notifyHostAboutEvent,
+  reportError,
+}: EditorAppProps) {
   const [toolStore] = useState(createToolStore);
   const [toolPresetStore] = useState(createToolPresetStore);
   const [selectionStore] = useState(createSelectionStore);

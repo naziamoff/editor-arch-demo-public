@@ -9,7 +9,7 @@ const newText = { pageId: "p1", position: { x: 10, y: 20 }, lineList: ["Hello", 
 const ownTextEdit = { ...newText, objectId: "o1", lineList: ["Hi"] };
 
 describe("commitNewText", () => {
-  it("tells the host about the committed text once the core accepted it", async () => {
+  it("tracks the committed text once the core accepted it", async () => {
     const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
     await commitNewText({ commitChange: acceptChange, notifyHostAboutEvent }, newText, 2);
@@ -17,7 +17,7 @@ describe("commitNewText", () => {
     expect(eventList).toEqual([{ name: "text.added", payload: { pageIndex: 2, length: 11, lineCount: 2 } }]);
   });
 
-  it("tells the host nothing when the core refused the change", async () => {
+  it("tracks nothing when the core refused the change", async () => {
     const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
     await expect(commitNewText({ commitChange: rejectChange, notifyHostAboutEvent }, newText, 2)).rejects.toThrow();
@@ -26,7 +26,7 @@ describe("commitNewText", () => {
 });
 
 describe("commitOwnTextEdit", () => {
-  it("tells the host about the edit once the core accepted it", async () => {
+  it("tracks the edit once the core accepted it", async () => {
     const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
     await commitOwnTextEdit({ commitChange: acceptChange, notifyHostAboutEvent }, ownTextEdit, 0);
@@ -34,10 +34,12 @@ describe("commitOwnTextEdit", () => {
     expect(eventList).toEqual([{ name: "text.edited", payload: { pageIndex: 0, length: 2, origin: "added" } }]);
   });
 
-  it("tells the host nothing when the core refused the change", async () => {
+  it("tracks nothing when the core refused the change", async () => {
     const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-    await expect(commitOwnTextEdit({ commitChange: rejectChange, notifyHostAboutEvent }, ownTextEdit, 0)).rejects.toThrow();
+    await expect(
+      commitOwnTextEdit({ commitChange: rejectChange, notifyHostAboutEvent }, ownTextEdit, 0),
+    ).rejects.toThrow();
     expect(eventList).toEqual([]);
   });
 });
