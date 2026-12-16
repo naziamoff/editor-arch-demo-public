@@ -19,11 +19,23 @@ export type EditorEventMap = EventMap;
 
 export type EditorEventName = keyof EditorEventMap;
 
+/** What the host does with one editor event. */
+export type EditorEventListener<TName extends EditorEventName> = (payload: EditorEventMap[TName]) => void;
+
 /**
- * What the host does with each editor event it wants, keyed by the event name. An event without a key is not sent.
- * A misspelled or removed event, or a payload field that is gone, fails to compile in the host.
+ * The editor instance's events, on its handle: the host subscribes to the ones it wants, where and when it wants,
+ * `editor.events.on(EDITOR_EVENTS.text.added, (payload) => …)`. A misspelled or removed event, or a payload field
+ * that is gone, fails to compile in the host.
  */
-export type EditorAnalytics = { [TName in EditorEventName]?: (payload: EditorEventMap[TName]) => void };
+export interface EditorEvents {
+  /**
+   * Calls `listener` on every `name` event from now on; returns the function that unsubscribes it. Any number of
+   * listeners per event; one that throws breaks neither the editor nor the others. The editor sends nothing during
+   * `mountEditor` itself: subscribe right after it and `document.opened` is not missed. `destroy` drops every
+   * listener.
+   */
+  on<TName extends EditorEventName>(name: TName, listener: EditorEventListener<TName>): () => void;
+}
 
 /** One operation the editor did before a failure; the failed one ends the list of the next report. */
 export interface Breadcrumb {
@@ -74,14 +86,18 @@ export interface EditorOptions {
   file: File;
   locale: Locale;
   features?: EnabledFeatureMap;
-  analytics?: EditorAnalytics;
   /** Required: an editor that fails must not fail unnoticed. Called from the moment `mountEditor` is called. */
   onError(report: EditorErrorReport): void;
 }
 
 export interface EditorHandle {
+  /** The editor's events: subscribe with `events.on`. */
+  events: EditorEvents;
   /** Rejects with an `EditorError`; not reported through `onError`. */
   exportDocument(): Promise<File>;
-  /** Unmounts the editor and closes the file. No report reaches `onError` after it, even from an action still running. */
+  /**
+   * Unmounts the editor and closes the file. No report reaches `onError` and no event reaches a listener after it,
+   * even from an action still running.
+   */
   destroy(): void;
 }

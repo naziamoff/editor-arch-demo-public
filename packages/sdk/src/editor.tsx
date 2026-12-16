@@ -8,7 +8,7 @@ import { createPdfjsReader } from "@editor/engine-pdfjs/create-pdfjs-reader";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-pdflib/fonts/load-bundled-font";
-import { createAnalyticsRouter } from "./analytics/create-analytics-router";
+import { createEventChannel } from "./analytics/create-event-channel";
 import type { EditorEventCatalogEntry, EditorHandle, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
 import { toEditorError } from "./error-reporting/describe-failure";
@@ -17,7 +17,7 @@ import { withErrorReporting } from "./error-reporting/with-error-reporting";
 export type * from "./contract/editor";
 export { EditorError } from "./error-reporting/describe-failure";
 
-/** Every event name, in the catalog's shape: the host keys its handlers with them, `[EDITOR_EVENTS.text.added]: …`. */
+/** Every event name, in the catalog's shape: the host subscribes with them, `editor.events.on(EDITOR_EVENTS.text.added, …)`. */
 export { EDITOR_EVENTS };
 
 /** The catalog as data: every event with its description and payload fields, for a table analysts read. */
@@ -31,11 +31,11 @@ async function fileToBytes(file: File): Promise<Uint8Array> {
 
 export function mountEditor(container: HTMLElement, options: EditorOptions): EditorHandle {
   const mountedAt = performance.now();
-  const emitEvent = createAnalyticsRouter(options.analytics, {
+  const eventChannel = createEventChannel({
     knownNameList: editorEventCatalog.map((entry) => entry.name),
     isDev: import.meta.env.DEV,
   });
-  const track: Track = emitEvent;
+  const track: Track = eventChannel.emit;
   // Set once the file has opened: the page count a report carries follows the document as it changes.
   let openSession: DocumentSession | null = null;
   const reporter = createErrorReporter({
@@ -138,6 +138,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
   });
 
   return {
+    events: eventChannel.events,
     exportDocument: async () => {
       let bytes: Uint8Array;
       let pageCount: number;
@@ -162,6 +163,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
       isDestroyed = true;
       // First: closing the session and the reader below may fail what is still running, and that is not a bug.
       reporter.stop();
+      eventChannel.close();
       root.unmount();
       void bootstrapPromise.then(
         ({ session, reader }) => {
