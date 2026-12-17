@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { formatMessage } from "./format-message";
 
 it("puts each value into its placeholder", () => {
@@ -16,4 +16,15 @@ it("leaves a placeholder without a value as it is, so the slip shows", () => {
 
 it("returns a text without values untouched", () => {
   expect(formatMessage("Undo", undefined, "en")).toBe("Undo");
+});
+
+it("builds the number formatter of a locale once, not on every text", () => {
+  const numberFormatSpy = vi.spyOn(Intl, "NumberFormat");
+
+  for (let count = 0; count < 3; count++) formatMessage("renders: {count}", { count }, "de");
+
+  expect(numberFormatSpy).toHaveBeenCalledTimes(1);
+  expect(formatMessage("renders: {count}", { count: 12345 }, "de")).toBe("renders: 12.345");
+
+  numberFormatSpy.mockRestore();
 });
