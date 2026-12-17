@@ -66,8 +66,8 @@ module.exports = {
       name: "document-core-has-no-dependencies",
       comment: "Ядро документа не імпортує нічого поза собою, крім геометрії позначок і контракту з рушіями — обидва без залежностей: ні React, ні рушіїв, ні інших пакетів.",
       severity: "error",
-      from: { path: "^packages/document/src/", pathNot: "\\.test\\.ts$|/testing/" },
-      to: { pathNot: "^packages/(document|geometry|engine-contract)/src/" },
+      from: { path: "^packages/document-core/src/", pathNot: "\\.test\\.ts$|/testing/" },
+      to: { pathNot: "^packages/(document-core|geometry|engine-contract)/src/" },
     },
     {
       name: "geometry-has-no-dependencies",
@@ -89,7 +89,7 @@ module.exports = {
       name: "ui-kit-knows-nothing-about-editor",
       severity: "error",
       from: { path: "^packages/ui-kit/" },
-      to: { path: "^packages/(editor|document|sdk|engine)/" },
+      to: { path: "^packages/(editor|document-core|sdk|engine)/" },
     },
     {
       name: "headless-entry-does-not-reach-react",
@@ -128,7 +128,7 @@ module.exports = {
       comment: "Фіча бере з ядра лише типи; змінює документ через entity document.",
       severity: "error",
       from: { path: `${EDITOR}/(features|widgets|surfaces)/` },
-      to: { path: "^packages/document/", dependencyTypesNot: ["type-only"] },
+      to: { path: "^packages/document-core/", dependencyTypesNot: ["type-only"] },
     },
     {
       name: "document-session-is-internal-to-its-entity",

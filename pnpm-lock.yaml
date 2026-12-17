@@ -48,7 +48,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
 
-  packages/document:
+  packages/document-core:
     dependencies:
       '@editor/engine-contract':
         specifier: workspace:*
@@ -61,7 +61,7 @@ importers:
     dependencies:
       '@editor/document':
         specifier: workspace:*
-        version: link:../document
+        version: link:../document-core
       '@editor/geometry':
         specifier: workspace:*
         version: link:../geometry
@@ -118,7 +118,7 @@ importers:
     dependencies:
       '@editor/document':
         specifier: workspace:*
-        version: link:../document
+        version: link:../document-core
       '@editor/editor':
         specifier: workspace:*
         version: link:../editor

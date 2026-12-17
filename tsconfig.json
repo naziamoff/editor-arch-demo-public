@@ -16,7 +16,7 @@
       "@editor/sdk/*": ["./packages/sdk/src/*"],
       "@editor/editor/*": ["./packages/editor/src/*"],
       "@editor/ui-kit/*": ["./packages/ui-kit/src/*"],
-      "@editor/document/*": ["./packages/document/src/*"],
+      "@editor/document/*": ["./packages/document-core/src/*"],
       "@editor/geometry/*": ["./packages/geometry/src/*"],
       "@editor/engine-contract/*": ["./packages/engine-contract/src/*"],
       "@editor/engine-pdfjs/*": ["./packages/engine/pdfjs/src/*"],
