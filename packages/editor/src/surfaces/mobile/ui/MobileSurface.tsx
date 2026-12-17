@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { historyFeature } from "@/features/history/ui/history-feature";
 import type { SurfaceProps } from "@/shared/config/feature-definition";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import {
   selectEnabledFeatureList,
   toObjectBarItemList,
@@ -30,7 +30,7 @@ export function MobileSurface({ enabledFeatureMap }: SurfaceProps) {
     () => selectEnabledNavigation(mobileNavigation, enabledFeatureMap),
     [enabledFeatureMap],
   );
-  const text = useText();
+  const t = useTranslations("toolbar");
 
   useKeepFunctionalAvailable(functionalList);
 
@@ -45,7 +45,7 @@ export function MobileSurface({ enabledFeatureMap }: SurfaceProps) {
         <FunctionalSwitch functionalList={functionalList} />
         <Toolbar
           functionalList={functionalList}
-          ariaLabel={text("toolbar.tools")}
+          ariaLabel={t("tools")}
           // One capsule on a narrow screen: history comes first, before Select.
           start={
             isFeatureEnabled(historyFeature, enabledFeatureMap) ? (

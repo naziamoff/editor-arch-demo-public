@@ -1,8 +1,8 @@
 import { TextAaIcon } from "@phosphor-icons/react";
 import { NumberField } from "@editor/ui-kit/NumberField";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
-import { useLocale } from "@/shared/i18n/TextProvider";
-import { useText } from "@/shared/i18n/use-text";
+import { useLocale } from "@/shared/i18n/I18nProvider";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { DATE_FORMAT_LIST, FONT_SIZE_PRESET_LIST, MAX_FONT_SIZE, MIN_FONT_SIZE } from "../config/date-format";
 import { formatDate } from "../model/format-date";
 import { useSignDateSettings, useSignDateSettingsStore } from "./use-sign-date-settings";
@@ -14,12 +14,13 @@ export function SignDateOptions() {
   const { change } = useSignDateSettingsStore().getState();
   const locale = useLocale();
   const today = useToday();
-  const text = useText();
+  const t = useTranslations("signDate");
+  const tNumberField = useTranslations("numberField");
 
   return (
     <>
       <SegmentedControl
-        ariaLabel={text("signDate.formatLabel")}
+        ariaLabel={t("formatLabel")}
         optionList={DATE_FORMAT_LIST.map((format) => ({ id: format, label: formatDate(today, format, locale) }))}
         selectedId={settings.format}
         onSelect={(selectedId) => {
@@ -29,13 +30,13 @@ export function SignDateOptions() {
         }}
       />
       <NumberField
-        label={text("signDate.fontSize")}
+        label={t("fontSize")}
         value={settings.fontSize}
         unit="pt"
         min={MIN_FONT_SIZE}
         max={MAX_FONT_SIZE}
         presetList={FONT_SIZE_PRESET_LIST}
-        presetListLabel={text("numberField.presets")}
+        presetListLabel={tNumberField("presets")}
         leadIcon={<TextAaIcon />}
         onChange={(fontSize) => change({ fontSize })}
       />

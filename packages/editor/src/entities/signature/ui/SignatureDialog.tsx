@@ -1,14 +1,14 @@
 import { useCallback, useState } from "react";
 import { Dialog } from "@editor/ui-kit/Dialog";
-import type { TextKey } from "@/shared/i18n/text-dictionary";
-import { useText } from "@/shared/i18n/use-text";
+import type { MessageKey } from "@/shared/i18n/messages";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import type { SignatureResult, SignatureSource } from "../model/signature-result";
 import { DrawPad } from "./DrawPad";
 import { TypePad } from "./TypePad";
 import { UploadPad } from "./UploadPad";
 import styles from "./SignatureDialog.module.scss";
 
-const TAB_LABEL_KEY: Record<SignatureSource, TextKey> = {
+const TAB_LABEL_KEY: Record<SignatureSource, MessageKey> = {
   draw: "signature.tab.draw",
   type: "signature.tab.type",
   upload: "signature.tab.upload",
@@ -16,9 +16,9 @@ const TAB_LABEL_KEY: Record<SignatureSource, TextKey> = {
 
 interface SignatureDialogProps {
   isOpen: boolean;
-  titleKey: TextKey;
+  titleKey: MessageKey;
   /** Shown in the typed styles until something is typed: a name, or initials. */
-  typePlaceholderKey: TextKey;
+  typePlaceholderKey: MessageKey;
   /** The ways to make it, in tab order. */
   sourceList: readonly SignatureSource[];
   onUse: (result: SignatureResult) => void;
@@ -30,7 +30,7 @@ interface SignatureDialogProps {
  * cropped to the ink; "Use" hands them over.
  */
 export function SignatureDialog({ isOpen, titleKey, typePlaceholderKey, sourceList, onUse, onClose }: SignatureDialogProps) {
-  const text = useText();
+  const t = useTranslations();
   const [source, setSource] = useState<SignatureSource>(sourceList[0] ?? "draw");
   const [result, setResult] = useState<SignatureResult | null>(null);
   const handleChange = useCallback((next: SignatureResult | null) => setResult(next), []);
@@ -43,13 +43,13 @@ export function SignatureDialog({ isOpen, titleKey, typePlaceholderKey, sourceLi
   return (
     <Dialog
       isOpen={isOpen}
-      title={text(titleKey)}
-      closeLabel={text("signature.close")}
+      title={t(titleKey)}
+      closeLabel={t("signature.close")}
       onClose={onClose}
       footer={
         <>
           <button type="button" className={styles.secondaryButton} onClick={onClose}>
-            {text("signature.cancel")}
+            {t("signature.cancel")}
           </button>
           <button
             type="button"
@@ -57,12 +57,12 @@ export function SignatureDialog({ isOpen, titleKey, typePlaceholderKey, sourceLi
             disabled={result === null}
             onClick={() => result !== null && onUse(result)}
           >
-            {text("signature.use")}
+            {t("signature.use")}
           </button>
         </>
       }
     >
-      <div className={styles.tabs} role="tablist" aria-label={text("signature.tabsLabel")}>
+      <div className={styles.tabs} role="tablist" aria-label={t("signature.tabsLabel")}>
         {sourceList.map((tab) => (
           <button
             key={tab}
@@ -74,13 +74,13 @@ export function SignatureDialog({ isOpen, titleKey, typePlaceholderKey, sourceLi
             aria-controls="signature-tab-panel"
             onClick={() => selectSource(tab)}
           >
-            {text(TAB_LABEL_KEY[tab])}
+            {t(TAB_LABEL_KEY[tab])}
           </button>
         ))}
       </div>
       <div id="signature-tab-panel" role="tabpanel" aria-labelledby={`signature-tab-${source}`}>
         {source === "draw" && <DrawPad onChange={handleChange} />}
-        {source === "type" && <TypePad placeholder={text(typePlaceholderKey)} onChange={handleChange} />}
+        {source === "type" && <TypePad placeholder={t(typePlaceholderKey)} onChange={handleChange} />}
         {source === "upload" && <UploadPad onChange={handleChange} />}
       </div>
     </Dialog>

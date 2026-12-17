@@ -1,9 +1,11 @@
 import {
   EDITOR_EVENTS,
+  EDITOR_LOCALE_LIST,
   EditorError,
   editorEventCatalog,
   mountEditor,
   type EditorInstance,
+  type EditorLocale,
   type EventsChannel,
 } from "@editor/sdk/editor";
 import { headlessExecutor } from "@editor/sdk/headless";
@@ -29,6 +31,12 @@ const splitButton = getElement<HTMLButtonElement>("split");
 const featureCheckboxList = Array.from(document.querySelectorAll<HTMLInputElement>("[data-feature-id]"));
 const narrowCheckbox = getElement<HTMLInputElement>("narrow");
 const localeSelect = getElement<HTMLSelectElement>("locale");
+/** The demo opens in Ukrainian; any language the editor speaks can be picked. */
+const INITIAL_LOCALE: EditorLocale = "uk";
+
+localeSelect.replaceChildren(
+  ...EDITOR_LOCALE_LIST.map((locale) => new Option(locale, locale, locale === INITIAL_LOCALE, locale === INITIAL_LOCALE)),
+);
 const editorThemeSelect = getElement<HTMLSelectElement>("editor-theme");
 const journal = createJournal(
   getElement<HTMLOListElement>("log"),
@@ -190,7 +198,7 @@ async function mount(): Promise<void> {
 
   editorInstance = mountEditor(container, {
     file,
-    locale: localeSelect.value === "en" ? "en" : "uk",
+    locale: localeSelect.value as EditorLocale,
     features: readEnabledFeatureMap(),
     // A real host forwards it to its monitoring, e.g. Sentry:
     //   report.breadcrumbs.forEach(({ operation, ok, facts }) =>

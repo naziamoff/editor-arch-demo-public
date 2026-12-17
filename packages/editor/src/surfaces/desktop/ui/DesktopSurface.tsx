@@ -4,7 +4,7 @@ import { historyFeature } from "@/features/history/ui/history-feature";
 import { zoomFeature } from "@/features/zoom/ui/zoom-feature";
 import type { SurfaceProps } from "@/shared/config/feature-definition";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import {
   selectEnabledFeatureList,
   toObjectBarItemList,
@@ -41,7 +41,7 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
   const isHistoryEnabled = isFeatureEnabled(historyFeature, enabledFeatureMap);
   const isZoomEnabled = isFeatureEnabled(zoomFeature, enabledFeatureMap);
   const [isPagesOpen, setIsPagesOpen] = useState(true);
-  const text = useText();
+  const t = useTranslations();
 
   useKeepFunctionalAvailable(functionalList);
 
@@ -57,16 +57,16 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
         />
         <div className={styles.toolbarRow}>
           <div className={styles.start}>
-            <ToolbarGroup ariaLabel={text("pages.label")}>
+            <ToolbarGroup ariaLabel={t("pages.label")}>
               <PagesToggle isOpen={isPagesOpen} onToggle={() => setIsPagesOpen((isOpen) => !isOpen)} />
             </ToolbarGroup>
           </div>
           <div className={styles.center}>
-            <Toolbar functionalList={functionalList} ariaLabel={text("toolbar.tools")} />
+            <Toolbar functionalList={functionalList} ariaLabel={t("toolbar.tools")} />
           </div>
           <div className={styles.end}>
             {isHistoryEnabled && (
-              <ToolbarGroup ariaLabel={text("toolbar.changes")}>
+              <ToolbarGroup ariaLabel={t("toolbar.changes")}>
                 <FeatureErrorBoundary featureId={historyFeature.id} slot="ToolbarItem">
                   <historyFeature.ToolbarItem />
                 </FeatureErrorBoundary>
@@ -76,7 +76,7 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
         </div>
         <div className={styles.bottomRow}>
           {isZoomEnabled && (
-            <ToolbarGroup ariaLabel={text("toolbar.view")}>
+            <ToolbarGroup ariaLabel={t("toolbar.view")}>
               <FeatureErrorBoundary featureId={zoomFeature.id} slot="ToolbarItem">
                 <zoomFeature.ToolbarItem />
               </FeatureErrorBoundary>

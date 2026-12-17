@@ -7,7 +7,7 @@ import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { commitSignature, SIGNATURE_HEIGHT } from "../model/commit-signature";
 import { SIGN_SIGNATURE_TOOL_ID } from "./sign-signature-tool-id";
 import { useSavedSignature } from "./use-saved-signature";
@@ -23,7 +23,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const scale = useScale();
-  const text = useText();
+  const t = useTranslations("signSignature");
 
   if (!isActive || saved === null) return null;
 
@@ -34,7 +34,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
       scale={scale}
       drawing={saved.drawing}
       height={SIGNATURE_HEIGHT}
-      cursorTip={text("signSignature.cursorTip")}
+      cursorTip={t("cursorTip")}
       onPlace={(box) =>
         fireAndForget(
           () => commitSignature(

@@ -7,7 +7,7 @@ import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import type { ToolEntry, ToolGroupEntry } from "@/shared/config/navigation";
 import type { ToolLook } from "@/shared/config/tool-look";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { resolveToolGroupState } from "../lib/resolve-tool-group-state";
 import styles from "./Toolbar.module.scss";
 
@@ -21,22 +21,22 @@ interface ToolButtonViewProps {
 }
 
 function ToolButtonView({ dataId, look, isActive, onToggle, options }: ToolButtonViewProps) {
-  const text = useText();
+  const t = useTranslations();
   const { labelKey, descriptionKey, Icon, tint, shortcutKey } = look;
 
   return (
     <div className={styles.tool} data-tool={dataId}>
       <ToolbarButton
-        label={text(labelKey)}
+        label={t(labelKey)}
         icon={<Icon weight="duotone" />}
         tint={tint}
         shortcut={shortcutKey}
-        description={text(descriptionKey)}
+        description={t(descriptionKey)}
         isPressed={isActive}
         onClick={onToggle}
       />
       {isActive && options !== null && (
-        <div className={styles.toolOptions} role="toolbar" aria-label={text(labelKey)}>
+        <div className={styles.toolOptions} role="toolbar" aria-label={t(labelKey)}>
           {options}
         </div>
       )}
@@ -75,7 +75,7 @@ export function ToolGroupButton({ entry }: { entry: ToolGroupEntry }) {
   const activeToolId = useActiveToolId();
   const lastToolId = useLastToolId(toolGroupId);
   const { activateTool, deactivateTool } = useToolActions();
-  const text = useText();
+  const t = useTranslations();
   const state = resolveToolGroupState(modeList, activeToolId, lastToolId);
 
   if (state === null) {
@@ -89,8 +89,8 @@ export function ToolGroupButton({ entry }: { entry: ToolGroupEntry }) {
     ? (
         <>
           <SegmentedControl
-            ariaLabel={text(look.modeLabelKey)}
-            optionList={modeList.map((mode) => ({ id: mode.feature.id, label: text(mode.labelKey) }))}
+            ariaLabel={t(look.modeLabelKey)}
+            optionList={modeList.map((mode) => ({ id: mode.feature.id, label: t(mode.labelKey) }))}
             selectedId={currentToolId}
             onSelect={(toolId) => activateTool(toolId, toolGroupId)}
           />

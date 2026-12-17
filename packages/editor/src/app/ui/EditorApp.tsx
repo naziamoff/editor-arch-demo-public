@@ -19,8 +19,9 @@ import type { ReportError } from "@/shared/error-reporting/editor-operation";
 import { ErrorReportingProvider } from "@/shared/error-reporting/ErrorReportingProvider";
 import { FeatureStoreRegistryProvider } from "@/shared/feature-store/FeatureStoreRegistryProvider";
 import { useIsNarrow } from "@/shared/hooks/use-is-narrow";
-import type { Locale } from "@/shared/i18n/text-dictionary";
-import { TextProvider } from "@/shared/i18n/TextProvider";
+import type { EditorLocale } from "@/shared/i18n/locales";
+import { I18nProvider } from "@/shared/i18n/I18nProvider";
+import type { Messages } from "@/shared/i18n/messages";
 import { DesktopSurface } from "@/surfaces/desktop/ui/DesktopSurface";
 import { MobileSurface } from "@/surfaces/mobile/ui/MobileSurface";
 import styles from "./EditorApp.module.scss";
@@ -30,7 +31,9 @@ const MOBILE_MAX_WIDTH = 560;
 interface EditorAppProps {
   session: DocumentSession;
   renderPage: RenderPage;
-  locale: Locale;
+  locale: EditorLocale;
+  /** The texts in `locale`, loaded before the editor is rendered. */
+  messages: Messages;
   enabledFeatureMap: EnabledFeatureMap;
   /** Receives every event a feature notified the host about, under its full name. */
   notifyHostAboutEvent: NotifyHostAboutEvent;
@@ -42,6 +45,7 @@ export function EditorApp({
   session,
   renderPage,
   locale,
+  messages,
   enabledFeatureMap,
   notifyHostAboutEvent,
   reportError,
@@ -58,7 +62,7 @@ export function EditorApp({
   return (
     <ErrorReportingProvider reportError={reportError}>
       <HostEventsProvider notifyHostAboutEvent={notifyHostAboutEvent}>
-        <TextProvider locale={locale}>
+        <I18nProvider locale={locale} messages={messages}>
           <DocumentSessionProvider session={session}>
             <RendererProvider renderPage={renderPage}>
               <ToolStoreProvider store={toolStore}>
@@ -78,7 +82,7 @@ export function EditorApp({
               </ToolStoreProvider>
             </RendererProvider>
           </DocumentSessionProvider>
-        </TextProvider>
+        </I18nProvider>
       </HostEventsProvider>
     </ErrorReportingProvider>
   );

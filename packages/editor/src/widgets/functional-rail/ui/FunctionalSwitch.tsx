@@ -1,7 +1,7 @@
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
 import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-functional-id";
 import type { FunctionalEntry } from "@/shared/config/navigation";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { useSwitchFunctional } from "./use-switch-functional";
 
 interface FunctionalSwitchProps {
@@ -12,7 +12,7 @@ interface FunctionalSwitchProps {
 export function FunctionalSwitch({ functionalList }: FunctionalSwitchProps) {
   const activeFunctionalId = useActiveFunctionalId();
   const switchFunctional = useSwitchFunctional();
-  const text = useText();
+  const t = useTranslations();
 
   if (functionalList.length < 2) {
     return null;
@@ -20,8 +20,8 @@ export function FunctionalSwitch({ functionalList }: FunctionalSwitchProps) {
 
   return (
     <SegmentedControl
-      ariaLabel={text("functional.switchLabel")}
-      optionList={functionalList.map(({ functional }) => ({ id: functional.id, label: text(functional.labelKey) }))}
+      ariaLabel={t("functional.switchLabel")}
+      optionList={functionalList.map(({ functional }) => ({ id: functional.id, label: t(functional.labelKey) }))}
       selectedId={activeFunctionalId}
       onSelect={(selectedId) => {
         const selected = functionalList.find((entry) => entry.functional.id === selectedId);

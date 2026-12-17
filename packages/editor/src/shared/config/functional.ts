@@ -1,20 +1,20 @@
 import { PencilSimpleLineIcon, SignatureIcon } from "@phosphor-icons/react";
-import type { TextKey } from "../i18n/text-dictionary";
+import type { MessageKey } from "../i18n/messages";
 import type { FunctionalId } from "./functional-id";
 import type { ToolIcon } from "./tool-look";
 
 export interface FunctionalDefinition {
   id: FunctionalId;
-  labelKey: TextKey;
+  labelKey: MessageKey;
   /** The rail's tooltip: what the block is for. */
-  descriptionKey: TextKey;
+  descriptionKey: MessageKey;
   /**
    * Phosphor in its duotone weight: the rail tints the shade, the left half of the icon, with the block's own color
    * (`$editor-functional-<id>-color`, and its text tone for the active item's lines and label).
    */
   Icon: ToolIcon;
   /** First-time hint under the toolbar; Edit, the block the editor opens in, has none. */
-  hint?: { titleKey: TextKey; textKey: TextKey };
+  hint?: { titleKey: MessageKey; textKey: MessageKey };
 }
 
 export const EDIT_FUNCTIONAL: FunctionalDefinition = {

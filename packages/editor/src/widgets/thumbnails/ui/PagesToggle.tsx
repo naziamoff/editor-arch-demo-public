@@ -1,7 +1,7 @@
 import { SidebarSimpleIcon } from "@phosphor-icons/react";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { useCurrentPageId } from "@/entities/viewport/ui/use-current-page-id";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import styles from "./PagesToggle.module.scss";
 
 interface PagesToggleProps {
@@ -13,21 +13,21 @@ interface PagesToggleProps {
 export function PagesToggle({ isOpen, onToggle }: PagesToggleProps) {
   const pageIdList = useDocumentValue((snapshot) => snapshot.pageIdList);
   const currentPageId = useCurrentPageId();
-  const text = useText();
+  const t = useTranslations("pages");
   const pageNumber = Math.max(1, pageIdList.indexOf(currentPageId ?? "") + 1);
-  const actionLabel = text(isOpen ? "pages.hide" : "pages.show");
+  const actionLabel = t(isOpen ? "hide" : "show");
 
   return (
     <button
       type="button"
       className={styles.toggle}
       aria-pressed={isOpen}
-      aria-label={`${text("pages.label")} ${pageNumber} / ${pageIdList.length}`}
+      aria-label={t("position", { page: pageNumber, total: pageIdList.length })}
       title={actionLabel}
       onClick={onToggle}
     >
       <SidebarSimpleIcon weight="duotone" className={styles.icon} />
-      <span className={styles.label}>{text("pages.label")}</span>
+      <span className={styles.label}>{t("label")}</span>
       <span className={styles.count} data-current-page-number={pageNumber}>
         {pageNumber} / {pageIdList.length}
       </span>

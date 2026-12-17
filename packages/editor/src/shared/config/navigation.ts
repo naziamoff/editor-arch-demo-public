@@ -1,4 +1,4 @@
-import type { TextKey } from "../i18n/text-dictionary";
+import type { MessageKey } from "../i18n/messages";
 import type { FeatureDefinition, ToolBehaviour } from "./feature-definition";
 import type { FunctionalDefinition } from "./functional";
 import type { ToolGroupLook, ToolLook } from "./tool-look";
@@ -20,7 +20,7 @@ export interface ToolEntry {
 export interface ToolModeEntry {
   feature: ToolFeature;
   /** Its name in the group's mode switch. */
-  labelKey: TextKey;
+  labelKey: MessageKey;
 }
 
 /** One button over several tools; the tool entity remembers the last mode under `id`. */

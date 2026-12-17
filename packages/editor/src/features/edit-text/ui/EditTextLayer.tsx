@@ -9,7 +9,7 @@ import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { EDITOR_EVENTS } from "@/shared/events/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { availableLineWidth } from "@/shared/lib/wrap-text-to-lines";
 import { TextCover } from "@/shared/ui/TextCover";
 import { commitTextEdit } from "../model/commit-edit";
@@ -30,7 +30,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
   const [committingList, holdUntilPainted] = usePendingList<CommittingEdit>();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
-  const text = useText();
+  const t = useTranslations("editText");
   const activatedObject = useActivatedObject();
   const processedActivationRef = useRef<typeof activatedObject>(null);
 
@@ -163,7 +163,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
           style={styleFor(target)}
           maxWidth={availableLineWidth(pageWidth, target.position.x)}
           value={draftText}
-          placeholder={text("editText.placeholder")}
+          placeholder={t("placeholder")}
           onChange={(event) => editTextStore.getState().updateText(event.target.value)}
           onBlur={commit}
           onKeyDown={handleKeyDown}

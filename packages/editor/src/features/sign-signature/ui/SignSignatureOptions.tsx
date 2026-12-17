@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import { SavedSignaturePreview } from "@/entities/signature/ui/SavedSignaturePreview";
 import { SignatureDialog } from "@/entities/signature/ui/SignatureDialog";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import styles from "./SignSignatureOptions.module.scss";
 import { useSavedSignature, useSavedSignatureStore } from "./use-saved-signature";
 
@@ -17,7 +17,7 @@ export function SignSignatureOptions() {
   const saved = useSavedSignature((state) => state.saved);
   const isDialogOpen = useSavedSignature((state) => state.isDialogOpen);
   const { deactivateTool } = useToolActions();
-  const text = useText();
+  const t = useTranslations("signSignature");
 
   useEffect(() => {
     if (store.getState().saved === null) store.getState().openDialog();
@@ -31,9 +31,9 @@ export function SignSignatureOptions() {
 
   return (
     <>
-      {saved !== null && <SavedSignaturePreview drawing={saved.drawing} label={text("signSignature.saved")} />}
+      {saved !== null && <SavedSignaturePreview drawing={saved.drawing} label={t("saved")} />}
       <button type="button" className={styles.button} onClick={() => store.getState().openDialog()}>
-        {text(saved === null ? "signSignature.create" : "signSignature.change")}
+        {t(saved === null ? "create" : "change")}
       </button>
       <SignatureDialog
         isOpen={isDialogOpen}

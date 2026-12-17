@@ -3,7 +3,7 @@ import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { THUMBNAIL_WIDTH, toThumbnailScale } from "../lib/thumbnail-scale";
 import styles from "./Thumbnails.module.scss";
 
@@ -15,7 +15,7 @@ interface ThumbnailProps {
 export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
   const page = useDocumentValue((snapshot) => snapshot.pageById[pageId]);
   const renderCount = useRenderCount();
-  const text = useText();
+  const t = useTranslations();
 
   if (page === undefined) {
     return null;
@@ -56,11 +56,11 @@ export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
       <div className={styles.caption}>
         <span className={styles.pageNumber}>{pageNumber}</span>
         <span data-thumbnail-object-count={page.objectList.length}>
-          {text("thumbnails.objectCount")}: {page.objectList.length}
+          {t("thumbnails.objectCount", { count: page.objectList.length })}
         </span>
       </div>
       <span className={styles.renderCount}>
-        {text("pageView.renderCount")}: {renderCount}
+        {t("pageView.renderCount", { count: renderCount })}
       </span>
     </div>
   );

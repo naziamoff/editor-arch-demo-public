@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Point, SignatureStroke } from "@editor/document/model/primitive";
 import { inkPathData } from "@editor/geometry/ink-path";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { drawingFromStrokes } from "../model/build-drawing";
 import { DEFAULT_SIGNATURE_COLOR, PAD_STROKE_WIDTH } from "../model/signature-config";
 import type { SignatureResult } from "../model/signature-result";
@@ -17,7 +17,7 @@ interface DrawPadProps {
 
 /** Sign with the mouse, a finger or a pen. Lines are smoothed as the draw tool smooths them, and kept as vectors. */
 export function DrawPad({ onChange }: DrawPadProps) {
-  const text = useText();
+  const t = useTranslations("signature");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [strokeList, setStrokeList] = useState<SignatureStroke[]>([]);
   const [color, setColor] = useState(DEFAULT_SIGNATURE_COLOR);
@@ -89,7 +89,7 @@ export function DrawPad({ onChange }: DrawPadProps) {
         <canvas
           ref={canvasRef}
           className={styles.canvas}
-          aria-label={text("signature.drawHint")}
+          aria-label={t("drawHint")}
           role="img"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -97,12 +97,12 @@ export function DrawPad({ onChange }: DrawPadProps) {
           onPointerCancel={() => (drawingRef.current = null)}
         />
         <span className={styles.baseline} aria-hidden />
-        {strokeList.length === 0 && <span className={styles.padHint}>{text("signature.drawHint")}</span>}
+        {strokeList.length === 0 && <span className={styles.padHint}>{t("drawHint")}</span>}
       </div>
       <div className={styles.row}>
         <InkColorSwitch color={color} onChange={setColor} />
         <button type="button" className={styles.linkButton} disabled={strokeList.length === 0} onClick={() => setStrokeList([])}>
-          {text("signature.clear")}
+          {t("clear")}
         </button>
       </div>
     </div>

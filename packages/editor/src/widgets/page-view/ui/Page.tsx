@@ -13,7 +13,7 @@ import type {
 } from "@/shared/config/feature-definition";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { orderPageObjectList } from "../lib/order-page-object-list";
 import { ObjectBar } from "./ObjectBar";
 import { PageObjectView } from "./PageObjectView";
@@ -33,7 +33,7 @@ export const Page = memo(function Page({ pageId, pageLayerList, objectInteractio
   const { clearSelection } = useSelectionActions();
   const selectedObjectId = useSelectedObjectIdOnPage(pageId);
   const renderCount = useRenderCount();
-  const text = useText();
+  const t = useTranslations("pageView");
   const sheetRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -96,7 +96,7 @@ export const Page = memo(function Page({ pageId, pageLayerList, objectInteractio
         />
       )}
       <span className={styles.renderCount} data-render-count={renderCount}>
-        {pageId} · {text("pageView.renderCount")}: {renderCount}
+        {pageId} · {t("renderCount", { count: renderCount })}
       </span>
     </div>
   );

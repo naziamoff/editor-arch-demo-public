@@ -1,6 +1,6 @@
 import { ColorDots } from "@editor/ui-kit/ColorDots";
 import { ToolbarDivider } from "@editor/ui-kit/ToolbarGroup";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
 import { DRAW_COLOR_LIST } from "../config/draw-config";
 import { DrawModeSwitch } from "./DrawModeSwitch";
@@ -12,7 +12,7 @@ export function DrawOptions() {
   const { change } = useDrawSettingsStore().getState();
   const settings = useDrawSettings();
   const pickerText = useColorPickerText();
-  const text = useText();
+  const t = useTranslations("draw");
 
   return (
     <>
@@ -21,10 +21,10 @@ export function DrawOptions() {
         <>
           <ToolbarDivider />
           <ColorDots
-            label={text("draw.colorLabel")}
+            label={t("colorLabel")}
             colorList={DRAW_COLOR_LIST}
             selectedColor={settings.color}
-            customLabel={text("draw.customColor")}
+            customLabel={t("customColor")}
             pickerText={pickerText}
             onChange={(color) => change({ color })}
           />

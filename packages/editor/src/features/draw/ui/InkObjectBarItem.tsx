@@ -4,7 +4,7 @@ import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
 import { restyleInk } from "../model/commit-ink";
 import { InkSizeControls } from "./InkStyleControls";
@@ -15,7 +15,7 @@ export function InkObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const pickerText = useColorPickerText();
-  const text = useText();
+  const t = useTranslations("draw");
 
   if (pageObject.type !== "ink") {
     return null;
@@ -29,7 +29,7 @@ export function InkObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   return (
     <>
       <ColorField
-        label={text("draw.color")}
+        label={t("color")}
         color={pageObject.color}
         text={pickerText}
         onChange={(color) => color !== null && restyle({ color })}
