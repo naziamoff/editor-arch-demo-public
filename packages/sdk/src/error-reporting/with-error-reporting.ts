@@ -1,5 +1,5 @@
 import type { DocumentSession } from "@editor/document/model/document-session";
-import type { EditorOperation } from "@editor/editor/shared/error-reporting/editor-operation";
+import type { FailingOperation } from "@editor/editor/shared/error-reporting/editor-operation";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { SafeFacts } from "@editor/engine-contract/fault";
 import type { ErrorReporter } from "./create-error-reporter";
@@ -19,7 +19,7 @@ export function withErrorReporting(
   { reportError, reportWarning, recordSuccess }: ErrorReporter,
   degradationList: EngineDegradation[],
 ): DocumentSession {
-  const run = async (operation: EditorOperation, facts: SafeFacts, action: () => Promise<void>) => {
+  const run = async (operation: FailingOperation, facts: SafeFacts, action: () => Promise<void>) => {
     try {
       await action();
     } catch (error) {
@@ -28,7 +28,9 @@ export function withErrorReporting(
       throw error;
     }
 
-    for (const degradation of degradationList.splice(0)) reportWarning(degradation, { operation, facts });
+    for (const degradation of degradationList.splice(0)) {
+      reportWarning({ layer: "engine", ...degradation }, { operation, facts });
+    }
     recordSuccess(operation, facts);
   };
 

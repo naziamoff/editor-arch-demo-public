@@ -144,6 +144,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
         enabledFeatureMap={options.features ?? {}}
         notifyHostAboutEvent={notifyHostAboutEvent}
         reportError={reportError}
+        reportWarning={reporter.reportWarning}
       />,
     );
     const pageCount = session.getSnapshot().pageIdList.length;
