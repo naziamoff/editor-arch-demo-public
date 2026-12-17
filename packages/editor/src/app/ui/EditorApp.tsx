@@ -15,7 +15,7 @@ import { ViewportStoreProvider } from "@/entities/viewport/ui/ViewportStoreProvi
 import { HostEventsProvider } from "@/shared/events/HostEventsProvider";
 import type { NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import type { EnabledFeatureMap } from "@/shared/config/feature-definition";
-import type { ReportError } from "@/shared/error-reporting/editor-operation";
+import type { ReportError, ReportWarning } from "@/shared/error-reporting/editor-operation";
 import { ErrorReportingProvider } from "@/shared/error-reporting/ErrorReportingProvider";
 import { FeatureStoreRegistryProvider } from "@/shared/feature-store/FeatureStoreRegistryProvider";
 import { useIsNarrow } from "@/shared/hooks/use-is-narrow";
@@ -39,6 +39,8 @@ interface EditorAppProps {
   notifyHostAboutEvent: NotifyHostAboutEvent;
   /** Receives every failure the editor caught; the sdk turns it into the host's report. */
   reportError: ReportError;
+  /** Receives what the editor did worse than asked, such as a text shown in English. */
+  reportWarning: ReportWarning;
 }
 
 export function EditorApp({
@@ -49,6 +51,7 @@ export function EditorApp({
   enabledFeatureMap,
   notifyHostAboutEvent,
   reportError,
+  reportWarning,
 }: EditorAppProps) {
   const [toolStore] = useState(createToolStore);
   const [toolPresetStore] = useState(createToolPresetStore);
@@ -60,7 +63,7 @@ export function EditorApp({
   const Surface = isNarrow ? MobileSurface : DesktopSurface;
 
   return (
-    <ErrorReportingProvider reportError={reportError}>
+    <ErrorReportingProvider reportError={reportError} reportWarning={reportWarning}>
       <HostEventsProvider notifyHostAboutEvent={notifyHostAboutEvent}>
         <I18nProvider locale={locale} messages={messages}>
           <DocumentSessionProvider session={session}>
