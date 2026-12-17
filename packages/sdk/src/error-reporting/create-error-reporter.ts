@@ -1,10 +1,11 @@
-import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { SafeFacts } from "@editor/engine-contract/fault";
 import {
   editorOperationCatalog,
+  type Degradation,
   type EditorOperation,
   type ErrorSeverity,
   type ReportError,
+  type ReportWarning,
 } from "@editor/editor/shared/error-reporting/editor-operation";
 import type { Breadcrumb, EditorErrorReport } from "../contract/editor";
 import type { EditorFaultCode } from "../contract/failure";
@@ -17,10 +18,11 @@ export interface ErrorReporter {
   reportError: ReportError;
   /**
    * Reports something an operation that succeeded did worse than asked, as a `warning`. Called once the operation is
-   * known to have succeeded: a degradation of a change that was then rolled back did not happen. Sent once per code
-   * and font for the instance: the same face falls back on every rebuild of the page, and once says it.
+   * known to have succeeded: a degradation of a change that was then rolled back did not happen. Sent once per
+   * degradation for the instance (see `IDENTITY_FACT_BY_CODE`): the same face falls back on every rebuild of the
+   * page, the same text fails on every render, and once says it.
    */
-  reportWarning(degradation: EngineDegradation, occurrence: { operation: EditorOperation; facts?: SafeFacts }): void;
+  reportWarning: ReportWarning;
   /** Notes an operation that succeeded, for the breadcrumbs of a later report. */
   recordSuccess(operation: Breadcrumb["operation"], facts?: Breadcrumb["facts"]): void;
   /**
@@ -29,6 +31,12 @@ export interface ErrorReporter {
    */
   stop(): void;
 }
+
+/** The fact that tells one degradation of a code from another: what a warning is sent once for. */
+const IDENTITY_FACT_BY_CODE: Record<Degradation["code"], string> = {
+  "font-fallback": "font",
+  "message-unformattable": "key",
+};
 
 /** What every report of an instance carries besides the failure: read at the moment of the report. */
 export type ReportContext = Pick<EditorErrorReport, "document">;
@@ -93,15 +101,15 @@ export function createErrorReporter({ onError, now, context }: ErrorReporterOpti
 
       record({ operation, ok: false, code, facts, msSinceMount: now() });
     },
-    reportWarning: ({ code, facts: degradationFacts }, { operation, facts = {} }) => {
-      const key = `${code}|${String(degradationFacts.font ?? "")}`;
+    reportWarning: (degradation, { operation, facts = {} }) => {
+      const key = `${degradation.code}|${String(degradation.facts[IDENTITY_FACT_BY_CODE[degradation.code]] ?? "")}`;
 
       if (isStopped || sentWarningSet.has(key)) return;
 
       sentWarningSet.add(key);
 
-      // Nothing was thrown: the degradation reads as a chain of one link of the engine's.
-      send({ fault: { layer: "engine", code, facts: degradationFacts } }, operation, "warning", facts);
+      // Nothing was thrown: the degradation reads as a chain of one link, of the layer that saw it.
+      send({ fault: degradation }, operation, "warning", facts);
     },
     recordSuccess: (operation, facts = {}) => record({ operation, ok: true, facts, msSinceMount: now() }),
     stop: () => {

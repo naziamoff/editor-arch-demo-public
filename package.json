@@ -10,7 +10,8 @@
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "boundaries": "depcruise apps packages --config .dependency-cruiser.cjs",
-    "verify": "pnpm type-check && pnpm boundaries && pnpm test"
+    "verify": "node scripts/generate-messages-types.mjs --check && pnpm type-check && pnpm boundaries && pnpm test",
+    "i18n:types": "node scripts/generate-messages-types.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

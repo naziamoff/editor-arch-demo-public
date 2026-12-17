@@ -1,14 +1,21 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
+import { createTranslator, IntlErrorCode, IntlProvider, useLocale as useIntlLocale, type IntlError } from "use-intl";
+import { useReportWarning } from "@/shared/error-reporting/ErrorReportingProvider";
 import { DEFAULT_MESSAGES } from "./load-messages";
 import { DEFAULT_LOCALE, type EditorLocale } from "./locales";
 import type { Messages } from "./messages";
 
-interface I18nContextValue {
-  locale: EditorLocale;
-  messages: Messages;
-}
+/** The user's own time zone, said outright: use-intl warns on every date it formats without one. */
+const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-const I18nContext = createContext<I18nContextValue>({ locale: DEFAULT_LOCALE, messages: DEFAULT_MESSAGES });
+/** The source texts, for a text of another language that could not be shown. */
+const sourceTranslate = createTranslator({
+  locale: DEFAULT_LOCALE,
+  messages: DEFAULT_MESSAGES,
+  timeZone: TIME_ZONE,
+  onError: () => {},
+  getMessageFallback: ({ key, namespace }) => pathOf(key, namespace),
+});
 
 interface I18nProviderProps {
   locale: EditorLocale;
@@ -18,16 +25,59 @@ interface I18nProviderProps {
 }
 
 export function I18nProvider({ locale, messages, children }: I18nProviderProps) {
-  const value = useMemo(() => ({ locale, messages }), [locale, messages]);
+  const reportWarning = useReportWarning();
 
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
-}
+  // Types and tests keep every text showable, so this is the safety net: the user gets the English text where it
+  // needs no values, the key where it does (the fallback is not given them), and the host a warning.
+  const getMessageFallback = useCallback(
+    ({ error, key, namespace }: { error: IntlError; key: string; namespace?: string }) => {
+      const path = pathOf(key, namespace);
 
-export function useI18n(): I18nContextValue {
-  return useContext(I18nContext);
+      if (!isIntlRuntimeBroken(error)) {
+        reportWarning(
+          { layer: "editor", code: "message-unformattable", facts: { key: path, locale, intlCode: error.code } },
+          { operation: "message.format" },
+        );
+      }
+
+      return locale === DEFAULT_LOCALE ? path : sourceTranslate(path as never);
+    },
+    [locale, reportWarning],
+  );
+
+  return (
+    <IntlProvider
+      locale={locale}
+      messages={messages}
+      timeZone={TIME_ZONE}
+      // Each failed text is reported where its fallback is chosen, the one place that knows its key.
+      onError={ignoreError}
+      getMessageFallback={getMessageFallback}
+    >
+      {children}
+    </IntlProvider>
+  );
 }
 
 /** The editor's language, for what `Intl` formats (a date's month name). */
 export function useLocale(): EditorLocale {
-  return useI18n().locale;
+  return useIntlLocale();
+}
+
+function ignoreError() {}
+
+function pathOf(key: string, namespace: string | undefined): string {
+  return namespace === undefined ? key : `${namespace}.${key}`;
+}
+
+const INTL_FORMATTER_NAME_LIST = ["NumberFormat", "DateTimeFormat", "PluralRules"] as const;
+
+/**
+ * A browser whose `Intl` lacks what ICU needs fails on every text with a number or a plural, and nothing in the
+ * editor can fix it: not worth a warning per text.
+ */
+function isIntlRuntimeBroken(error: IntlError): boolean {
+  if (error.code !== IntlErrorCode.INVALID_MESSAGE) return false;
+
+  return INTL_FORMATTER_NAME_LIST.some((name) => typeof Intl[name]?.supportedLocalesOf !== "function");
 }
