@@ -12,7 +12,7 @@ describe("commitNewText", () => {
   it("tracks the committed text once the core accepted it", async () => {
     const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-    await commitNewText({ submitChange: acceptChange, notifyHostAboutEvent }, newText, 2);
+    await commitNewText({ commitChange: acceptChange, notifyHostAboutEvent }, newText, 2);
 
     expect(eventList).toEqual([{ name: "text.added", payload: { pageIndex: 2, length: 11, lineCount: 2 } }]);
   });
@@ -20,7 +20,7 @@ describe("commitNewText", () => {
   it("tracks nothing when the core refused the change", async () => {
     const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-    await expect(commitNewText({ submitChange: rejectChange, notifyHostAboutEvent }, newText, 2)).rejects.toThrow();
+    await expect(commitNewText({ commitChange: rejectChange, notifyHostAboutEvent }, newText, 2)).rejects.toThrow();
     expect(eventList).toEqual([]);
   });
 });
@@ -29,7 +29,7 @@ describe("commitOwnTextEdit", () => {
   it("tracks the edit once the core accepted it", async () => {
     const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-    await commitOwnTextEdit({ submitChange: acceptChange, notifyHostAboutEvent }, ownTextEdit, 0);
+    await commitOwnTextEdit({ commitChange: acceptChange, notifyHostAboutEvent }, ownTextEdit, 0);
 
     expect(eventList).toEqual([{ name: "text.edited", payload: { pageIndex: 0, length: 2, origin: "added" } }]);
   });
@@ -38,7 +38,7 @@ describe("commitOwnTextEdit", () => {
     const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
     await expect(
-      commitOwnTextEdit({ submitChange: rejectChange, notifyHostAboutEvent }, ownTextEdit, 0),
+      commitOwnTextEdit({ commitChange: rejectChange, notifyHostAboutEvent }, ownTextEdit, 0),
     ).rejects.toThrow();
     expect(eventList).toEqual([]);
   });

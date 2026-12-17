@@ -62,7 +62,7 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     holdUntilPainted(
       placed,
-      commitDate({ submitChange, notifyHostAboutEvent }, { pageId, ...placed }, { pageIndex, format: settings.format }),
+      commitDate({ commitChange: submitChange, notifyHostAboutEvent }, { pageId, ...placed }, { pageIndex, format: settings.format }),
     );
   };
 

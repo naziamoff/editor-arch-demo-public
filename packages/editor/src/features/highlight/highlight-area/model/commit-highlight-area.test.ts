@@ -7,7 +7,7 @@ const area = { pageId: "p1", position: { x: 0, y: 0 }, width: 40, height: 10, co
 it("tracks the highlight once the core accepted it, without the colour itself", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-  await commitHighlightArea({ submitChange: () => Promise.resolve(), notifyHostAboutEvent }, area, {
+  await commitHighlightArea({ commitChange: () => Promise.resolve(), notifyHostAboutEvent }, area, {
     pageIndex: 0,
     colorIndex: 1,
   });
@@ -17,10 +17,10 @@ it("tracks the highlight once the core accepted it, without the colour itself", 
 
 it("tracks nothing when the core refused the change", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
-  const submitChange = () => Promise.reject(new Error("refused"));
+  const commitChange = () => Promise.reject(new Error("refused"));
 
   await expect(
-    commitHighlightArea({ submitChange, notifyHostAboutEvent }, area, { pageIndex: 0, colorIndex: 1 }),
+    commitHighlightArea({ commitChange, notifyHostAboutEvent }, area, { pageIndex: 0, colorIndex: 1 }),
   ).rejects.toThrow();
   expect(eventList).toEqual([]);
 });

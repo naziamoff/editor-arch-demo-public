@@ -18,7 +18,7 @@ it("tracks how the signature was made once the core accepted it", async () => {
   const committed: unknown[] = [];
 
   await commitSignature(
-    { submitChange: async (_kind, payload) => void committed.push(payload), notifyHostAboutEvent },
+    { commitChange: async (_kind, payload) => void committed.push(payload), notifyHostAboutEvent },
     { pageId: "p1", box, drawing },
     { pageIndex: 0, source: "type" },
   );
@@ -31,7 +31,7 @@ it("tracks nothing when the core refused the signature", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
   await expect(
-    commitSignature({ submitChange: () => Promise.reject(new Error("refused")), notifyHostAboutEvent }, { pageId: "p1", box, drawing }, { pageIndex: 0, source: "draw" }),
+    commitSignature({ commitChange: () => Promise.reject(new Error("refused")), notifyHostAboutEvent }, { pageId: "p1", box, drawing }, { pageIndex: 0, source: "draw" }),
   ).rejects.toThrow();
   expect(eventList).toEqual([]);
 });

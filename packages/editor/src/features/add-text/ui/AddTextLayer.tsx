@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type MouseEv
 import { useTranslations } from "use-intl";
 import type { ObjectBounds } from "@editor/document/model/primitive";
 import { AutoWidthInput } from "@editor/ui-kit/AutoWidthInput";
-import { useSubmitChangeUntilPainted } from "@/entities/document/ui/use-submit-change-until-painted";
+import { useCommitChange } from "@/entities/document/ui/use-commit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { useMeasureInsertText } from "@/entities/document/ui/use-measure-insert-text";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
@@ -43,7 +43,7 @@ interface CommittingText {
 export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(ADD_TEXT_TOOL_ID);
   const { activateTool } = useToolActions();
-  const submitChangeUntilPainted = useSubmitChangeUntilPainted();
+  const commitChange = useCommitChange();
   const measureInsertText = useMeasureInsertText();
   const [committingList, holdUntilPainted] = usePendingList<CommittingText>();
   const { selectObject, activateObject } = useSelectionActions();
@@ -123,7 +123,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (currentDraft !== null && payload !== null) {
       holdUntilPainted(
         { position: currentDraft.position, fontSize: currentDraft.fontSize, text: currentDraft.text, originalBounds: null },
-        commitNewText({ submitChange: submitChangeUntilPainted, notifyHostAboutEvent }, payload, pageIndex),
+        commitNewText({ commitChange, notifyHostAboutEvent }, payload, pageIndex),
       );
     }
 
@@ -147,7 +147,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     holdUntilPainted(
       { position: target.position, fontSize: target.fontSize, text: draftText, originalBounds: target.originalBounds },
       commitOwnTextEdit(
-        { submitChange: submitChangeUntilPainted, notifyHostAboutEvent },
+        { commitChange, notifyHostAboutEvent },
         {
           pageId: target.pageId,
           objectId: target.objectId,

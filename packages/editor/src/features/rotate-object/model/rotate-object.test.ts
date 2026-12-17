@@ -7,7 +7,7 @@ const target = { pageId: "p1", objectId: "o1", rotation: 45 };
 it("tracks the turn once the core accepted it", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-  await rotateObject({ submitChange: () => Promise.resolve(), notifyHostAboutEvent }, target, 1);
+  await rotateObject({ commitChange: () => Promise.resolve(), notifyHostAboutEvent }, target, 1);
 
   expect(eventList).toEqual([{ name: "object.rotated", payload: { pageIndex: 1, rotation: 45 } }]);
 });
@@ -15,6 +15,6 @@ it("tracks the turn once the core accepted it", async () => {
 it("tracks nothing when the core refused the change", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-  await expect(rotateObject({ submitChange: () => Promise.reject(new Error("refused")), notifyHostAboutEvent }, target, 1)).rejects.toThrow();
+  await expect(rotateObject({ commitChange: () => Promise.reject(new Error("refused")), notifyHostAboutEvent }, target, 1)).rejects.toThrow();
   expect(eventList).toEqual([]);
 });

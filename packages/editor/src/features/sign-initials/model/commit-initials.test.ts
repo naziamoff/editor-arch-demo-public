@@ -26,7 +26,7 @@ it("commits once and tracks whether every page got the initials", async () => {
   const committed: unknown[] = [];
 
   await commitInitials(
-    { submitChange: async (_kind, payload) => void committed.push(payload), notifyHostAboutEvent },
+    { commitChange: async (_kind, payload) => void committed.push(payload), notifyHostAboutEvent },
     { placementList: [{ pageId: "p1", box }, { pageId: "p2", box }], drawing },
     { pageIndex: 1, allPages: true },
   );
@@ -40,7 +40,7 @@ it("tracks nothing when the core refused the initials", async () => {
 
   await expect(
     commitInitials(
-      { submitChange: () => Promise.reject(new Error("refused")), notifyHostAboutEvent },
+      { commitChange: () => Promise.reject(new Error("refused")), notifyHostAboutEvent },
       { placementList: [{ pageId: "p1", box }], drawing },
       { pageIndex: 0, allPages: false },
     ),

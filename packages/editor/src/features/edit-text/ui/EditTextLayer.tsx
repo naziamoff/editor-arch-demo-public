@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, type KeyboardEvent } from "react";
 import { useTranslations } from "use-intl";
 import { useStore } from "zustand";
 import { AutoWidthInput } from "@editor/ui-kit/AutoWidthInput";
-import { useSubmitChangeUntilPainted } from "@/entities/document/ui/use-submit-change-until-painted";
+import { useCommitChange } from "@/entities/document/ui/use-commit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useActivatedObject } from "@/entities/selection/ui/use-activated-object";
@@ -26,7 +26,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
   const editTextStore = useEditTextStore();
   const target = useStore(editTextStore, (state) => state.target);
   const draftText = useStore(editTextStore, (state) => state.draftText);
-  const submitChangeUntilPainted = useSubmitChangeUntilPainted();
+  const commitChange = useCommitChange();
   const [committingList, holdUntilPainted] = usePendingList<CommittingEdit>();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
@@ -101,7 +101,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
     holdUntilPainted(
       { target: currentTarget, text: currentDraft },
       commitTextEdit(
-        { submitChange: submitChangeUntilPainted, notifyHostAboutEvent },
+        { commitChange, notifyHostAboutEvent },
         { pageId: currentTarget.pageId, objectId: currentTarget.objectId, text: trimmed },
         pageIndex,
       ),

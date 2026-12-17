@@ -10,7 +10,7 @@ const accept = () => Promise.resolve();
 it("tracks a stroke once the core accepted it, with its brush but not its colour", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-  await commitInk({ submitChange: accept, notifyHostAboutEvent }, { pageId: "p1", ink }, 1);
+  await commitInk({ commitChange: accept, notifyHostAboutEvent }, { pageId: "p1", ink }, 1);
 
   expect(eventList).toEqual([{ name: "drawing.added", payload: { pageIndex: 1, brush: "highlighter" } }]);
 });
@@ -18,15 +18,15 @@ it("tracks a stroke once the core accepted it, with its brush but not its colour
 it("tracks nothing when the core refused the stroke", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-  await expect(commitInk({ submitChange: () => Promise.reject(new Error("no")), notifyHostAboutEvent }, { pageId: "p1", ink }, 0)).rejects.toThrow();
+  await expect(commitInk({ commitChange: () => Promise.reject(new Error("no")), notifyHostAboutEvent }, { pageId: "p1", ink }, 0)).rejects.toThrow();
   expect(eventList).toEqual([]);
 });
 
 it("tracks an erased stroke and a restyled property", async () => {
   const { notifyHostAboutEvent, eventList } = recordHostEvents();
 
-  await eraseInk({ submitChange: accept, notifyHostAboutEvent }, { pageId: "p1", objectId: "ink-1" }, 0);
-  await restyleInk({ submitChange: accept, notifyHostAboutEvent }, { pageId: "p1", objectId: "ink-1", patch: { width: 6 } });
+  await eraseInk({ commitChange: accept, notifyHostAboutEvent }, { pageId: "p1", objectId: "ink-1" }, 0);
+  await restyleInk({ commitChange: accept, notifyHostAboutEvent }, { pageId: "p1", objectId: "ink-1", patch: { width: 6 } });
 
   expect(eventList).toEqual([
     { name: "drawing.erased", payload: { pageIndex: 0 } },
