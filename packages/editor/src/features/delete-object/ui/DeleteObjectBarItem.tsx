@@ -8,7 +8,7 @@ import { useSelectionActions } from "@/entities/selection/ui/use-selection-actio
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { deleteObject } from "../model/delete-object";
 import { isDeleteShortcut } from "../model/is-delete-shortcut";
 
@@ -19,7 +19,7 @@ export function DeleteObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) 
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
-  const text = useText();
+  const t = useTranslations("deleteObject");
   const objectId = pageObject.id;
 
   const deleteSelectedObject = useCallback(() => {
@@ -47,7 +47,7 @@ export function DeleteObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) 
     <>
       <ToolbarDivider />
       <ToolbarButton
-        ariaLabel={text("deleteObject.label")}
+        ariaLabel={t("label")}
         icon={<TrashIcon />}
         tone="danger"
         onClick={deleteSelectedObject}

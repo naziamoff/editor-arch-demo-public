@@ -3,7 +3,7 @@ import { ToolbarDivider, ToolbarGroup } from "@editor/ui-kit/ToolbarGroup";
 import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-functional-id";
 import { useFunctionalHint } from "@/entities/functional/ui/use-functional-hint";
 import type { FunctionalEntry, NavigationToolEntry } from "@/shared/config/navigation";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { FunctionalHint } from "./FunctionalHint";
 import { SelectToolButton } from "./SelectToolButton";
 import { ToolButton, ToolGroupButton } from "./ToolButton";
@@ -32,7 +32,7 @@ function ToolItem({ tool }: { tool: NavigationToolEntry }) {
  * (`useToolSwap`).
  */
 export function Toolbar({ functionalList, ariaLabel, start }: ToolbarProps) {
-  const text = useText();
+  const t = useTranslations("toolbar");
   const activeFunctionalId = useActiveFunctionalId();
   const hintFunctionalId = useFunctionalHint();
   const { shownValue: shownFunctionalId, phase, capsuleRef } = useToolSwap(activeFunctionalId);
@@ -50,7 +50,7 @@ export function Toolbar({ functionalList, ariaLabel, start }: ToolbarProps) {
         {start !== undefined && shown !== undefined && <ToolbarDivider />}
         {shown !== undefined && (
           <>
-            <SelectToolButton label={text("toolbar.select")} />
+            <SelectToolButton label={t("select")} />
             {shown.toolList.map((tool) => (
               <span key={toolKeyOf(tool)} className={styles.swapItem} data-swap={phase}>
                 <ToolItem tool={tool} />

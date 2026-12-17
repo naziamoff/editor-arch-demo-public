@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { DEFAULT_SIGNATURE_COLOR, HANDWRITING_STYLE_LIST } from "../model/signature-config";
 import type { SignatureResult } from "../model/signature-result";
 import { InkColorSwitch } from "./InkColorSwitch";
@@ -13,7 +13,7 @@ interface TypePadProps {
 
 /** Type a name and pick one of three handwriting styles; the text is traced into outlines as it is shown. */
 export function TypePad({ placeholder, onChange }: TypePadProps) {
-  const text = useText();
+  const t = useTranslations("signature");
   const [value, setValue] = useState("");
   const [styleId, setStyleId] = useState(HANDWRITING_STYLE_LIST[0]?.id ?? "");
   const [color, setColor] = useState(DEFAULT_SIGNATURE_COLOR);
@@ -31,13 +31,13 @@ export function TypePad({ placeholder, onChange }: TypePadProps) {
         className={styles.input}
         // The dialog opens on this tab only when the user picks it.
         autoFocus
-        aria-label={text("signature.typeLabel")}
+        aria-label={t("typeLabel")}
         placeholder={placeholder}
         maxLength={60}
         value={value}
         onChange={(event) => setValue(event.target.value)}
       />
-      <div className={styles.styles} role="radiogroup" aria-label={text("signature.styleLabel")}>
+      <div className={styles.styles} role="radiogroup" aria-label={t("styleLabel")}>
         {HANDWRITING_STYLE_LIST.map((style) => (
           <button
             key={style.id}

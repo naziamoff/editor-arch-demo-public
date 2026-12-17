@@ -1,5 +1,5 @@
 import { useState, type PointerEvent } from "react";
-import type { Point } from "@editor/document/model/primitive";
+import type { Point, ShapeKind } from "@editor/document/model/primitive";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
@@ -7,7 +7,8 @@ import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
-import { useText } from "@/shared/i18n/use-text";
+import type { MessageKey } from "@/shared/i18n/messages";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { ShapeGraphic } from "@/entities/page-object/ui/ShapeGraphic";
 import { buildShapeFields, clickEnds, constrainEnd } from "../model/build-shape";
 import { commitShape } from "../model/commit-shape";
@@ -17,6 +18,13 @@ import styles from "./ShapesLayer.module.scss";
 
 /** A press that moves less than this on screen is a click: it adds a shape of the default size. */
 const CLICK_MAX_DISTANCE_PX = 4;
+
+const CURSOR_TIP_KEY: Record<ShapeKind, MessageKey<"shapes">> = {
+  rect: "cursorTip.rect",
+  ellipse: "cursorTip.ellipse",
+  line: "cursorTip.line",
+  arrow: "cursorTip.arrow",
+};
 
 interface Drag {
   from: Point;
@@ -33,7 +41,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const scale = useScale();
-  const text = useText();
+  const t = useTranslations("shapes");
   const [drag, setDrag] = useState<Drag | null>(null);
   const [hoverPoint, setHoverPoint] = useState<Point | null>(null);
 
@@ -98,7 +106,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
           // The tip stays at screen size whatever the zoom.
           style={{ left: hoverPoint.x, top: hoverPoint.y, scale: `${1 / scale}` }}
         >
-          {text(`shapes.cursorTip.${settings.shapeKind}`)}
+          {t(CURSOR_TIP_KEY[settings.shapeKind])}
         </span>
       )}
     </div>

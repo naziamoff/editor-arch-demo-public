@@ -4,6 +4,8 @@ import { EditorApp } from "@editor/editor/app/ui/EditorApp";
 import type { RenderPage } from "@editor/editor/entities/document/ui/RendererProvider";
 import { toEventCatalogEntryList } from "@editor/editor/shared/events/define-catalog";
 import { EDITOR_EVENTS, eventCatalog, type NotifyHostAboutEvent } from "@editor/editor/shared/events/event-catalog";
+import { DEFAULT_MESSAGES, loadMessages } from "@editor/editor/shared/i18n/load-messages";
+import { DEFAULT_LOCALE, EDITOR_LOCALE_LIST } from "@editor/editor/shared/i18n/locales";
 import { createPdfjsReader } from "@editor/engine-pdfjs/create-pdfjs-reader";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
@@ -19,6 +21,9 @@ export { EditorError } from "./error-reporting/describe-failure";
 
 /** Every event name, in the catalog's shape: the host subscribes with them, `editor.eventsChannel.on(EDITOR_EVENTS.text.added, …)`. */
 export { EDITOR_EVENTS };
+
+/** The languages `EditorOptions.locale` takes. */
+export { EDITOR_LOCALE_LIST };
 
 /** The catalog as data: every event with its description and payload fields, for a table analysts read. */
 export const editorEventCatalog: EditorEventCatalogEntry[] = toEventCatalogEntryList(eventCatalog);
@@ -61,6 +66,17 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
   // Which step of opening the file is running, for a failure whose root says nothing of ours.
   let loadStep: "file.read" | "reader.open" | "reader.source" | "writer.open" | "session.create" = "file.read";
 
+  // The texts load alongside the file, so they rarely add to the wait. Without them the editor goes on in the source
+  // language, dates included, rather than in two languages at once.
+  const i18nPromise = loadMessages(options.locale).then(
+    (messages) => ({ locale: options.locale, messages }),
+    (error: unknown) => {
+      reportError(error, { operation: "messages.load", facts: { locale: String(options.locale) } });
+
+      return { locale: DEFAULT_LOCALE, messages: DEFAULT_MESSAGES };
+    },
+  );
+
   const bootstrapPromise = (async () => {
     const bytes = await fileToBytes(options.file);
 
@@ -89,7 +105,10 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     return { session, reader };
   })();
 
-  const renderEditor = ({ session, reader }: Awaited<typeof bootstrapPromise>) => {
+  const renderEditor = (
+    { session, reader }: Awaited<typeof bootstrapPromise>,
+    { locale, messages }: Awaited<typeof i18nPromise>,
+  ) => {
     if (isDestroyed) return;
 
     openSession = session;
@@ -120,7 +139,8 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
       <EditorApp
         session={withErrorReporting(session, reporter, degradationList)}
         renderPage={renderPage}
-        locale={options.locale}
+        locale={locale}
+        messages={messages}
         enabledFeatureMap={options.features ?? {}}
         notifyHostAboutEvent={notifyHostAboutEvent}
         reportError={reportError}
@@ -133,11 +153,14 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
   };
 
   // `exportDocument` rejects too, with an `EditorError`: the host called it and catches it itself.
-  void bootstrapPromise.then(renderEditor, (cause: unknown) => {
-    if (isDestroyed) return;
+  void Promise.all([bootstrapPromise, i18nPromise]).then(
+    ([loaded, i18n]) => renderEditor(loaded, i18n),
+    (cause: unknown) => {
+      if (isDestroyed) return;
 
-    reportError(cause, { operation: "document.load", facts: { step: loadStep } });
-  });
+      reportError(cause, { operation: "document.load", facts: { step: loadStep } });
+    },
+  );
 
   return {
     eventsChannel: eventsChannel.events,

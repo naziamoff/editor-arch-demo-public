@@ -5,7 +5,8 @@ import { CornerRadiusIcon, StrokeWidthIcon } from "@editor/ui-kit/FieldIcons";
 import { NumberField } from "@editor/ui-kit/NumberField";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
 import { ToolbarDivider } from "@editor/ui-kit/ToolbarGroup";
-import { useText } from "@/shared/i18n/use-text";
+import type { MessageKey } from "@/shared/i18n/messages";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
 import {
   CORNER_RADIUS_PRESET_LIST,
@@ -15,6 +16,13 @@ import {
 } from "../config/shape-config";
 import { ShapeKindIcon } from "./ShapeKindIcon";
 
+const KIND_LABEL_KEY: Record<ShapeKind, MessageKey<"shapes">> = {
+  rect: "rect",
+  ellipse: "ellipse",
+  line: "line",
+  arrow: "arrow",
+};
+
 interface ShapeKindSwitchProps {
   kindList: ShapeKind[];
   shapeKind: ShapeKind;
@@ -22,12 +30,12 @@ interface ShapeKindSwitchProps {
 }
 
 export function ShapeKindSwitch({ kindList, shapeKind, onChange }: ShapeKindSwitchProps) {
-  const text = useText();
+  const t = useTranslations("shapes");
 
   return (
     <SegmentedControl
-      ariaLabel={text("shapes.kindLabel")}
-      optionList={kindList.map((kind) => ({ id: kind, label: text(`shapes.${kind}`), icon: <ShapeKindIcon shapeKind={kind} /> }))}
+      ariaLabel={t("kindLabel")}
+      optionList={kindList.map((kind) => ({ id: kind, label: t(KIND_LABEL_KEY[kind]), icon: <ShapeKindIcon shapeKind={kind} /> }))}
       selectedId={shapeKind}
       onSelect={(kind) => onChange(kind as ShapeKind)}
     />
@@ -42,31 +50,32 @@ interface ShapeStyleControlsProps {
 
 /** Fill (closed shapes only), stroke, stroke width and corner radius (rectangles only): the same in the tool and the bar. */
 export function ShapeStyleControls({ shapeKind, style, onChange }: ShapeStyleControlsProps) {
-  const text = useText();
+  const t = useTranslations("shapes");
+  const tNumberField = useTranslations("numberField");
   const fillText = useColorPickerText(true);
   const strokeText = useColorPickerText();
-  const presetListLabel = text("numberField.presets");
+  const presetListLabel = tNumberField("presets");
 
   return (
     <>
       <ToolbarDivider />
       {isClosedShape(shapeKind) && (
         <ColorField
-          label={text("shapes.fill")}
+          label={t("fill")}
           color={style.fillColor}
           text={fillText}
           onChange={(fillColor) => onChange({ fillColor })}
         />
       )}
       <ColorField
-        label={text("shapes.stroke")}
+        label={t("stroke")}
         color={style.strokeColor}
         look="ring"
         text={strokeText}
         onChange={(strokeColor) => strokeColor !== null && onChange({ strokeColor })}
       />
       <NumberField
-        label={text("shapes.strokeWidth")}
+        label={t("strokeWidth")}
         value={style.strokeWidth}
         unit="pt"
         {...STROKE_WIDTH_RANGE}
@@ -77,7 +86,7 @@ export function ShapeStyleControls({ shapeKind, style, onChange }: ShapeStyleCon
       />
       {shapeKind === "rect" && (
         <NumberField
-          label={text("shapes.cornerRadius")}
+          label={t("cornerRadius")}
           value={style.cornerRadius}
           unit="pt"
           {...CORNER_RADIUS_RANGE}

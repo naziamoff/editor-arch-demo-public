@@ -1,5 +1,5 @@
 import { ColorPalette } from "@editor/ui-kit/ColorPalette";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { TOOL_PRESET_BY_ID, type ToolPresetId } from "../config/tool-preset-list";
 import { useToolPresetStore } from "./ToolPresetStoreProvider";
 import { usePresetColor } from "./use-preset-color";
@@ -12,14 +12,14 @@ interface PresetColorPaletteProps {
 export function PresetColorPalette({ presetId }: PresetColorPaletteProps) {
   const store = useToolPresetStore();
   const selectedColor = usePresetColor(presetId);
-  const text = useText();
+  const t = useTranslations("toolPreset");
 
   return (
     <ColorPalette
       colorList={TOOL_PRESET_BY_ID[presetId].colorList}
       selectedColor={selectedColor}
-      colorLabel={text("toolPreset.colorLabel")}
-      customColorLabel={text("toolPreset.customColorLabel")}
+      colorLabel={t("colorLabel")}
+      customColorLabel={t("customColorLabel")}
       onSelect={(color) => store.getState().setColor(presetId, color)}
     />
   );

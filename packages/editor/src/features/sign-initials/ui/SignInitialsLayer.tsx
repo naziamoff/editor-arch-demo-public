@@ -9,7 +9,7 @@ import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { commitInitials, INITIALS_HEIGHT } from "../model/commit-initials";
 import { placeOnEveryPage } from "../model/place-on-every-page";
 import { SIGN_INITIALS_TOOL_ID } from "./sign-initials-tool-id";
@@ -28,7 +28,7 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const scale = useScale();
-  const text = useText();
+  const t = useTranslations("signInitials");
 
   if (!isActive || saved === null) return null;
 
@@ -52,7 +52,7 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
       scale={scale}
       drawing={saved.drawing}
       height={INITIALS_HEIGHT}
-      cursorTip={text(isAllPages ? "signInitials.cursorTipAllPages" : "signInitials.cursorTip")}
+      cursorTip={t(isAllPages ? "cursorTipAllPages" : "cursorTip")}
       onPlace={handlePlace}
     />
   );

@@ -8,7 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import type { ComponentType } from "react";
 import type { ToolTint } from "@editor/ui-kit/ToolbarButton";
-import type { TextKey } from "../i18n/text-dictionary";
+import type { MessageKey } from "../i18n/messages";
 import { ShapesIcon } from "../ui/ShapesIcon";
 
 /** A toolbar icon: drawn in Phosphor's duotone weight, whose shade the toolbar tints with the tool's tint. */
@@ -19,9 +19,9 @@ export type ToolIcon = ComponentType<{ weight?: "duotone" }>;
  * tool knows none of this, so two surfaces may show one feature differently.
  */
 export interface ToolLook {
-  labelKey: TextKey;
+  labelKey: MessageKey;
   /** Second line of the tooltip: what the tool does. */
-  descriptionKey: TextKey;
+  descriptionKey: MessageKey;
   Icon: ToolIcon;
   /** Tint of the icon's duotone shade: a tool tint token. */
   tint: ToolTint;
@@ -31,7 +31,7 @@ export interface ToolLook {
 
 /** One button over several tools (its modes): a look of its own, and a name for the mode switch. */
 export interface ToolGroupLook extends ToolLook {
-  modeLabelKey: TextKey;
+  modeLabelKey: MessageKey;
 }
 
 export const ADD_TEXT_LOOK: ToolLook = {

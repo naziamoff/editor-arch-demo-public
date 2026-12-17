@@ -97,7 +97,12 @@ module.exports = {
       severity: "error",
       from: { path: "^packages/sdk/src/headless\\.ts$" },
       // Reader-и малюють у canvas. Рушій може мати і reader, і page engine, тож межа — модуль reader-а, а не пакет.
-      to: { path: "(node_modules/react|^packages/(editor|ui-kit)/|^packages/engine/[^/]+/src/create-[^/]+-reader\\.ts$)", reachable: true },
+      // Виняток — визначення помилки текстів: коди потрібні в `EditorFaultCode`, а сам модуль без React.
+      to: {
+        path: "(node_modules/react|^packages/(editor|ui-kit)/|^packages/engine/[^/]+/src/create-[^/]+-reader\\.ts$)",
+        pathNot: "^packages/editor/src/shared/i18n/messages-error\\.ts$",
+        reachable: true,
+      },
     },
     forbidLayerImport("shared", ["entities", "features", "widgets", "surfaces", "app"]),
     forbidLayerImport("entities", ["features", "widgets", "surfaces", "app"]),

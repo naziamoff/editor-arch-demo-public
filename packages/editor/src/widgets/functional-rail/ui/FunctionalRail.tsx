@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from "react";
 import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-functional-id";
 import type { FunctionalEntry } from "@/shared/config/navigation";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { nextFunctionalIndex } from "../lib/next-functional-index";
 import { useSwitchFunctional } from "./use-switch-functional";
 import styles from "./FunctionalRail.module.scss";
@@ -21,7 +21,7 @@ interface FunctionalRailProps {
 export function FunctionalRail({ functionalList }: FunctionalRailProps) {
   const activeFunctionalId = useActiveFunctionalId();
   const switchFunctional = useSwitchFunctional();
-  const text = useText();
+  const t = useTranslations();
   const itemRefList = useRef<(HTMLButtonElement | null)[]>([]);
 
   const activeIndex = Math.max(0, functionalList.findIndex((entry) => entry.functional.id === activeFunctionalId));
@@ -44,7 +44,7 @@ export function FunctionalRail({ functionalList }: FunctionalRailProps) {
   return (
     <nav
       className={styles.rail}
-      aria-label={text("functional.railLabel")}
+      aria-label={t("functional.railLabel")}
       data-active-functional={active.id}
       onKeyDown={handleKeyDown}
     >
@@ -71,9 +71,9 @@ export function FunctionalRail({ functionalList }: FunctionalRailProps) {
             <span className={styles.tile} aria-hidden>
               <Icon weight="duotone" />
             </span>
-            <span className={styles.label}>{text(labelKey)}</span>
+            <span className={styles.label}>{t(labelKey)}</span>
             <span id={`functional-tip-${functionalId}`} role="tooltip" className={styles.tooltip}>
-              {text(descriptionKey)}
+              {t(descriptionKey)}
             </span>
           </button>
         );

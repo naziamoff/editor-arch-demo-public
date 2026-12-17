@@ -7,8 +7,8 @@ import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
-import { useLocale } from "@/shared/i18n/TextProvider";
-import { useText } from "@/shared/i18n/use-text";
+import { useLocale } from "@/shared/i18n/I18nProvider";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { commitDate } from "../model/commit-date";
 import { formatDate } from "../model/format-date";
 import { SIGN_DATE_TOOL_ID } from "./sign-date-tool-id";
@@ -37,7 +37,7 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
   const scale = useScale();
   const locale = useLocale();
   const today = useToday();
-  const text = useText();
+  const t = useTranslations("signDate");
   const [hoverPoint, setHoverPoint] = useState<Point | null>(null);
   // A placed date stays drawn here until the page canvas repaints with it.
   const [placedList, holdUntilPainted] = usePendingList<PlacedDate>();
@@ -88,7 +88,7 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
             // The tip stays at screen size whatever the zoom.
             style={{ left: hoverPoint.x, top: hoverPoint.y, scale: `${1 / scale}` }}
           >
-            {text("signDate.cursorTip")}
+            {t("cursorTip")}
           </span>
         </>
       )}

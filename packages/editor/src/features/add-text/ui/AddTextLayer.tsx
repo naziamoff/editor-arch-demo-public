@@ -13,7 +13,7 @@ import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { EDITOR_EVENTS } from "@/shared/events/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { availableLineWidth, wrapTextToLines } from "@/shared/lib/wrap-text-to-lines";
 import { TextCover } from "@/shared/ui/TextCover";
 import { commitNewText, commitOwnTextEdit } from "../model/commit-text";
@@ -49,7 +49,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const { selectObject, activateObject } = useSelectionActions();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
-  const text = useText();
+  const t = useTranslations("addText");
   const [draft, setDraft] = useState<AddTextDraft | null>(null);
   const draftRef = useRef<AddTextDraft | null>(null);
 
@@ -241,7 +241,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
           style={styleFor(editTarget.position, editTarget.fontSize)}
           maxWidth={availableLineWidth(pageWidth, editTarget.position.x)}
           value={editDraftText}
-          placeholder={text("addText.placeholder")}
+          placeholder={t("placeholder")}
           onChange={(event) => setEditDraftText(event.target.value)}
           onBlur={commitEdit}
           onKeyDown={handleEditKeyDown}
@@ -262,7 +262,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
           style={styleFor(draft.position, draft.fontSize)}
           maxWidth={availableLineWidth(pageWidth, draft.position.x)}
           value={draft.text}
-          placeholder={text("addText.placeholder")}
+          placeholder={t("placeholder")}
           onChange={(event) => updateDraft({ ...draft, text: event.target.value })}
           onBlur={commitDraft}
           onKeyDown={handleDraftKeyDown}

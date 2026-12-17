@@ -4,7 +4,7 @@ import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { useHistoryActions } from "@/entities/document/ui/use-history-actions";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { stepHistory } from "../model/step-history";
 
 export function HistoryButtons() {
@@ -13,18 +13,18 @@ export function HistoryButtons() {
   const { undo, redo } = useHistoryActions();
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
-  const text = useText();
+  const t = useTranslations("history");
 
   return (
     <>
       <ToolbarButton
-        ariaLabel={text("history.undo")}
+        ariaLabel={t("undo")}
         icon={<ArrowCounterClockwiseIcon />}
         isDisabled={!canUndo}
         onClick={() => fireAndForget(() => stepHistory({ step: undo, canStep: canUndo, notifyHostAboutEvent }, "undo"))}
       />
       <ToolbarButton
-        ariaLabel={text("history.redo")}
+        ariaLabel={t("redo")}
         icon={<ArrowClockwiseIcon />}
         isDisabled={!canRedo}
         onClick={() => fireAndForget(() => stepHistory({ step: redo, canStep: canRedo, notifyHostAboutEvent }, "redo"))}

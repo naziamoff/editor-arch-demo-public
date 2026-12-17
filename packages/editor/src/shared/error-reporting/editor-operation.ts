@@ -10,6 +10,8 @@ import type { SafeFacts } from "@editor/engine-contract/fault";
 export const editorOperationCatalog = {
   // Opening the file.
   "document.load": "fatal",
+  // Loading the texts of the editor's language: on failure the editor works in English.
+  "messages.load": "error",
   // React took the whole tree down: the editor's area is blank until the host mounts it again.
   "editor.crash": "fatal",
   "change.apply": "error",

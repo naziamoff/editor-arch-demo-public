@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { SavedSignaturePreview } from "@/entities/signature/ui/SavedSignaturePreview";
 import { SignatureDialog } from "@/entities/signature/ui/SignatureDialog";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
-import { useText } from "@/shared/i18n/use-text";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import styles from "./SignInitialsOptions.module.scss";
 import { useSavedInitials, useSavedInitialsStore } from "./use-saved-initials";
 
@@ -19,7 +19,7 @@ export function SignInitialsOptions() {
   const isDialogOpen = useSavedInitials((state) => state.isDialogOpen);
   const isAllPages = useSavedInitials((state) => state.isAllPages);
   const { deactivateTool } = useToolActions();
-  const text = useText();
+  const t = useTranslations("signInitials");
 
   useEffect(() => {
     if (store.getState().saved === null) store.getState().openDialog();
@@ -33,7 +33,7 @@ export function SignInitialsOptions() {
 
   return (
     <>
-      {saved !== null && <SavedSignaturePreview drawing={saved.drawing} label={text("signInitials.saved")} />}
+      {saved !== null && <SavedSignaturePreview drawing={saved.drawing} label={t("saved")} />}
       <button
         type="button"
         role="switch"
@@ -44,10 +44,10 @@ export function SignInitialsOptions() {
         <span className={styles.track} aria-hidden="true">
           <span className={styles.thumb} />
         </span>
-        {text("signInitials.allPages")}
+        {t("allPages")}
       </button>
       <button type="button" className={styles.button} onClick={() => store.getState().openDialog()}>
-        {text(saved === null ? "signInitials.create" : "signInitials.change")}
+        {t(saved === null ? "create" : "change")}
       </button>
       <SignatureDialog
         isOpen={isDialogOpen}

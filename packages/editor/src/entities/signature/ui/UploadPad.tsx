@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import type { SignatureDrawing } from "@editor/document/model/primitive";
 import { useReportError } from "@/shared/error-reporting/ErrorReportingProvider";
-import type { TextKey } from "@/shared/i18n/text-dictionary";
-import { useText } from "@/shared/i18n/use-text";
+import type { MessageKey } from "@/shared/i18n/messages";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { SignatureGraphic } from "@/shared/ui/SignatureGraphic";
 import { placedSize } from "../model/build-drawing";
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPE_LIST } from "../model/signature-config";
@@ -19,11 +19,11 @@ interface UploadPadProps {
 
 /** A PNG or JPEG of a signature, up to 5 MB: its ink is traced into outlines and shown as it will be placed. */
 export function UploadPad({ onChange }: UploadPadProps) {
-  const text = useText();
+  const t = useTranslations();
   const reportError = useReportError();
   const inputRef = useRef<HTMLInputElement>(null);
   const [drawing, setDrawing] = useState<SignatureDrawing | null>(null);
-  const [errorKey, setErrorKey] = useState<TextKey | null>(null);
+  const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
   const [isReading, setIsReading] = useState(false);
 
   useEffect(() => onChange(drawing === null ? null : { drawing, source: "upload" }), [drawing, onChange]);
@@ -68,12 +68,12 @@ export function UploadPad({ onChange }: UploadPadProps) {
         {drawing !== null && preview !== null ? (
           <SignatureGraphic drawing={drawing} width={preview.width * previewScale} height={preview.height * previewScale} />
         ) : (
-          <span className={styles.padHint}>{text("signature.uploadHint")}</span>
+          <span className={styles.padHint}>{t("signature.uploadHint")}</span>
         )}
       </div>
       <div className={styles.row}>
         <button type="button" className={styles.secondaryButton} onClick={() => inputRef.current?.click()}>
-          {text("signature.uploadPick")}
+          {t("signature.uploadPick")}
         </button>
         <input
           ref={inputRef}
@@ -87,7 +87,7 @@ export function UploadPad({ onChange }: UploadPadProps) {
         />
         {errorKey !== null && (
           <span className={styles.error} role="alert">
-            {text(errorKey)}
+            {t(errorKey)}
           </span>
         )}
       </div>

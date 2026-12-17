@@ -1,11 +1,18 @@
 import { EraserIcon, HighlighterIcon, PaintBrushIcon, PenIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
-import { useText } from "@/shared/i18n/use-text";
+import type { MessageKey } from "@/shared/i18n/messages";
+import { useTranslations } from "@/shared/i18n/use-translations";
 import { DRAW_MODE_LIST, type DrawMode } from "../config/draw-config";
 import styles from "./DrawOptions.module.scss";
 
 const ICON_BY_MODE = { pen: PenIcon, marker: PaintBrushIcon, highlighter: HighlighterIcon, eraser: EraserIcon };
+const LABEL_KEY_BY_MODE: Record<DrawMode, MessageKey<"draw">> = {
+  pen: "pen",
+  marker: "marker",
+  highlighter: "highlighter",
+  eraser: "eraser",
+};
 
 interface DrawModeSwitchProps {
   mode: DrawMode;
@@ -15,18 +22,18 @@ interface DrawModeSwitchProps {
 }
 
 export function DrawModeSwitch({ mode, color, onChange }: DrawModeSwitchProps) {
-  const text = useText();
+  const t = useTranslations("draw");
 
   return (
     <div className={styles.modeSwitch} style={{ "--editor-brush-color": color } as CSSProperties}>
       <SegmentedControl
-        ariaLabel={text("draw.brushLabel")}
+        ariaLabel={t("brushLabel")}
         optionList={DRAW_MODE_LIST.map((candidate) => {
           const Icon = ICON_BY_MODE[candidate];
 
           return {
             id: candidate,
-            label: text(`draw.${candidate}`),
+            label: t(LABEL_KEY_BY_MODE[candidate]),
             icon: <Icon weight={candidate === "eraser" ? "regular" : "duotone"} />,
           };
         })}
