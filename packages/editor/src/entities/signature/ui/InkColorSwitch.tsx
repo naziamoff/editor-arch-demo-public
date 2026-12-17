@@ -1,4 +1,4 @@
-import { useTranslations } from "@/shared/i18n/use-translations";
+import { useTranslations } from "use-intl";
 import { SIGNATURE_COLOR_LIST } from "../model/signature-config";
 import styles from "./SignatureDialog.module.scss";
 

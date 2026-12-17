@@ -1,8 +1,8 @@
 import { EraserIcon, HighlighterIcon, PaintBrushIcon, PenIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
+import { useTranslations } from "use-intl";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
 import type { MessageKey } from "@/shared/i18n/messages";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { DRAW_MODE_LIST, type DrawMode } from "../config/draw-config";
 import styles from "./DrawOptions.module.scss";
 

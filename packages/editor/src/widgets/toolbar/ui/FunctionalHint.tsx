@@ -1,7 +1,7 @@
 import { useEffect } from "react";
+import { useTranslations } from "use-intl";
 import { useFunctionalActions } from "@/entities/functional/ui/use-functional-actions";
 import type { FunctionalDefinition } from "@/shared/config/functional";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import styles from "./Toolbar.module.scss";
 
 /** The first time a block opens, one short note under its tools. Escape or the button closes it. */

@@ -1,4 +1,5 @@
 import { memo, useCallback, useRef } from "react";
+import { useTranslations } from "use-intl";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageCanvas } from "@/entities/document/ui/use-page-canvas";
 import { useSelectedObjectIdOnPage } from "@/entities/selection/ui/use-selected-object-id-on-page";
@@ -13,7 +14,6 @@ import type {
 } from "@/shared/config/feature-definition";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { orderPageObjectList } from "../lib/order-page-object-list";
 import { ObjectBar } from "./ObjectBar";
 import { PageObjectView } from "./PageObjectView";

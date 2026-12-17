@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "use-intl";
 import { ToolbarDivider, ToolbarGroup } from "@editor/ui-kit/ToolbarGroup";
 import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-functional-id";
 import { useFunctionalHint } from "@/entities/functional/ui/use-functional-hint";
 import type { FunctionalEntry, NavigationToolEntry } from "@/shared/config/navigation";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { FunctionalHint } from "./FunctionalHint";
 import { SelectToolButton } from "./SelectToolButton";
 import { ToolButton, ToolGroupButton } from "./ToolButton";

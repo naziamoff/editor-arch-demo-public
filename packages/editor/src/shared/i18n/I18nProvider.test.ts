@@ -1,12 +1,12 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { expect, it } from "vitest";
+import { useTranslations } from "use-intl";
 import { I18nProvider } from "./I18nProvider";
 import { DEFAULT_MESSAGES } from "./load-messages";
 import type { EditorLocale } from "./locales";
 import type { Messages } from "./messages";
 import { mergeMessages } from "./merge-messages";
-import { useTranslations } from "./use-translations";
 
 function Position({ page, total }: { page: number; total: number }) {
   return useTranslations("pages")("position", { page, total });

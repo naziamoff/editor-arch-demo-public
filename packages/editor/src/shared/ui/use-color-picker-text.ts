@@ -1,5 +1,5 @@
+import { useTranslations } from "use-intl";
 import type { ColorPickerText } from "@editor/ui-kit/ColorPicker";
-import { useTranslations } from "../i18n/use-translations";
 
 /** The colour picker's labels; pass `withNone` where the colour can be off (a fill). */
 export function useColorPickerText(withNone = false): ColorPickerText {

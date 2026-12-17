@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
+import { useTranslations } from "use-intl";
 import { Dialog } from "@editor/ui-kit/Dialog";
 import type { MessageKey } from "@/shared/i18n/messages";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import type { SignatureResult, SignatureSource } from "../model/signature-result";
 import { DrawPad } from "./DrawPad";
 import { TypePad } from "./TypePad";

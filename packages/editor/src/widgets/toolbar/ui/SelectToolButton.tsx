@@ -1,8 +1,8 @@
 import { CursorIcon } from "@phosphor-icons/react";
+import { useTranslations } from "use-intl";
 import { ToolbarButton } from "@editor/ui-kit/ToolbarButton";
 import { useActiveToolId } from "@/entities/tool/ui/use-active-tool-id";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
-import { useTranslations } from "@/shared/i18n/use-translations";
 
 export function SelectToolButton({ label }: { label: string }) {
   const isActive = useActiveToolId() === null;

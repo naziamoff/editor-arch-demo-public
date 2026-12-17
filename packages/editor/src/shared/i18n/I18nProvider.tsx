@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { IntlProvider, useLocale as useIntlLocale } from "use-intl";
+import { IntlProvider } from "use-intl";
 import type { EditorLocale } from "./locales";
 import type { Messages } from "./messages";
 
@@ -13,15 +13,14 @@ interface I18nProviderProps {
   children: ReactNode;
 }
 
+/**
+ * Gives the editor's components the texts of its language: they read them with use-intl's `useTranslations` and
+ * `useLocale`, typed from `locales/en.d.json.ts` (see `messages.ts`).
+ */
 export function I18nProvider({ locale, messages, children }: I18nProviderProps) {
   return (
     <IntlProvider locale={locale} messages={messages} timeZone={TIME_ZONE}>
       {children}
     </IntlProvider>
   );
-}
-
-/** The editor's language, for what `Intl` formats (a date's month name). */
-export function useLocale(): EditorLocale {
-  return useIntlLocale();
 }
