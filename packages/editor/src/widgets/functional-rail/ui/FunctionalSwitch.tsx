@@ -1,7 +1,7 @@
+import { useTranslations } from "use-intl";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
 import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-functional-id";
 import type { FunctionalEntry } from "@/shared/config/navigation";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { useSwitchFunctional } from "./use-switch-functional";
 
 interface FunctionalSwitchProps {

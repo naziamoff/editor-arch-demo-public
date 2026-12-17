@@ -1,4 +1,5 @@
 import { useState, type PointerEvent } from "react";
+import { useTranslations } from "use-intl";
 import type { Point, ShapeKind } from "@editor/document/model/primitive";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
@@ -8,7 +9,6 @@ import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import type { MessageKey } from "@/shared/i18n/messages";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { ShapeGraphic } from "@/entities/page-object/ui/ShapeGraphic";
 import { buildShapeFields, clickEnds, constrainEnd } from "../model/build-shape";
 import { commitShape } from "../model/commit-shape";

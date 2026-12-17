@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from "react";
-import { createTranslator, IntlErrorCode, IntlProvider, useLocale as useIntlLocale, type IntlError } from "use-intl";
+import { createTranslator, IntlErrorCode, IntlProvider, type IntlError } from "use-intl";
 import { useReportWarning } from "@/shared/error-reporting/ErrorReportingProvider";
 import { DEFAULT_MESSAGES } from "./load-messages";
 import { DEFAULT_LOCALE, type EditorLocale } from "./locales";
@@ -24,6 +24,10 @@ interface I18nProviderProps {
   children: ReactNode;
 }
 
+/**
+ * Gives the editor's components the texts of its language: they read them with use-intl's `useTranslations` and
+ * `useLocale`, typed from `locales/en.d.json.ts` (see `messages.ts`).
+ */
 export function I18nProvider({ locale, messages, children }: I18nProviderProps) {
   const reportWarning = useReportWarning();
 
@@ -57,11 +61,6 @@ export function I18nProvider({ locale, messages, children }: I18nProviderProps) 
       {children}
     </IntlProvider>
   );
-}
-
-/** The editor's language, for what `Intl` formats (a date's month name). */
-export function useLocale(): EditorLocale {
-  return useIntlLocale();
 }
 
 function ignoreError() {}

@@ -1,8 +1,7 @@
 import { TextAaIcon } from "@phosphor-icons/react";
+import { useLocale, useTranslations } from "use-intl";
 import { NumberField } from "@editor/ui-kit/NumberField";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
-import { useLocale } from "@/shared/i18n/I18nProvider";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { DATE_FORMAT_LIST, FONT_SIZE_PRESET_LIST, MAX_FONT_SIZE, MIN_FONT_SIZE } from "../config/date-format";
 import { formatDate } from "../model/format-date";
 import { useSignDateSettings, useSignDateSettingsStore } from "./use-sign-date-settings";

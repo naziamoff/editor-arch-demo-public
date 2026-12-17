@@ -1,8 +1,8 @@
 import { useMemo } from "react";
+import { useTranslations } from "use-intl";
 import { historyFeature } from "@/features/history/ui/history-feature";
 import type { SurfaceProps } from "@/shared/config/feature-definition";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import {
   selectEnabledFeatureList,
   toObjectBarItemList,

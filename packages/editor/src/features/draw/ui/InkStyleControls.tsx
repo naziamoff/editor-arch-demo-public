@@ -1,7 +1,7 @@
+import { useTranslations } from "use-intl";
 import type { InkPatch, InkStyle } from "@editor/document/model/primitive";
 import { OpacityIcon, StrokeWidthIcon } from "@editor/ui-kit/FieldIcons";
 import { NumberField } from "@editor/ui-kit/NumberField";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { OPACITY_PRESET_LIST, OPACITY_RANGE, WIDTH_PRESET_LIST, WIDTH_RANGE } from "../config/draw-config";
 
 interface InkSizeControlsProps {

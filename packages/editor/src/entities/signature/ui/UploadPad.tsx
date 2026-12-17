@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useTranslations } from "use-intl";
 import type { SignatureDrawing } from "@editor/document/model/primitive";
 import { useReportError } from "@/shared/error-reporting/ErrorReportingProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { SignatureGraphic } from "@/shared/ui/SignatureGraphic";
 import { placedSize } from "../model/build-drawing";
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPE_LIST } from "../model/signature-config";

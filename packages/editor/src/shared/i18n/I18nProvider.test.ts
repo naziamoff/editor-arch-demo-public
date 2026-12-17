@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
+import { useTranslations } from "use-intl";
 import { expect, it, vi } from "vitest";
 import type { ReportWarning } from "@/shared/error-reporting/editor-operation";
 import { ErrorReportingProvider } from "@/shared/error-reporting/ErrorReportingProvider";
@@ -8,7 +9,6 @@ import { DEFAULT_MESSAGES } from "./load-messages";
 import type { EditorLocale } from "./locales";
 import type { Messages } from "./messages";
 import { mergeMessages } from "./merge-messages";
-import { useTranslations } from "./use-translations";
 
 function Position({ page, total }: { page: number; total: number }) {
   return useTranslations("pages")("position", { page, total });

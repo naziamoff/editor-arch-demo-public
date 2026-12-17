@@ -1,5 +1,5 @@
+import { useTranslations } from "use-intl";
 import { ColorPalette } from "@editor/ui-kit/ColorPalette";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { TOOL_PRESET_BY_ID, type ToolPresetId } from "../config/tool-preset-list";
 import { useToolPresetStore } from "./ToolPresetStoreProvider";
 import { usePresetColor } from "./use-preset-color";

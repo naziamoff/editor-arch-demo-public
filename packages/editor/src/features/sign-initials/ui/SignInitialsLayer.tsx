@@ -1,3 +1,4 @@
+import { useTranslations } from "use-intl";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
@@ -9,7 +10,6 @@ import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { commitInitials, INITIALS_HEIGHT } from "../model/commit-initials";
 import { placeOnEveryPage } from "../model/place-on-every-page";
 import { SIGN_INITIALS_TOOL_ID } from "./sign-initials-tool-id";

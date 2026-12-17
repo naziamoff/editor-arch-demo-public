@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from "react";
+import { useTranslations } from "use-intl";
 import { useActiveFunctionalId } from "@/entities/functional/ui/use-active-functional-id";
 import type { FunctionalEntry } from "@/shared/config/navigation";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { nextFunctionalIndex } from "../lib/next-functional-index";
 import { useSwitchFunctional } from "./use-switch-functional";
 import styles from "./FunctionalRail.module.scss";

@@ -1,7 +1,7 @@
 import { SidebarSimpleIcon } from "@phosphor-icons/react";
+import { useTranslations } from "use-intl";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { useCurrentPageId } from "@/entities/viewport/ui/use-current-page-id";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import styles from "./PagesToggle.module.scss";
 
 interface PagesToggleProps {

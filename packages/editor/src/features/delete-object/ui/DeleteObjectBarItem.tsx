@@ -1,5 +1,6 @@
 import { TrashIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect } from "react";
+import { useTranslations } from "use-intl";
 import { ToolbarButton } from "@editor/ui-kit/ToolbarButton";
 import { ToolbarDivider } from "@editor/ui-kit/ToolbarGroup";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
@@ -8,7 +9,6 @@ import { useSelectionActions } from "@/entities/selection/ui/use-selection-actio
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { deleteObject } from "../model/delete-object";
 import { isDeleteShortcut } from "../model/is-delete-shortcut";
 
