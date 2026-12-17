@@ -1,4 +1,5 @@
 import { useState, type PointerEvent } from "react";
+import { useLocale, useTranslations } from "use-intl";
 import type { Point } from "@editor/document/model/primitive";
 import { useApplyChange } from "@/entities/document/ui/use-apply-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
@@ -7,8 +8,6 @@ import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
-import { useLocale } from "@/shared/i18n/I18nProvider";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { commitDate } from "../model/commit-date";
 import { formatDate } from "../model/format-date";
 import { SIGN_DATE_TOOL_ID } from "./sign-date-tool-id";

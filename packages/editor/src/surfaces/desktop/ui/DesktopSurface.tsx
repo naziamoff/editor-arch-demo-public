@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
+import { useTranslations } from "use-intl";
 import { ToolbarGroup } from "@editor/ui-kit/ToolbarGroup";
 import { historyFeature } from "@/features/history/ui/history-feature";
 import { zoomFeature } from "@/features/zoom/ui/zoom-feature";
 import type { SurfaceProps } from "@/shared/config/feature-definition";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import {
   selectEnabledFeatureList,
   toObjectBarItemList,

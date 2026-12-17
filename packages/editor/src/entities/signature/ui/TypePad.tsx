@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useTranslations } from "@/shared/i18n/use-translations";
+import { useTranslations } from "use-intl";
 import { DEFAULT_SIGNATURE_COLOR, HANDWRITING_STYLE_LIST } from "../model/signature-config";
 import type { SignatureResult } from "../model/signature-result";
 import { InkColorSwitch } from "./InkColorSwitch";

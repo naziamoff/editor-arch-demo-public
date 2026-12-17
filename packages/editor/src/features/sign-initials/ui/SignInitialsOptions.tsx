@@ -1,8 +1,8 @@
 import { useEffect } from "react";
+import { useTranslations } from "use-intl";
 import { SavedSignaturePreview } from "@/entities/signature/ui/SavedSignaturePreview";
 import { SignatureDialog } from "@/entities/signature/ui/SignatureDialog";
 import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import styles from "./SignInitialsOptions.module.scss";
 import { useSavedInitials, useSavedInitialsStore } from "./use-saved-initials";
 

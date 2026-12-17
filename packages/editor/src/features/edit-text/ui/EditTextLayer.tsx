@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, type KeyboardEvent } from "react";
+import { useTranslations } from "use-intl";
 import { useStore } from "zustand";
 import { AutoWidthInput } from "@editor/ui-kit/AutoWidthInput";
 import { useCommitChange } from "@/entities/document/ui/use-commit-change";
@@ -9,7 +10,6 @@ import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { EDITOR_EVENTS } from "@/shared/events/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { availableLineWidth } from "@/shared/lib/wrap-text-to-lines";
 import { TextCover } from "@/shared/ui/TextCover";
 import { commitTextEdit } from "../model/commit-edit";

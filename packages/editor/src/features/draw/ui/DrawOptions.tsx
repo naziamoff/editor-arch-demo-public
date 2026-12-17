@@ -1,6 +1,6 @@
+import { useTranslations } from "use-intl";
 import { ColorDots } from "@editor/ui-kit/ColorDots";
 import { ToolbarDivider } from "@editor/ui-kit/ToolbarGroup";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
 import { DRAW_COLOR_LIST } from "../config/draw-config";
 import { DrawModeSwitch } from "./DrawModeSwitch";

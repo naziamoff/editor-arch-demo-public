@@ -10,7 +10,7 @@
     "label": "Pages",
     "show": "Show pages",
     "hide": "Hide pages",
-    "position": "Pages {page} / {total}"
+    "position": "Pages {page, number} / {total, number}"
   },
   "addText": {
     "toolLabel": "Add text",
@@ -85,10 +85,10 @@
     "reset": "Reset zoom"
   },
   "pageView": {
-    "renderCount": "renders: {count}"
+    "renderCount": "renders: {count, number}"
   },
   "thumbnails": {
-    "objectCount": "objects: {count}"
+    "objectCount": "objects: {count, number}"
   },
   "functional": {
     "railLabel": "Tool blocks",

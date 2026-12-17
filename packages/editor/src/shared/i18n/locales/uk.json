@@ -10,7 +10,7 @@
     "label": "Сторінки",
     "show": "Показати сторінки",
     "hide": "Сховати сторінки",
-    "position": "Сторінки {page} / {total}"
+    "position": "Сторінки {page, number} / {total, number}"
   },
   "addText": {
     "toolLabel": "Додати текст",
@@ -85,10 +85,10 @@
     "reset": "Скинути масштаб"
   },
   "pageView": {
-    "renderCount": "рендерів: {count}"
+    "renderCount": "рендерів: {count, number}"
   },
   "thumbnails": {
-    "objectCount": "об'єктів: {count}"
+    "objectCount": "об'єктів: {count, number}"
   },
   "functional": {
     "railLabel": "Блоки інструментів",

@@ -1,14 +1,10 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { DEFAULT_MESSAGES } from "./load-messages";
-import { DEFAULT_LOCALE, type EditorLocale } from "./locales";
+import type { ReactNode } from "react";
+import { IntlProvider } from "use-intl";
+import type { EditorLocale } from "./locales";
 import type { Messages } from "./messages";
 
-interface I18nContextValue {
-  locale: EditorLocale;
-  messages: Messages;
-}
-
-const I18nContext = createContext<I18nContextValue>({ locale: DEFAULT_LOCALE, messages: DEFAULT_MESSAGES });
+/** The user's own time zone, said outright: use-intl warns on every date it formats without one. */
+const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 interface I18nProviderProps {
   locale: EditorLocale;
@@ -17,17 +13,14 @@ interface I18nProviderProps {
   children: ReactNode;
 }
 
+/**
+ * Gives the editor's components the texts of its language: they read them with use-intl's `useTranslations` and
+ * `useLocale`, typed from `locales/en.d.json.ts` (see `messages.ts`).
+ */
 export function I18nProvider({ locale, messages, children }: I18nProviderProps) {
-  const value = useMemo(() => ({ locale, messages }), [locale, messages]);
-
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
-}
-
-export function useI18n(): I18nContextValue {
-  return useContext(I18nContext);
-}
-
-/** The editor's language, for what `Intl` formats (a date's month name). */
-export function useLocale(): EditorLocale {
-  return useI18n().locale;
+  return (
+    <IntlProvider locale={locale} messages={messages} timeZone={TIME_ZONE}>
+      {children}
+    </IntlProvider>
+  );
 }

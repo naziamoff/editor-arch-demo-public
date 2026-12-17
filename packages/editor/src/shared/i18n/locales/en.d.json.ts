@@ -1,0 +1,167 @@
+// Generated from en.json by scripts/generate-messages-types.mjs: do not edit, run `pnpm i18n:types`.
+declare const messages: {
+  "toolbar": {
+    "tools": "Tools";
+    "changes": "Changes";
+    "view": "View";
+    "select": "Select";
+    "selectDescription": "Select and edit text, highlights and shapes";
+  };
+  "pages": {
+    "label": "Pages";
+    "show": "Show pages";
+    "hide": "Hide pages";
+    "position": "Pages {page, number} / {total, number}";
+  };
+  "addText": {
+    "toolLabel": "Add text";
+    "toolDescription": "Click anywhere on the page and type";
+    "placeholder": "Type text";
+  };
+  "editText": {
+    "placeholder": "New text";
+  };
+  "shapes": {
+    "toolLabel": "Shapes";
+    "toolDescription": "Rectangles, ellipses, lines and arrows";
+    "kindLabel": "Shape";
+    "rect": "Rectangle";
+    "ellipse": "Ellipse";
+    "line": "Line";
+    "arrow": "Arrow";
+    "fill": "Fill";
+    "stroke": "Stroke";
+    "strokeWidth": "Stroke width, pt";
+    "cornerRadius": "Corner radius, pt";
+    "cursorTip": {
+      "rect": "Click or drag to add a rectangle";
+      "ellipse": "Click or drag to add an ellipse";
+      "line": "Click or drag to add a line";
+      "arrow": "Click or drag to add an arrow";
+    };
+  };
+  "color": {
+    "none": "No fill";
+    "any": "Any colour";
+    "hex": "Hex colour";
+  };
+  "numberField": {
+    "presets": "Presets";
+  };
+  "draw": {
+    "toolLabel": "Draw";
+    "toolDescription": "Freehand pen, marker and highlighter";
+    "brushLabel": "Brush";
+    "pen": "Pen";
+    "marker": "Marker";
+    "highlighter": "Highlighter · text stays readable";
+    "eraser": "Eraser · removes whole strokes";
+    "colorLabel": "Brush colour";
+    "customColor": "Custom colour";
+    "color": "Colour";
+    "width": "Thickness, pt";
+    "opacity": "Opacity";
+  };
+  "highlight": {
+    "toolLabel": "Highlight";
+    "toolDescription": "Mark text or an area of the page";
+    "textMode": "Text";
+    "areaMode": "Area";
+    "modeLabel": "Highlight mode";
+  };
+  "toolPreset": {
+    "colorLabel": "Colour";
+    "customColorLabel": "Custom colour";
+  };
+  "deleteObject": {
+    "label": "Delete";
+  };
+  "history": {
+    "undo": "Undo";
+    "redo": "Redo";
+  };
+  "zoom": {
+    "in": "Zoom in";
+    "out": "Zoom out";
+    "reset": "Reset zoom";
+  };
+  "pageView": {
+    "renderCount": "renders: {count, number}";
+  };
+  "thumbnails": {
+    "objectCount": "objects: {count, number}";
+  };
+  "functional": {
+    "railLabel": "Tool blocks";
+    "switchLabel": "Tool block";
+    "edit": {
+      "label": "Edit";
+      "description": "Text, shapes, drawing and highlights";
+    };
+    "sign": {
+      "label": "Sign";
+      "description": "Signature, initials and the date";
+      "hintTitle": "Sign tools are here";
+      "hint": "Place your signature, initials or the date. They stay on the page when you leave Sign.";
+    };
+    "hintClose": "Got it";
+  };
+  "signDate": {
+    "toolLabel": "Date";
+    "toolDescription": "Add the date next to a signature";
+    "cursorTip": "Click to add the date";
+    "formatLabel": "Date format";
+    "fontSize": "Font size, pt";
+  };
+  "signature": {
+    "dialogTitle": "Your signature";
+    "close": "Close";
+    "tabsLabel": "How to make the signature";
+    "tab": {
+      "draw": "Draw";
+      "type": "Type";
+      "upload": "Upload";
+    };
+    "drawHint": "Sign here";
+    "clear": "Clear";
+    "colorLabel": "Ink colour";
+    "color": {
+      "black": "Black";
+      "blue": "Blue";
+      "red": "Red";
+    };
+    "typeLabel": "Signature text";
+    "typePlaceholder": "Your name";
+    "styleLabel": "Handwriting style";
+    "uploadPick": "Choose an image";
+    "uploadHint": "Drop a PNG or JPEG up to 5 MB here. Dark ink on a light background works best.";
+    "uploadWrongType": "A PNG or JPEG image is needed";
+    "uploadTooLarge": "The file is larger than 5 MB";
+    "uploadNoInk": "No dark ink was found in the image";
+    "uploadFailed": "The image could not be read";
+    "cancel": "Cancel";
+    "use": "Use";
+  };
+  "signSignature": {
+    "toolLabel": "Signature";
+    "toolDescription": "Draw, type or upload a signature and place it";
+    "cursorTip": "Click to place your signature";
+    "saved": "Saved signature";
+    "change": "Change";
+    "create": "Create a signature";
+  };
+  "signInitials": {
+    "toolLabel": "Initials";
+    "toolDescription": "Place your initials, on this page or on every page";
+    "cursorTip": "Click to place your initials";
+    "cursorTipAllPages": "Click to place your initials on every page";
+    "saved": "Saved initials";
+    "change": "Change";
+    "create": "Create initials";
+    "allPages": "On every page";
+    "dialogTitle": "Your initials";
+    "typePlaceholder": "AB";
+  };
+};
+
+export default messages;

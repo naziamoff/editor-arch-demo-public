@@ -1,3 +1,4 @@
+import { useTranslations } from "use-intl";
 import type { ShapeKind, ShapePatch, ShapeStyle } from "@editor/document/model/primitive";
 import { isClosedShape } from "@editor/geometry/shape-path";
 import { ColorField } from "@editor/ui-kit/ColorField";
@@ -6,7 +7,6 @@ import { NumberField } from "@editor/ui-kit/NumberField";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
 import { ToolbarDivider } from "@editor/ui-kit/ToolbarGroup";
 import type { MessageKey } from "@/shared/i18n/messages";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { useColorPickerText } from "@/shared/ui/use-color-picker-text";
 import {
   CORNER_RADIUS_PRESET_LIST,

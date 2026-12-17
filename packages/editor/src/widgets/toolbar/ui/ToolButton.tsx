@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
+import { useTranslations } from "use-intl";
 import { SegmentedControl } from "@editor/ui-kit/SegmentedControl";
 import { ToolbarButton } from "@editor/ui-kit/ToolbarButton";
 import { useActiveToolId } from "@/entities/tool/ui/use-active-tool-id";
@@ -7,7 +8,6 @@ import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import type { ToolEntry, ToolGroupEntry } from "@/shared/config/navigation";
 import type { ToolLook } from "@/shared/config/tool-look";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { resolveToolGroupState } from "../lib/resolve-tool-group-state";
 import styles from "./Toolbar.module.scss";
 

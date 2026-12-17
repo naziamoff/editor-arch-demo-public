@@ -1,9 +1,9 @@
 import { Fragment } from "react";
+import { useTranslations } from "use-intl";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
-import { useTranslations } from "@/shared/i18n/use-translations";
 import { THUMBNAIL_WIDTH, toThumbnailScale } from "../lib/thumbnail-scale";
 import styles from "./Thumbnails.module.scss";
 
