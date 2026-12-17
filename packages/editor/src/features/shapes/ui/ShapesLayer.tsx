@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from "react";
 import { useTranslations } from "use-intl";
 import type { Point, ShapeKind } from "@editor/document/model/primitive";
-import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
@@ -36,7 +36,7 @@ interface Drag {
 export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(SHAPES_TOOL_ID);
   const settings = useShapeSettings();
-  const applyChange = useApplyChange();
+  const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
@@ -77,7 +77,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
     setDrag(null);
     fireAndForget(
       () => commitShape(
-        { commitChange: applyChange, notifyHostAboutEvent },
+        { submitChange, notifyHostAboutEvent },
         { pageId, shape: buildShapeFields(settings, from, to) },
         { pageIndex, isClick },
       ),

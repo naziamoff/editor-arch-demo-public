@@ -99,7 +99,7 @@ export class EditorError extends Error {
 /**
  * Reads the failure the host sees from whatever an editor call threw: the root `code` (the deepest link of ours, or
  * `"unexpected"`), the facts of every link of ours (the inner one wins a clash) and the chain. `title` heads the
- * message: `"change.apply failed: font-unavailable"`.
+ * message: `"change.submit failed: font-unavailable"`.
  */
 export function describeFailure(error: unknown, title?: string): EditorError {
   const causeList = causeListOf(error);

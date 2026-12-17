@@ -1,17 +1,17 @@
-import type { CommitChange } from "@/entities/document/model/commit-change";
+import type { SubmitChange } from "@/entities/document/model/submit-change";
 import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import { highlightTextChange, type HighlightTextPayload } from "./highlight-text-change";
 
 interface CommitHighlightTextDeps {
-  commitChange: CommitChange;
+  submitChange: SubmitChange;
   notifyHostAboutEvent: NotifyHostAboutEvent;
 }
 
 export async function commitHighlightText(
-  { commitChange, notifyHostAboutEvent }: CommitHighlightTextDeps,
+  { submitChange, notifyHostAboutEvent }: CommitHighlightTextDeps,
   payload: HighlightTextPayload,
   eventFields: { pageIndex: number; colorIndex: number },
 ) {
-  await commitChange(highlightTextChange, payload);
+  await submitChange(highlightTextChange, payload);
   notifyHostAboutEvent(EDITOR_EVENTS.highlight.textAdded, { ...eventFields, lineCount: payload.rectList.length });
 }

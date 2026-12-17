@@ -104,7 +104,7 @@ Vite надрукує адресу сторінки хоста. Потрібні
 
 ## Шлях однієї зміни
 
-`features/add-text/ui/AddTextLayer.tsx` → `features/add-text/model/draft.ts` → `entities/document/ui/use-apply-change.ts` → `document/model/document-session.ts` → `engine/pdflib/src/create-pdflib-writer.ts`
+`features/add-text/ui/AddTextLayer.tsx` → `features/add-text/model/draft.ts` → `entities/document/ui/use-submit-change.ts` → `document/model/document-session.ts` → `engine/pdflib/src/create-pdflib-writer.ts`
 
 Якщо зміна переписала байти PDF, сесія оновлює reader (`engine/pdfjs`) через `onBytesChange`. Після цього ядро сповіщає підписників, і `widgets/page-view/ui/Page.tsx` перемальовує лише змінену сторінку.
 
@@ -134,10 +134,10 @@ Vite надрукує адресу сторінки хоста. Потрібні
 
 ## Збої
 
-Хост передає в `mountEditor` обов'язковий `onError(report)` і сам вирішує, куди відправити звіт. Без обробника код хоста не скомпілюється. Звіт каже, **що** не вдалося (`operation`: `"change.apply"`), і **чому** (`code`: `"font-unavailable"`), з ланцюжком причин до самого кореня:
+Хост передає в `mountEditor` обов'язковий `onError(report)` і сам вирішує, куди відправити звіт. Без обробника код хоста не скомпілюється. Звіт каже, **що** не вдалося (`operation`: `"change.submit"`), і **чому** (`code`: `"font-unavailable"`), з ланцюжком причин до самого кореня:
 
 ```
-change.apply → font-unavailable: change.apply failed: font-unavailable
+change.submit → font-unavailable: change.submit failed: font-unavailable
   └ [document] page-rebuild-failed {pageIndex: 0}
     └ [engine] font-unavailable {engine: "pdflib", font: "arimo-regular.ttf", scripts: "latin,cyrillic"}
       └ [foreign] Error: arimo-regular.ttf is not bundled: run pnpm fonts:fetch
@@ -148,7 +148,7 @@ change.apply → font-unavailable: change.apply failed: font-unavailable
 1. Помилку кидає той, хто бачить причину, з полем `fault` (`engine-contract/src/fault.ts`): шар, стабільний `code` і безпечні `facts` (числа, флаги, наші id, назви шрифтів і писемностей, але не текст). Те, на чому він сам упав, лежить у стандартному `cause`. У кожного шару свій клас: `EngineError` у writer і reader (рушії беруть з контракту лише типи, тож `fault` — протокол, а не базовий клас), `DocumentError` у ядрі (`document/src/model/document-error.ts`). Обидва мають один конструктор: `(code, { message, facts, cause })`. Коди ядра й рушіїв не перетинаються (це перевіряє `sdk/src/contract/failure.test.ts`), тож `code` сам каже, звідки причина.
 2. Sdk розгортає ланцюжок у `EditorError` (`packages/sdk/src/error-reporting/describe-failure.ts`), який звіт несе в `report.error`; ланцюжок як дані — `report.error.chain`: `code` — найглибша наша ланка або `"unexpected"`, якщо наших немає. Повідомлення наших помилок для розробників і можуть цитувати документ, тому хост отримує лише `code` і `facts` кожної ланки. Факти живуть тільки в `facts`, а не в рядках `message`: та сама причина читається однаково й не дробиться на різні issues. Чужі помилки (pdf-lib, pdf.js, браузер) ідуть як є з `origin: "foreign"`: що з них надсилати, вирішує хост.
 3. Звітує той, хто володіє операцією, і рівно один раз. Severity задає операція, а не причина (`shared/error-reporting/editor-operation.ts`): той самий `font-unavailable` фатальний при відкритті й коштує однієї дії при правці.
-    - `change.apply`, `history.undo`, `history.redo` — сесія, яку sdk дає редакторові, обгорнута в `withErrorReporting`: кожна зміна документа звітує сама, без `try/catch` у хуках, і далі відхиляється, щоб model фічі не надіслала подію аналітики;
+    - `change.submit`, `history.undo`, `history.redo` — сесія, яку sdk дає редакторові, обгорнута в `withErrorReporting`: кожна зміна документа звітує сама, без `try/catch` у хуках, і далі відхиляється, щоб model фічі не надіслала подію аналітики;
     - `document.load`, `page.render` — sdk; `document.load` каже, на якому кроці впало (`step`: `reader.open`, `writer.open`…);
     - `editor.crash` (fatal) — sdk через `onUncaughtError` кореня React: падіння поза слотами фіч, після якого область редактора порожня;
     - `document.recover` — ядро через `onRollbackFailed`, коли після відхиленої зміни writer не зміг повернути сторінки;
@@ -160,7 +160,7 @@ change.apply → font-unavailable: change.apply failed: font-unavailable
     - Надсилає кожен збій: стримувати повтори, якщо треба, — справа хоста та його моніторингу.
     - Кожен звіт несе `document: {byteLength, pageCount}`.
     - Після `destroy()` мовчить: дія, запущена до закриття, може впасти через саме закриття, а хост уже забув цей екземпляр.
-5. Деградації — `warning`. Severity відповідає на два питання по черзі: чи відбулася дія? Ні — це збій, і рівень задає операція (`fatal` або `error`). Так, але гірше, ніж просили, — це деградація, завжди `warning`. Зараз така одна: `font-fallback`, коли в шрифті рядка немає літери і writer ставить її стандартним шрифтом (`facts`: `font` рядка, `fallback` — яким, `scripts`, `pageIndex`). Нічого не кидається: writer каже про це через `onDegraded` (`openPdflibWriter`) і складає деградації в список, а `withErrorReporting` після операції (`change.apply`, `history.undo`…) звітує їх під нею, якщо вона вдалася. Якщо впала, список викидається: ядро відкотило зміну, тож і деградації в документі немає. Та сама пара «код + шрифт» надсилається раз на екземпляр: запасний шрифт спрацьовує на кожну перебудову сторінки, а одного разу досить. Ланцюжок — одна ланка рушія, без `cause`. У Sentry такий звіт — `captureMessage(report.error.message, { level: "warning", … })`, а не виняток.
+5. Деградації — `warning`. Severity відповідає на два питання по черзі: чи відбулася дія? Ні — це збій, і рівень задає операція (`fatal` або `error`). Так, але гірше, ніж просили, — це деградація, завжди `warning`. Зараз така одна: `font-fallback`, коли в шрифті рядка немає літери і writer ставить її стандартним шрифтом (`facts`: `font` рядка, `fallback` — яким, `scripts`, `pageIndex`). Нічого не кидається: writer каже про це через `onDegraded` (`openPdflibWriter`) і складає деградації в список, а `withErrorReporting` після операції (`change.submit`, `history.undo`…) звітує їх під нею, якщо вона вдалася. Якщо впала, список викидається: ядро відкотило зміну, тож і деградації в документі немає. Та сама пара «код + шрифт» надсилається раз на екземпляр: запасний шрифт спрацьовує на кожну перебудову сторінки, а одного разу досить. Ланцюжок — одна ланка рушія, без `cause`. У Sentry такий звіт — `captureMessage(report.error.message, { level: "warning", … })`, а не виняток.
 6. Що хост викликав сам (`exportDocument`, headless), те й відхиляється з помилкою, а через `onError` не дублюється. Відхиляються вони завжди з `EditorError` (його клас експортують `@editor/sdk/editor` і `@editor/sdk/headless`): у ньому вже є ті самі `code`, `facts` і `chain`, що й у звіті, тож хосту нічого розбирати не треба. Headless теж кидає наші помилки: файл, який pdf-lib не відкрив, — `[engine] invalid-pdf (byteLength, fileIndex для merge)` або `password-required` з помилкою pdf-lib у `cause`; діапазон без жодної сторінки документа — `[document] page-range-empty (partIndex, from, to, pageCount)` замість порожньої частини. Без жодної нашої ланки `message` повторює слова чужого кореня: `unexpected: TypeError: x is undefined`.
 
 ## Стилі

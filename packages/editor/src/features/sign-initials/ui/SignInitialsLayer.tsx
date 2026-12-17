@@ -1,5 +1,5 @@
 import { useTranslations } from "use-intl";
-import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useReadPageSizeList } from "@/entities/document/ui/use-read-page-size-list";
@@ -23,7 +23,7 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
   const pageWidth = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.width ?? 0);
   const pageHeight = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.height ?? 0);
   const readPageSizeList = useReadPageSizeList();
-  const applyChange = useApplyChange();
+  const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
@@ -41,7 +41,7 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (isAllPages) placementList = placeOnEveryPage(drawing, { box, page }, INITIALS_HEIGHT, readPageSizeList());
 
     fireAndForget(
-      () => commitInitials({ commitChange: applyChange, notifyHostAboutEvent }, { placementList, drawing }, { pageIndex, allPages: isAllPages }),
+      () => commitInitials({ submitChange, notifyHostAboutEvent }, { placementList, drawing }, { pageIndex, allPages: isAllPages }),
     );
   };
 

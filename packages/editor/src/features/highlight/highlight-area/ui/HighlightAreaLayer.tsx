@@ -1,5 +1,5 @@
 import { useState, type PointerEvent } from "react";
-import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { usePresetColor } from "@/entities/tool-preset/ui/use-preset-color";
@@ -20,7 +20,7 @@ interface Drag {
 
 export function HighlightAreaLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(HIGHLIGHT_AREA_TOOL_ID);
-  const applyChange = useApplyChange();
+  const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
@@ -51,7 +51,7 @@ export function HighlightAreaLayer({ pageId, toPagePoint }: PageLayerProps) {
     setDrag(null);
 
     if (payload !== null) {
-      fireAndForget(() => commitHighlightArea({ commitChange: applyChange, notifyHostAboutEvent }, payload, { pageIndex, colorIndex }));
+      fireAndForget(() => commitHighlightArea({ submitChange, notifyHostAboutEvent }, payload, { pageIndex, colorIndex }));
     }
   };
 

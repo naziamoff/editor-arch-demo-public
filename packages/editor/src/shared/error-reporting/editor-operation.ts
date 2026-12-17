@@ -17,7 +17,7 @@ export const editorOperationCatalog = {
   "messages.load": "error",
   // React took the whole tree down: the editor's area is blank until the host mounts it again.
   "editor.crash": "fatal",
-  "change.apply": "error",
+  "change.submit": "error",
   "history.undo": "error",
   "history.redo": "error",
   // Drawing a page.

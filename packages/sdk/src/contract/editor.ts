@@ -60,7 +60,7 @@ export interface Breadcrumb {
  * with `report.breadcrumbs` as breadcrumbs.
  */
 export interface EditorErrorReport {
-  /** What the user or the editor was doing, e.g. `"change.apply"`. Stable across releases. */
+  /** What the user or the editor was doing, e.g. `"change.submit"`. Stable across releases. */
   operation: EditorOperation;
   /**
    * A failure takes the operation's: `fatal` the editor cannot be used, `error` one action failed and the editor
@@ -77,7 +77,7 @@ export interface EditorErrorReport {
   document: { byteLength: number; pageCount?: number };
   /**
    * For the host's monitoring, `captureException(report.error)`. Its message reads
-   * `"change.apply failed: font-unavailable"` (`"… degraded: …"` for a warning); `chain` is the cause chain as data,
+   * `"change.submit failed: font-unavailable"` (`"… degraded: …"` for a warning); `chain` is the cause chain as data,
    * and `cause` the same chain as errors, each with its original stack.
    */
   error: EditorError;

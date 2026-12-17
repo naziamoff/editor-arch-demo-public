@@ -1,5 +1,5 @@
 import type { InkPatch } from "@editor/document/model/primitive";
-import type { CommitChange } from "@/entities/document/model/commit-change";
+import type { SubmitChange } from "@/entities/document/model/submit-change";
 import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import {
   eraseInkChange,
@@ -11,30 +11,30 @@ import {
 } from "./ink-changes";
 
 interface CommitInkDeps {
-  commitChange: CommitChange;
+  submitChange: SubmitChange;
   notifyHostAboutEvent: NotifyHostAboutEvent;
 }
 
 export async function commitInk(
-  { commitChange, notifyHostAboutEvent }: CommitInkDeps,
+  { submitChange, notifyHostAboutEvent }: CommitInkDeps,
   payload: InsertInkPayload,
   pageIndex: number,
 ) {
-  await commitChange(insertInkChange, payload);
+  await submitChange(insertInkChange, payload);
   notifyHostAboutEvent(EDITOR_EVENTS.drawing.added, { pageIndex, brush: payload.ink.brush });
 }
 
 export async function eraseInk(
-  { commitChange, notifyHostAboutEvent }: CommitInkDeps,
+  { submitChange, notifyHostAboutEvent }: CommitInkDeps,
   target: InkTarget,
   pageIndex: number,
 ) {
-  await commitChange(eraseInkChange, target);
+  await submitChange(eraseInkChange, target);
   notifyHostAboutEvent(EDITOR_EVENTS.drawing.erased, { pageIndex });
 }
 
-export async function restyleInk({ commitChange, notifyHostAboutEvent }: CommitInkDeps, payload: RestyleInkPayload) {
-  await commitChange(restyleInkChange, payload);
+export async function restyleInk({ submitChange, notifyHostAboutEvent }: CommitInkDeps, payload: RestyleInkPayload) {
+  await submitChange(restyleInkChange, payload);
 
   for (const property of Object.keys(payload.patch) as (keyof InkPatch)[]) {
     notifyHostAboutEvent(EDITOR_EVENTS.drawing.restyled, { property });

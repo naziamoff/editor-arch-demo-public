@@ -52,7 +52,7 @@ describe("document session with the real writer", () => {
   it("exports every mark type the session holds, and drops the ones undone", async () => {
     const session = await openSampleSession();
 
-    await session.applyChange(applyList, [
+    await session.submitChange(applyList, [
       {
         kind: "insert-mark-object",
         pageId: "page-1",
@@ -74,7 +74,7 @@ describe("document session with the real writer", () => {
         },
       },
     ]);
-    await session.applyChange(applyList, [
+    await session.submitChange(applyList, [
       {
         kind: "insert-mark-object",
         pageId: "page-1",
@@ -108,7 +108,7 @@ describe("document session with the real writer", () => {
   it("exports a signature as vector paths, not an image, and drops it once removed", async () => {
     const session = await openSampleSession();
 
-    await session.applyChange(applyList, [
+    await session.submitChange(applyList, [
       {
         kind: "insert-mark-object",
         pageId: "page-2",
@@ -141,7 +141,7 @@ describe("document session with the real writer", () => {
     expect(content).not.toContain(" Do");
     expect(signatureId).toBeDefined();
 
-    await session.applyChange(applyList, [{ kind: "remove-object", pageId: "page-2", objectId: signatureId ?? "" }]);
+    await session.submitChange(applyList, [{ kind: "remove-object", pageId: "page-2", objectId: signatureId ?? "" }]);
 
     expect(await pageContent(await session.exportBytes(), 1)).not.toMatch(/0\.18\d* 0\.33\d* 0\.83\d* (rg|RG)/);
 
@@ -155,7 +155,7 @@ describe("document session with the real writer", () => {
     const { pageIdList } = session.getSnapshot();
     const initialsInk = /0\.46\d* 0\.30\d* 1 RG/;
 
-    await session.applyChange(
+    await session.submitChange(
       applyList,
       pageIdList.map((pageId) => ({
         kind: "insert-mark-object" as const,
@@ -195,7 +195,7 @@ describe("document session with the real writer", () => {
     const original = await pageContent(await session.exportBytes(), 0);
     const objectId = session.getSnapshot().pageById["page-1"]?.objectList[0]?.id ?? "";
 
-    await session.applyChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Changed" }]);
+    await session.submitChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Changed" }]);
     const edited = await pageContent(await session.exportBytes(), 0);
 
     expect(edited).not.toBe(original);
@@ -218,7 +218,7 @@ describe("document session with the real writer", () => {
 
     // Page 1 can be rebuilt; page 2 cannot: without a font loader the writer has nothing to set Cyrillic in.
     await expect(
-      session.applyChange(applyList, [
+      session.submitChange(applyList, [
         { kind: "edit-text-object", pageId: "page-1", objectId, text: "Changed" },
         { kind: "insert-text-object", pageId: "page-2", position: { x: 40, y: 100 }, text: "Привіт", fontSize: 14 },
       ]),
@@ -234,7 +234,7 @@ describe("document session with the real writer", () => {
   it("rejects with the chain down to why the font was missing, which the host reads as one failure", async () => {
     const session = await openSampleSession();
     const error = await session
-      .applyChange(applyList, [
+      .submitChange(applyList, [
         { kind: "insert-text-object", pageId: "page-2", position: { x: 40, y: 100 }, text: "Привіт", fontSize: 14 },
       ])
       .catch((rejection: unknown) => rejection);
@@ -297,12 +297,12 @@ describe("a page the writer rebuilds worse than asked", () => {
     const session = withErrorReporting(createDocumentSession({ writer, source }), reporter, degradationList);
     const objectId = session.getSnapshot().pageById["page-1"]?.objectList[0]?.id ?? "";
 
-    await session.applyChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Hello Quinn" }]);
-    await session.applyChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Hello Quinny" }]);
+    await session.submitChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Hello Quinn" }]);
+    await session.submitChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId, text: "Hello Quinny" }]);
 
     expect(reportList).toMatchObject([
       {
-        operation: "change.apply",
+        operation: "change.submit",
         severity: "warning",
         code: "font-fallback",
         facts: { changeType: "apply-list", font: "Lato-Regular", fallback: "Helvetica", pageIndex: 0 },

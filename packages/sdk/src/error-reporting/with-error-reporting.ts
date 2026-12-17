@@ -36,7 +36,7 @@ export function withErrorReporting(
 
   return {
     ...session,
-    applyChange: (kind, payload) => run("change.apply", { changeType: kind.type }, () => session.applyChange(kind, payload)),
+    submitChange: (kind, payload) => run("change.submit", { changeType: kind.type }, () => session.submitChange(kind, payload)),
     undo: () => run("history.undo", {}, () => session.undo()),
     redo: () => run("history.redo", {}, () => session.redo()),
   };

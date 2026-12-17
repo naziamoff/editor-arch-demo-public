@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { Point } from "@editor/document/model/primitive";
-import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
@@ -27,7 +27,7 @@ export function DrawLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(DRAW_TOOL_ID);
   const settings = useDrawSettings();
   const objectList = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.objectList);
-  const applyChange = useApplyChange();
+  const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
@@ -54,7 +54,7 @@ export function DrawLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (ink === null || erasedIdSet === null || erasedIdSet.has(ink.id)) return;
 
     erasedIdSet.add(ink.id);
-    fireAndForget(() => eraseInk({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId: ink.id }, pageIndex));
+    fireAndForget(() => eraseInk({ submitChange, notifyHostAboutEvent }, { pageId, objectId: ink.id }, pageIndex));
   };
 
   const showStroke = () => {
@@ -109,7 +109,7 @@ export function DrawLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (pointList === null || mode === "eraser") return;
 
     fireAndForget(
-      () => commitInk({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, ink: buildInkFields(mode, settings, pointList) }, pageIndex),
+      () => commitInk({ submitChange, notifyHostAboutEvent }, { pageId, ink: buildInkFields(mode, settings, pointList) }, pageIndex),
     );
   };
 

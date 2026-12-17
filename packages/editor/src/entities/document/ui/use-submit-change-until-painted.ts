@@ -7,10 +7,10 @@ import { usePagePaintTracker } from "./RendererProvider";
 const PAINT_WAIT_LIMIT_MS = 1500;
 
 /**
- * Applies a change and resolves once every page whose content it changed shows the result on its canvas.
+ * Submits a change and resolves once every page whose content it changed shows the result on its canvas.
  * Use it when the UI holds a preview of the change (an input, a dragged box) that must stay until then.
  */
-export function useCommitChange() {
+export function useSubmitChangeUntilPainted() {
   const session = useDocumentSession();
   const paintTracker = usePagePaintTracker();
 
@@ -18,9 +18,9 @@ export function useCommitChange() {
     async <TPayload,>(kind: ChangeKind<TPayload>, payload: TPayload): Promise<void> => {
       const before = session.getSnapshot();
 
-      // A refused change rejects, so feature models skip their host event (see `CommitChange`);
+      // A refused change rejects, so feature models skip their host event (see `SubmitChange`);
       // the session the editor gets has already reported it.
-      await session.applyChange(kind, payload);
+      await session.submitChange(kind, payload);
 
       const after = session.getSnapshot();
       const waitList = after.pageIdList.flatMap((pageId) => {

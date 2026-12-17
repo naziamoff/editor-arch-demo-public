@@ -32,23 +32,23 @@ function setup() {
 it("reports a refused change under its operation and still rejects, for the feature to react", async () => {
   const { session, reportList } = setup();
 
-  await expect(session.applyChange(applyList, [insertText("refused")])).rejects.toThrow();
+  await expect(session.submitChange(applyList, [insertText("refused")])).rejects.toThrow();
 
   expect(reportList).toMatchObject([
-    { operation: "change.apply", code: "no-glyph", facts: { changeType: "apply-list", pageIndex: 0 } },
+    { operation: "change.submit", code: "no-glyph", facts: { changeType: "apply-list", pageIndex: 0 } },
   ]);
 });
 
 it("records the changes and steps that succeeded as breadcrumbs of the next report", async () => {
   const { session, reportList } = setup();
 
-  await session.applyChange(applyList, [insertText("Hello")]);
+  await session.submitChange(applyList, [insertText("Hello")]);
   await session.undo();
   await session.redo();
-  await session.applyChange(applyList, [insertText("refused")]).catch(() => undefined);
+  await session.submitChange(applyList, [insertText("refused")]).catch(() => undefined);
 
   expect(reportList[0]?.breadcrumbs.map(({ operation, ok }) => [operation, ok])).toEqual([
-    ["change.apply", true],
+    ["change.submit", true],
     ["history.undo", true],
     ["history.redo", true],
   ]);
@@ -57,7 +57,7 @@ it("records the changes and steps that succeeded as breadcrumbs of the next repo
 it("passes reads straight to the session", async () => {
   const { session } = setup();
 
-  await session.applyChange(applyList, [insertText("Hello")]);
+  await session.submitChange(applyList, [insertText("Hello")]);
 
   expect(session.getSnapshot().canUndo).toBe(true);
 });
@@ -69,10 +69,10 @@ it("reports what the writer did worse than asked as a warning, once the change i
   const { session, reportList, degradationList } = setup();
 
   degradationList.push(fontFallback);
-  await session.applyChange(applyList, [insertText("Hello")]);
+  await session.submitChange(applyList, [insertText("Hello")]);
 
   expect(reportList).toMatchObject([
-    { operation: "change.apply", severity: "warning", code: "font-fallback", facts: { changeType: "apply-list", font: "Lato-Italic" } },
+    { operation: "change.submit", severity: "warning", code: "font-fallback", facts: { changeType: "apply-list", font: "Lato-Italic" } },
   ]);
   expect(degradationList).toEqual([]);
 });
@@ -81,7 +81,7 @@ it("drops what the writer did worse than asked when the change failed: the core 
   const { session, reportList, degradationList } = setup();
 
   degradationList.push(fontFallback);
-  await session.applyChange(applyList, [insertText("refused")]).catch(() => undefined);
+  await session.submitChange(applyList, [insertText("refused")]).catch(() => undefined);
 
   expect(reportList.map((report) => report.severity)).toEqual(["error"]);
   expect(degradationList).toEqual([]);

@@ -20,18 +20,18 @@ const engineError = () =>
 it("reports what failed from the operation and why from the error", () => {
   const { reporter, reportList } = setup();
 
-  reporter.reportError(engineError(), { operation: "change.apply", facts: { changeType: "edit-text" } });
+  reporter.reportError(engineError(), { operation: "change.submit", facts: { changeType: "edit-text" } });
 
   expect(reportList).toMatchObject([
     {
-      operation: "change.apply",
+      operation: "change.submit",
       severity: "error",
       code: "no-glyph",
       facts: { changeType: "edit-text", font: "F1" },
       document: { byteLength: 100 },
     },
   ]);
-  expect(reportList[0]?.error).toMatchObject({ name: "EditorError", message: "change.apply failed: no-glyph" });
+  expect(reportList[0]?.error).toMatchObject({ name: "EditorError", message: "change.submit failed: no-glyph" });
 });
 
 it("takes severity from the operation, so the same cause can be fatal or not", () => {
@@ -47,24 +47,24 @@ it("sends an error once, however many owners report it on its way up", () => {
   const { reporter, reportList } = setup();
   const error = engineError();
 
-  reporter.reportError(error, { operation: "change.apply" });
+  reporter.reportError(error, { operation: "change.submit" });
   reporter.reportError(error, { operation: "action.unhandled" });
 
   expect(reportList).toHaveLength(1);
-  expect(reportList[0]?.operation).toBe("change.apply");
+  expect(reportList[0]?.operation).toBe("change.submit");
 });
 
 it("sends the operations before the failure, the failed ones included, as breadcrumbs", () => {
   const { reporter, reportList } = setup();
 
   reporter.recordSuccess("document.load", { pageCount: 3 });
-  reporter.recordSuccess("change.apply", { changeType: "add-text" });
+  reporter.recordSuccess("change.submit", { changeType: "add-text" });
   reporter.reportError(new Error("first"), { operation: "history.undo" });
-  reporter.reportError(new Error("second"), { operation: "change.apply", facts: { changeType: "edit-text" } });
+  reporter.reportError(new Error("second"), { operation: "change.submit", facts: { changeType: "edit-text" } });
 
   expect(reportList[1]?.breadcrumbs).toEqual([
     { operation: "document.load", ok: true, facts: { pageCount: 3 }, msSinceMount: 10 },
-    { operation: "change.apply", ok: true, facts: { changeType: "add-text" }, msSinceMount: 20 },
+    { operation: "change.submit", ok: true, facts: { changeType: "add-text" }, msSinceMount: 20 },
     { operation: "history.undo", ok: false, code: "unexpected", facts: {}, msSinceMount: 30 },
   ]);
 });
@@ -72,8 +72,8 @@ it("sends the operations before the failure, the failed ones included, as breadc
 it("keeps only the last breadcrumbs", () => {
   const { reporter, reportList } = setup();
 
-  for (let index = 0; index < 40; index += 1) reporter.recordSuccess("change.apply", { index });
-  reporter.reportError(new Error("boom"), { operation: "change.apply" });
+  for (let index = 0; index < 40; index += 1) reporter.recordSuccess("change.submit", { index });
+  reporter.reportError(new Error("boom"), { operation: "change.submit" });
 
   expect(reportList[0]?.breadcrumbs).toHaveLength(10);
   expect(reportList[0]?.breadcrumbs[0]?.facts).toEqual({ index: 30 });
@@ -92,7 +92,7 @@ it("survives a host handler that throws", () => {
   console.error = () => undefined;
 
   try {
-    expect(() => reporter.reportError(new Error("boom"), { operation: "change.apply" })).not.toThrow();
+    expect(() => reporter.reportError(new Error("boom"), { operation: "change.submit" })).not.toThrow();
   } finally {
     console.error = originalConsoleError;
   }
@@ -101,14 +101,14 @@ it("survives a host handler that throws", () => {
 it("sends every failure, the same cause again included, and notes why each failed in the breadcrumbs", () => {
   const { reporter, reportList } = setup();
 
-  reporter.reportError(engineError(), { operation: "change.apply" });
-  reporter.reportError(engineError(), { operation: "change.apply" });
+  reporter.reportError(engineError(), { operation: "change.submit" });
+  reporter.reportError(engineError(), { operation: "change.submit" });
   reporter.reportError(new Error("other"), { operation: "history.undo" });
 
   expect(reportList).toHaveLength(3);
   expect(reportList[2]?.breadcrumbs.map(({ operation, code }) => [operation, code])).toEqual([
-    ["change.apply", "no-glyph"],
-    ["change.apply", "no-glyph"],
+    ["change.submit", "no-glyph"],
+    ["change.submit", "no-glyph"],
   ]);
 });
 
@@ -116,7 +116,7 @@ it("sends nothing once stopped, so an action that fails after destroy() does not
   const { reporter, reportList } = setup();
 
   reporter.stop();
-  reporter.reportError(engineError(), { operation: "change.apply" });
+  reporter.reportError(engineError(), { operation: "change.submit" });
 
   expect(reportList).toEqual([]);
 });
@@ -130,11 +130,11 @@ const fontFallback = (font: string) => ({
 it("reports a degradation as a warning under its operation, the action having happened", () => {
   const { reporter, reportList } = setup();
 
-  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "change.apply", facts: { changeType: "edit-text" } });
+  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "change.submit", facts: { changeType: "edit-text" } });
 
   expect(reportList).toMatchObject([
     {
-      operation: "change.apply",
+      operation: "change.submit",
       severity: "warning",
       code: "font-fallback",
       facts: { changeType: "edit-text", font: "Lato-Italic", fallback: "Helvetica" },
@@ -143,7 +143,7 @@ it("reports a degradation as a warning under its operation, the action having ha
   ]);
   expect(reportList[0]?.error).toMatchObject({
     name: "EditorError",
-    message: "change.apply degraded: font-fallback",
+    message: "change.submit degraded: font-fallback",
     chain: [{ origin: "ours", layer: "engine", code: "font-fallback" }],
   });
 });
@@ -151,9 +151,9 @@ it("reports a degradation as a warning under its operation, the action having ha
 it("sends a warning once per code and font, however many rebuilds hit it", () => {
   const { reporter, reportList } = setup();
 
-  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "change.apply" });
+  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "change.submit" });
   reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "history.undo" });
-  reporter.reportWarning(fontFallback("Arial"), { operation: "change.apply" });
+  reporter.reportWarning(fontFallback("Arial"), { operation: "change.submit" });
 
   expect(reportList.map((report) => report.facts.font)).toEqual(["Lato-Italic", "Arial"]);
 });
@@ -188,7 +188,7 @@ it("sends no warning once stopped", () => {
   const { reporter, reportList } = setup();
 
   reporter.stop();
-  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "change.apply" });
+  reporter.reportWarning(fontFallback("Lato-Italic"), { operation: "change.submit" });
 
   expect(reportList).toEqual([]);
 });
