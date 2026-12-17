@@ -2,7 +2,7 @@ import type { EngineFailureReason } from "@editor/engine-contract/engine-failure
 import type { Fault, SafeFacts } from "@editor/engine-contract/fault";
 
 /**
- * What the PDFium engine throws when it refuses. The message is for developers; only `fault` reaches the host.
+ * What the PDFium reader, writer and page engine throw when it refuses. The message is for developers; only `fault` reaches the host.
  */
 export class EngineError extends Error {
   override name = "EngineError";
