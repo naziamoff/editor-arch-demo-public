@@ -104,6 +104,14 @@ module.exports = {
         reachable: true,
       },
     },
+    {
+      name: "locale-files-are-loaded-only-by-load-messages",
+      comment:
+        "Файли мов вантажить лише load-messages: англійську статично, решту окремими чанками на вимогу. Статичний імпорт будь-де ще вшив би мову в бандл кожного користувача. Імпорт лише типу не вантажить нічого.",
+      severity: "error",
+      from: { pathNot: "^packages/editor/src/shared/i18n/load-messages\\.ts$" },
+      to: { path: "^packages/editor/src/shared/i18n/locales/[^/]+\\.json$", dependencyTypesNot: ["type-only"] },
+    },
     forbidLayerImport("shared", ["entities", "features", "widgets", "surfaces", "app"]),
     forbidLayerImport("entities", ["features", "widgets", "surfaces", "app"]),
     forbidLayerImport("features", ["widgets", "surfaces", "app"]),
