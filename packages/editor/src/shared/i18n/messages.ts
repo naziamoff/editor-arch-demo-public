@@ -1,18 +1,10 @@
 import type sourceMessages from "./locales/en.json";
-import type { EditorLocale } from "./locales";
 
 /**
  * The editor's texts, shaped as `locales/en.json`: the first level is a namespace, a feature or a widget. The type
  * comes from `locales/en.d.json.ts`, which spells every text out, so the values a text needs are known too.
  */
 export type Messages = typeof sourceMessages;
-
-declare module "use-intl" {
-  interface AppConfig {
-    Locale: EditorLocale;
-    Messages: Messages;
-  }
-}
 
 /** A tree of texts of any shape: what a translation file holds before it is checked against `en`. */
 export interface MessageTree {
