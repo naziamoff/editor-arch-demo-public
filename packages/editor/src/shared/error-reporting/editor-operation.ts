@@ -1,6 +1,4 @@
-import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import type { SafeFacts } from "@editor/engine-contract/fault";
-import type { MessagesDegradationCode } from "../i18n/messages-error";
 
 /**
  * Every action of the editor that can fail and reach the host, with how bad its failure is. A report says which of
@@ -23,8 +21,6 @@ export const editorOperationCatalog = {
   "page.render": "error",
   // Reading a signature from an uploaded picture.
   "signature.trace": "error",
-  // Showing a text of the editor's language: never a failure, only a warning when it is shown in English instead.
-  "message.format": "error",
   // A feature's controls failed to render: only that slot is gone, the rest of the editor works.
   "feature.render": "error",
   // Putting the document back after a refused change.
@@ -47,14 +43,3 @@ export type EditorOperation = keyof typeof editorOperationCatalog;
  * `facts`: only numbers, flags and our own identifiers, never text taken from the document.
  */
 export type ReportError = (error: unknown, occurrence: { operation: EditorOperation; facts?: SafeFacts }) => void;
-
-/** Something done worse than asked, said by the layer that did it: the engine's writer, or the editor's own texts. */
-export type Degradation =
-  | (EngineDegradation & { layer: "engine" })
-  | { layer: "editor"; code: MessagesDegradationCode; facts: SafeFacts };
-
-/**
- * Reports an operation that happened worse than asked, as a `warning`. Called once the operation is known to have
- * happened. The same degradation is sent once per instance (the same font, the same text): once says it.
- */
-export type ReportWarning = (degradation: Degradation, occurrence: { operation: EditorOperation; facts?: SafeFacts }) => void;

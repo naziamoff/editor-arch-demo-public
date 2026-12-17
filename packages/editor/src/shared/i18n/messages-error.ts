@@ -6,12 +6,6 @@ export type MessagesFaultCode =
   /** The texts of the language could not be loaded (most often their file did not arrive); `cause` says why. */
   | "messages-unavailable";
 
-/**
- * A text that could not be shown as written, reported as a warning: the editor showed the English text or, failing
- * that, the text's key. Types and tests keep it from happening; one in production means a hole in them.
- */
-export type MessagesDegradationCode = "message-unformattable";
-
 /** What `loadMessages` throws. Either way the editor goes on in the source language. */
 export class MessagesError extends Error {
   override name = "MessagesError";

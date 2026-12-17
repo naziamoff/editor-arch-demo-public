@@ -122,7 +122,6 @@ it("sends nothing once stopped, so an action that fails after destroy() does not
 });
 
 const fontFallback = (font: string) => ({
-  layer: "engine" as const,
   code: "font-fallback" as const,
   facts: { engine: "pdflib", font, fallback: "Helvetica", scripts: "latin", pageIndex: 0 },
 });
@@ -156,25 +155,6 @@ it("sends a warning once per code and font, however many rebuilds hit it", () =>
   reporter.reportWarning(fontFallback("Arial"), { operation: "change.apply" });
 
   expect(reportList.map((report) => report.facts.font)).toEqual(["Lato-Italic", "Arial"]);
-});
-
-it("reports a text shown in English as the editor's warning, once per text", () => {
-  const { reporter, reportList } = setup();
-  const unformattable = (key: string) => ({
-    layer: "editor" as const,
-    code: "message-unformattable" as const,
-    facts: { key, locale: "uk", intlCode: "INVALID_MESSAGE" },
-  });
-
-  reporter.reportWarning(unformattable("toolbar.tools"), { operation: "message.format" });
-  reporter.reportWarning(unformattable("toolbar.tools"), { operation: "message.format" });
-  reporter.reportWarning(unformattable("toolbar.view"), { operation: "message.format" });
-
-  expect(reportList.map((report) => report.facts.key)).toEqual(["toolbar.tools", "toolbar.view"]);
-  expect(reportList[0]).toMatchObject({ severity: "warning", code: "message-unformattable" });
-  expect(reportList[0]?.error.chain).toEqual([
-    { origin: "ours", layer: "editor", code: "message-unformattable", facts: unformattable("toolbar.tools").facts },
-  ]);
 });
 
 it("sends no warning once stopped", () => {

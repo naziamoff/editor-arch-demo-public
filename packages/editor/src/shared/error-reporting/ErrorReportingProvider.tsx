@@ -1,38 +1,24 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
-import type { ReportError, ReportWarning } from "./editor-operation";
+import { createContext, useContext, type ReactNode } from "react";
+import type { ReportError } from "./editor-operation";
 
-interface ErrorReporting {
+const ReportErrorContext = createContext<ReportError | null>(null);
+
+interface ErrorReportingProviderProps {
+  /** This editor instance's sink: two editors on one page each report to their own host. */
   reportError: ReportError;
-  reportWarning: ReportWarning;
-}
-
-const ErrorReportingContext = createContext<ErrorReporting | null>(null);
-
-interface ErrorReportingProviderProps extends ErrorReporting {
-  /** This editor instance's sinks: two editors on one page each report to their own host. */
   children: ReactNode;
 }
 
-export function ErrorReportingProvider({ reportError, reportWarning, children }: ErrorReportingProviderProps) {
-  const value = useMemo(() => ({ reportError, reportWarning }), [reportError, reportWarning]);
-
-  return <ErrorReportingContext.Provider value={value}>{children}</ErrorReportingContext.Provider>;
-}
-
-function useErrorReporting(): ErrorReporting {
-  const errorReporting = useContext(ErrorReportingContext);
-
-  if (errorReporting === null) {
-    throw new Error("ErrorReportingProvider is missing");
-  }
-
-  return errorReporting;
+export function ErrorReportingProvider({ reportError, children }: ErrorReportingProviderProps) {
+  return <ReportErrorContext.Provider value={reportError}>{children}</ReportErrorContext.Provider>;
 }
 
 export function useReportError(): ReportError {
-  return useErrorReporting().reportError;
-}
+  const reportError = useContext(ReportErrorContext);
 
-export function useReportWarning(): ReportWarning {
-  return useErrorReporting().reportWarning;
+  if (reportError === null) {
+    throw new Error("ErrorReportingProvider is missing");
+  }
+
+  return reportError;
 }

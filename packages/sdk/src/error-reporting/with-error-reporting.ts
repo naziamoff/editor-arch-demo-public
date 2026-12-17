@@ -28,9 +28,7 @@ export function withErrorReporting(
       throw error;
     }
 
-    for (const degradation of degradationList.splice(0)) {
-      reportWarning({ layer: "engine", ...degradation }, { operation, facts });
-    }
+    for (const degradation of degradationList.splice(0)) reportWarning(degradation, { operation, facts });
     recordSuccess(operation, facts);
   };
 
