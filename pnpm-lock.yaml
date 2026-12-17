@@ -83,6 +83,16 @@ importers:
 
   packages/engine-contract: {}
 
+  packages/engine/pdfium:
+    dependencies:
+      '@embedpdf/pdfium':
+        specifier: 2.15.1
+        version: 2.15.1
+    devDependencies:
+      '@editor/engine-contract':
+        specifier: workspace:*
+        version: link:../../engine-contract
+
   packages/engine/pdfjs:
     dependencies:
       pdfjs-dist:
@@ -125,6 +135,9 @@ importers:
       '@editor/engine-contract':
         specifier: workspace:*
         version: link:../engine-contract
+      '@editor/engine-pdfium':
+        specifier: workspace:*
+        version: link:../engine/pdfium
       '@editor/engine-pdfjs':
         specifier: workspace:*
         version: link:../engine/pdfjs
@@ -148,6 +161,9 @@ packages:
 
   '@bufbuild/protobuf@2.17.0':
     resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
+
+  '@embedpdf/pdfium@2.15.1':
+    resolution: {integrity: sha512-qDH4gEkGSQT0iM+07Hpm3LyvoB7PEFbW3Qyk6+LPkEYLJYfHagkHM1OzYlDq2EDOhJRguykTkzdMOT3/w27x5Q==}
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -1122,6 +1138,8 @@ packages:
 snapshots:
 
   '@bufbuild/protobuf@2.17.0': {}
+
+  '@embedpdf/pdfium@2.15.1': {}
 
   '@jridgewell/resolve-uri@3.1.3': {}
 

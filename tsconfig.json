@@ -20,6 +20,7 @@
       "@editor/document/*": ["./packages/document-core/src/*"],
       "@editor/geometry/*": ["./packages/geometry/src/*"],
       "@editor/engine-contract/*": ["./packages/engine-contract/src/*"],
+      "@editor/engine-pdfium/*": ["./packages/engine/pdfium/src/*"],
       "@editor/engine-pdfjs/*": ["./packages/engine/pdfjs/src/*"],
       "@editor/engine-pdflib/*": ["./packages/engine/pdflib/src/*"],
       "@/*": ["./packages/editor/src/*"]

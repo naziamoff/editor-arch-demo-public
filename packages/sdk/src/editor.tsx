@@ -6,10 +6,10 @@ import { toEventCatalogEntryList } from "@editor/editor/shared/events/define-cat
 import { EDITOR_EVENTS, eventCatalog, type NotifyHostAboutEvent } from "@editor/editor/shared/events/event-catalog";
 import { DEFAULT_MESSAGES, loadMessages } from "@editor/editor/shared/i18n/load-messages";
 import { DEFAULT_LOCALE, EDITOR_LOCALE_LIST } from "@editor/editor/shared/i18n/locales";
-import { createPdfjsReader } from "@editor/engine-pdfjs/create-pdfjs-reader";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-pdflib/fonts/load-bundled-font";
+import { createReader } from "./create-reader";
 import { createEventsChannel } from "./events/create-events-channel";
 import type { EditorEventCatalogEntry, EditorInstance, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
@@ -81,7 +81,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     const bytes = await fileToBytes(options.file);
 
     loadStep = "reader.open";
-    const reader = await createPdfjsReader(bytes);
+    const reader = await createReader(bytes);
 
     loadStep = "reader.source";
     const source = await reader.readPdfSource();
