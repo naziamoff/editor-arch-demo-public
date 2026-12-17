@@ -1,6 +1,6 @@
 import type { ShapeKind, ShapePatch } from "@editor/document/model/primitive";
 import { isClosedShape } from "@editor/geometry/shape-path";
-import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
@@ -12,7 +12,7 @@ const OPEN_KIND_LIST: ShapeKind[] = ["line", "arrow"];
 
 /** The selected shape's look: each change is one undo step. The kind switches within its family only. */
 export function ShapeObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
-  const applyChange = useApplyChange();
+  const submitChange = useSubmitChange();
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
 
@@ -22,7 +22,7 @@ export function ShapeObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
 
   const restyle = (patch: ShapePatch) =>
     fireAndForget(() =>
-      restyleShape({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, patch }),
+      restyleShape({ commitChange: submitChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, patch }),
     );
 
   return (

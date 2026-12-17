@@ -3,7 +3,7 @@ import { useCallback, useEffect } from "react";
 import { useTranslations } from "use-intl";
 import { ToolbarButton } from "@editor/ui-kit/ToolbarButton";
 import { ToolbarDivider } from "@editor/ui-kit/ToolbarGroup";
-import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
@@ -15,7 +15,7 @@ import { isDeleteShortcut } from "../model/is-delete-shortcut";
 /** Last in the selected object's bar; Delete or Backspace does the same while the object is selected. */
 export function DeleteObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   const { clearSelection } = useSelectionActions();
-  const applyChange = useApplyChange();
+  const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
@@ -25,9 +25,9 @@ export function DeleteObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) 
   const deleteSelectedObject = useCallback(() => {
     clearSelection();
     fireAndForget(() =>
-      deleteObject({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, objectId }, pageIndex),
+      deleteObject({ commitChange: submitChange, notifyHostAboutEvent }, { pageId, objectId }, pageIndex),
     );
-  }, [clearSelection, applyChange, notifyHostAboutEvent, pageId, objectId, pageIndex]);
+  }, [clearSelection, submitChange, notifyHostAboutEvent, pageId, objectId, pageIndex]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

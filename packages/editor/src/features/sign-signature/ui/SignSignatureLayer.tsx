@@ -1,5 +1,5 @@
 import { useTranslations } from "use-intl";
-import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { SignaturePlacementLayer } from "@/entities/signature/ui/SignaturePlacementLayer";
@@ -18,7 +18,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
   const saved = useSavedSignature((state) => state.saved);
   const pageWidth = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.width ?? 0);
   const pageHeight = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.height ?? 0);
-  const applyChange = useApplyChange();
+  const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
@@ -38,7 +38,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
       onPlace={(box) =>
         fireAndForget(
           () => commitSignature(
-            { commitChange: applyChange, notifyHostAboutEvent },
+            { commitChange: submitChange, notifyHostAboutEvent },
             { pageId, box, drawing: saved.drawing },
             { pageIndex, source: saved.source },
           ),

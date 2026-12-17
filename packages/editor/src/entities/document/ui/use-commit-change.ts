@@ -20,7 +20,7 @@ export function useCommitChange() {
 
       // A refused change rejects, so feature models skip their host event (see `CommitChange`);
       // the session the editor gets has already reported it.
-      await session.applyChange(kind, payload);
+      await session.submitChange(kind, payload);
 
       const after = session.getSnapshot();
       const waitList = after.pageIdList.flatMap((pageId) => {

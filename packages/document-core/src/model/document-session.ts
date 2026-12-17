@@ -34,8 +34,12 @@ export interface DocumentSnapshot {
 }
 
 export interface DocumentSession {
-  /** All or nothing: if the writer refuses the change, the document, the file and the history stay as they were. */
-  applyChange<TPayload>(kind: ChangeKind<TPayload>, payload: TPayload): Promise<void>;
+  /**
+   * Hands the session a change as one undoable step. The session works out the next document, brings the file in line
+   * with it and only then takes it. All or nothing: if any step refuses, the document, the file and the history stay
+   * as they were, and the call rejects.
+   */
+  submitChange<TPayload>(kind: ChangeKind<TPayload>, payload: TPayload): Promise<void>;
   undo(): Promise<void>;
   redo(): Promise<void>;
   exportBytes(): Promise<Uint8Array>;
@@ -100,6 +104,16 @@ function pageStateOf(state: DocumentState, pageId: PageId): PageState {
   if (page === undefined) throw new DocumentError("unknown-page", { message: `document has no page ${pageId}` });
 
   return page;
+}
+
+/** The document `kind` and `payload` describe: the change's primitives laid over `current`, which stays as it was. */
+function computeNextState<TPayload>(
+  current: DocumentState,
+  kind: ChangeKind<TPayload>,
+  payload: TPayload,
+  newObjectId: NewObjectId,
+): DocumentState {
+  return kind.toPrimitiveList(payload).reduce((partial, primitive) => applyPrimitive(partial, primitive, newObjectId), current);
 }
 
 /**
@@ -173,7 +187,7 @@ export function createDocumentSession({
    * `onBytesChange`; if either fails, the pages already rebuilt go back to the current state and nothing else
    * changes. `recordHistory` runs only on success, so the history never holds a change the file does not have.
    */
-  const moveTo = async (next: DocumentState, recordHistory: () => void) => {
+  const transitionDocumentToState = async (next: DocumentState, recordHistory: () => void) => {
     const current = state;
     const pageIdList = textChangedPageIdList(current, next);
     const renderedPageIdList: PageId[] = [];
@@ -207,13 +221,11 @@ export function createDocumentSession({
   };
 
   return {
-    applyChange: async (kind, payload) => {
+    submitChange: async (kind, payload) => {
       const previous = state;
-      const next = kind
-        .toPrimitiveList(payload)
-        .reduce((partial, primitive) => applyPrimitive(partial, primitive, newObjectId), previous);
+      const next = computeNextState(previous, kind, payload, newObjectId);
 
-      await moveTo(next, () => {
+      await transitionDocumentToState(next, () => {
         undoStack.push(previous);
         redoStack.length = 0;
       });
@@ -225,7 +237,7 @@ export function createDocumentSession({
       if (target === undefined) return;
 
       // Off the stack only once the move succeeded, so a refused undo can be tried again.
-      await moveTo(target, () => {
+      await transitionDocumentToState(target, () => {
         undoStack.pop();
         redoStack.push(current);
       });
@@ -236,7 +248,7 @@ export function createDocumentSession({
 
       if (target === undefined) return;
 
-      await moveTo(target, () => {
+      await transitionDocumentToState(target, () => {
         redoStack.pop();
         undoStack.push(current);
       });

@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from "react";
 import { useLocale, useTranslations } from "use-intl";
 import type { Point } from "@editor/document/model/primitive";
-import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
@@ -30,7 +30,7 @@ interface PlacedDate {
 export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(SIGN_DATE_TOOL_ID);
   const settings = useSignDateSettings();
-  const applyChange = useApplyChange();
+  const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const scale = useScale();
@@ -62,7 +62,7 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     holdUntilPainted(
       placed,
-      commitDate({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, ...placed }, { pageIndex, format: settings.format }),
+      commitDate({ commitChange: submitChange, notifyHostAboutEvent }, { pageId, ...placed }, { pageIndex, format: settings.format }),
     );
   };
 

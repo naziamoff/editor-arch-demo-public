@@ -1,6 +1,6 @@
 import { useMemo, useState, type PointerEvent } from "react";
 import { measureCharOffsets } from "@/entities/document/lib/measure-char-offsets";
-import { useApplyChange } from "@/entities/document/ui/use-apply-change";
+import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
@@ -22,7 +22,7 @@ interface Selection {
 export function HighlightTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(HIGHLIGHT_TEXT_TOOL_ID);
   const page = useDocumentValue((snapshot) => snapshot.pageById[pageId]);
-  const applyChange = useApplyChange();
+  const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
@@ -63,7 +63,7 @@ export function HighlightTextLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     if (rectList.length > 0) {
       fireAndForget(
-        () => commitHighlightText({ commitChange: applyChange, notifyHostAboutEvent }, { pageId, rectList, color }, { pageIndex, colorIndex }),
+        () => commitHighlightText({ commitChange: submitChange, notifyHostAboutEvent }, { pageId, rectList, color }, { pageIndex, colorIndex }),
       );
     }
   };

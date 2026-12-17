@@ -50,7 +50,7 @@ describe("changes and history", () => {
   it("adds the object to the page and allows undo after a change", async () => {
     const { session } = openSession();
 
-    await session.applyChange(applyList, [insertText("page-2", "Hello")]);
+    await session.submitChange(applyList, [insertText("page-2", "Hello")]);
 
     expect(readTextList(session, "page-2")).toEqual(["Hello"]);
     expect(session.getSnapshot().canUndo).toBe(true);
@@ -59,7 +59,7 @@ describe("changes and history", () => {
   it("returns the page to its previous state on undo and restores it on redo", async () => {
     const { session } = openSession();
 
-    await session.applyChange(applyList, [insertText("page-1", "Hello")]);
+    await session.submitChange(applyList, [insertText("page-1", "Hello")]);
     await session.undo();
 
     expect(session.getSnapshot().pageById["page-1"]?.objectList).toEqual([]);
@@ -73,10 +73,10 @@ describe("changes and history", () => {
   it("brings back a removed object with the same id on undo, file text and marks alike", async () => {
     const { session } = openSession([["Title"]]);
 
-    await session.applyChange(applyList, [insertHighlight("page-1")]);
+    await session.submitChange(applyList, [insertHighlight("page-1")]);
     const idList = readIdList(session, "page-1");
 
-    await session.applyChange(
+    await session.submitChange(
       applyList,
       idList.map((objectId) => ({ kind: "remove-object", pageId: "page-1", objectId })),
     );
@@ -91,11 +91,11 @@ describe("changes and history", () => {
   it("never gives a new object the id of one undone", async () => {
     const { session } = openSession();
 
-    await session.applyChange(applyList, [insertText("page-1", "First")]);
+    await session.submitChange(applyList, [insertText("page-1", "First")]);
     const [firstId] = readIdList(session, "page-1");
 
     await session.undo();
-    await session.applyChange(applyList, [insertText("page-1", "Second")]);
+    await session.submitChange(applyList, [insertText("page-1", "Second")]);
 
     expect(readIdList(session, "page-1")).not.toContain(firstId);
   });
@@ -104,7 +104,7 @@ describe("changes and history", () => {
     const { session, writer } = openSession();
 
     await expect(
-      session.applyChange(applyList, [{ kind: "remove-object", pageId: "page-1", objectId: "nope" }]),
+      session.submitChange(applyList, [{ kind: "remove-object", pageId: "page-1", objectId: "nope" }]),
     ).rejects.toThrow(/no object nope/);
     expect(writer.renderedPageIdList).toEqual([]);
     expect(session.getSnapshot().canUndo).toBe(false);
@@ -116,7 +116,7 @@ describe("what the writer is asked", () => {
     const { session, writer } = openSession([["Keep", "Drop"]]);
     const dropId = readIdList(session, "page-1")[1] ?? "";
 
-    await session.applyChange(applyList, [
+    await session.submitChange(applyList, [
       { kind: "remove-object", pageId: "page-1", objectId: dropId },
       insertText("page-1", "Added"),
     ]);
@@ -130,7 +130,7 @@ describe("what the writer is asked", () => {
   it("rebuilds only the pages whose text changed, once per change", async () => {
     const { session, writer } = openSession();
 
-    await session.applyChange(applyList, [insertText("page-2", "A"), insertText("page-2", "B"), insertHighlight("page-3")]);
+    await session.submitChange(applyList, [insertText("page-2", "A"), insertText("page-2", "B"), insertHighlight("page-3")]);
 
     expect(writer.renderedPageIdList).toEqual(["page-2"]);
   });
@@ -138,12 +138,12 @@ describe("what the writer is asked", () => {
   it("keeps marks in the core: a mark-only change, its removal and undo never reach the writer", async () => {
     const { session, writer } = openSession();
 
-    await session.applyChange(applyList, [insertHighlight("page-1")]);
+    await session.submitChange(applyList, [insertHighlight("page-1")]);
     const [markId] = readIdList(session, "page-1");
 
     expect(session.getSnapshot().pageById["page-1"]?.boundsById[markId ?? ""]).toEqual({ width: 10, height: 10 });
 
-    await session.applyChange(applyList, [{ kind: "remove-object", pageId: "page-1", objectId: markId ?? "" }]);
+    await session.submitChange(applyList, [{ kind: "remove-object", pageId: "page-1", objectId: markId ?? "" }]);
     await session.undo();
     await session.undo();
 
@@ -153,7 +153,7 @@ describe("what the writer is asked", () => {
   it("lists marks under text, as the page paints them", async () => {
     const { session } = openSession();
 
-    await session.applyChange(applyList, [insertText("page-1", "Hello"), insertHighlight("page-1")]);
+    await session.submitChange(applyList, [insertText("page-1", "Hello"), insertHighlight("page-1")]);
 
     expect(session.getSnapshot().pageById["page-1"]?.objectList.map((pageObject) => pageObject.type)).toEqual([
       "highlight",
@@ -164,7 +164,7 @@ describe("what the writer is asked", () => {
   it("hands the writer the marks as paint on export, and an undone mark is no longer painted", async () => {
     const { session, writer } = openSession();
 
-    await session.applyChange(applyList, [insertHighlight("page-2")]);
+    await session.submitChange(applyList, [insertHighlight("page-2")]);
     await session.exportBytes();
     await session.undo();
     await session.exportBytes();
@@ -187,7 +187,7 @@ describe("when the writer refuses", () => {
     const titleId = readIdList(session, "page-1")[0] ?? "";
 
     await expect(
-      session.applyChange(applyList, [
+      session.submitChange(applyList, [
         { kind: "edit-text-object", pageId: "page-1", objectId: titleId, text: "Changed" },
         insertText("page-2", "Привіт"),
       ]),
@@ -207,7 +207,7 @@ describe("when the writer refuses", () => {
     });
     const snapshotBefore = session.getSnapshot();
 
-    await expect(session.applyChange(applyList, [insertText("page-1", "Hello")])).rejects.toMatchObject({
+    await expect(session.submitChange(applyList, [insertText("page-1", "Hello")])).rejects.toMatchObject({
       fault: { code: "bytes-refresh-failed" },
       cause: readerError,
     });
@@ -227,7 +227,7 @@ describe("when the writer refuses", () => {
       { onRollbackFailed: (error) => rollbackFailureList.push(error) },
     );
     const titleId = readIdList(session, "page-1")[0] ?? "";
-    const change = session.applyChange(applyList, [
+    const change = session.submitChange(applyList, [
       { kind: "edit-text-object", pageId: "page-1", objectId: titleId, text: "Changed" },
       insertText("page-2", "Hello"),
     ]);
@@ -242,7 +242,7 @@ describe("when the writer refuses", () => {
     let refuse = false;
     const { session } = openSession([["Title"]], { refuse: () => refuse });
 
-    await session.applyChange(applyList, [insertText("page-1", "Hello")]);
+    await session.submitChange(applyList, [insertText("page-1", "Hello")]);
     refuse = true;
 
     await expect(session.undo()).rejects.toThrow();
@@ -261,7 +261,7 @@ describe("snapshot", () => {
     const { session } = openSession();
     const snapshotBefore = session.getSnapshot();
 
-    await session.applyChange(applyList, [insertText("page-2", "Hello")]);
+    await session.submitChange(applyList, [insertText("page-2", "Hello")]);
 
     const snapshotAfter = session.getSnapshot();
 
@@ -277,7 +277,7 @@ describe("snapshot", () => {
     session.subscribe(() => {
       notificationCount += 1;
     });
-    await session.applyChange(applyList, [insertText("page-1", "Hello"), insertText("page-1", "World")]);
+    await session.submitChange(applyList, [insertText("page-1", "Hello"), insertText("page-1", "World")]);
 
     expect(notificationCount).toBe(1);
   });
@@ -285,7 +285,7 @@ describe("snapshot", () => {
   it("marks text added in the editor as such, but not the file's own", async () => {
     const { session } = openSession([["Title"]]);
 
-    await session.applyChange(applyList, [insertText("page-1", "Hello")]);
+    await session.submitChange(applyList, [insertText("page-1", "Hello")]);
 
     const page = session.getSnapshot().pageById["page-1"];
     const [titleId, helloId] = readIdList(session, "page-1");
@@ -298,7 +298,7 @@ describe("snapshot", () => {
     const { session } = openSession([["Title"]]);
     const titleId = readIdList(session, "page-1")[0] ?? "";
 
-    await session.applyChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId: titleId, text: " " }]);
+    await session.submitChange(applyList, [{ kind: "edit-text-object", pageId: "page-1", objectId: titleId, text: " " }]);
 
     expect(readIdList(session, "page-1")).toEqual([]);
 
@@ -319,7 +319,7 @@ describe("snapshot", () => {
     });
 
     session.subscribe(() => eventList.push("published"));
-    await session.applyChange(applyList, [insertText("page-1", "Hello")]);
+    await session.submitChange(applyList, [insertText("page-1", "Hello")]);
     await session.undo();
 
     expect(eventList).toEqual(["bytes-synced", "published", "bytes-synced", "published"]);
@@ -335,7 +335,7 @@ describe("snapshot", () => {
       },
     });
 
-    await session.applyChange(applyList, [insertHighlight("page-1")]);
+    await session.submitChange(applyList, [insertHighlight("page-1")]);
     await session.undo();
 
     expect(syncCount).toBe(0);
@@ -345,11 +345,11 @@ describe("snapshot", () => {
     const { session } = openSession();
     const readContentRevision = (pageId: string) => session.getSnapshot().pageById[pageId]?.contentRevision;
 
-    await session.applyChange(applyList, [insertText("page-2", "Hello")]);
+    await session.submitChange(applyList, [insertText("page-2", "Hello")]);
 
     expect([readContentRevision("page-1"), readContentRevision("page-2")]).toEqual([0, 1]);
 
-    await session.applyChange(applyList, [insertHighlight("page-2")]);
+    await session.submitChange(applyList, [insertHighlight("page-2")]);
 
     expect(readContentRevision("page-2")).toBe(1);
 
