@@ -38,7 +38,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
       onPlace={(box) =>
         fireAndForget(
           () => commitSignature(
-            { commitChange: submitChange, notifyHostAboutEvent },
+            { submitChange, notifyHostAboutEvent },
             { pageId, box, drawing: saved.drawing },
             { pageIndex, source: saved.source },
           ),

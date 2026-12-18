@@ -1,13 +1,13 @@
 import { useState, type PointerEvent } from "react";
 import { useLocale, useTranslations } from "use-intl";
 import type { Point } from "@editor/document/model/primitive";
-import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
+import { useSubmitChangeAndWaitForPaint } from "@/entities/document/ui/use-submit-change-and-wait-for-paint";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { usePendingList } from "@/entities/document/ui/use-pending-list";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
-import { usePendingList } from "@/shared/hooks/use-pending-list";
 import { commitDate } from "../model/commit-date";
 import { formatDate } from "../model/format-date";
 import { SIGN_DATE_TOOL_ID } from "./sign-date-tool-id";
@@ -30,7 +30,7 @@ interface PlacedDate {
 export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(SIGN_DATE_TOOL_ID);
   const settings = useSignDateSettings();
-  const submitChange = useSubmitChange();
+  const submitChangeAndWaitForPaint = useSubmitChangeAndWaitForPaint();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const scale = useScale();
@@ -62,7 +62,7 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     holdUntilPainted(
       placed,
-      commitDate({ commitChange: submitChange, notifyHostAboutEvent }, { pageId, ...placed }, { pageIndex, format: settings.format }),
+      commitDate({ submitChange: submitChangeAndWaitForPaint, notifyHostAboutEvent }, { pageId, ...placed }, { pageIndex, format: settings.format }),
     );
   };
 

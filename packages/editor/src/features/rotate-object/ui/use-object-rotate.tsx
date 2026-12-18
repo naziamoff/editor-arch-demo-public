@@ -1,5 +1,5 @@
 import { useRef, useState, type MouseEvent } from "react";
-import { useCommitChange } from "@/entities/document/ui/use-commit-change";
+import { useSubmitChangeAndWaitForPaint } from "@/entities/document/ui/use-submit-change-and-wait-for-paint";
 import { useObjectBounds } from "@/entities/document/ui/use-object-bounds";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { rotatePageObject, rotationOf } from "@/entities/page-object/model/page-object-rotation";
@@ -16,7 +16,7 @@ import { RotateHandle } from "./RotateHandle";
  * `rotate-mark-object`; Shift snaps to 15°. Objects the registry does not turn (text, highlights) get no handle.
  */
 export function useObjectRotate({ pageId, pageObject, isSelected }: ObjectInteractionOptions): ObjectInteraction {
-  const commitChange = useCommitChange();
+  const submitChangeAndWaitForPaint = useSubmitChangeAndWaitForPaint();
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const pageIndex = usePageIndex(pageId);
   const scale = useScale();
@@ -75,7 +75,7 @@ export function useObjectRotate({ pageId, pageObject, isSelected }: ObjectIntera
         if (dropIdRef.current === dropId) showRotation(null);
       };
 
-      rotateObject({ commitChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, rotation }, pageIndex).then(release, release);
+      rotateObject({ submitChange: submitChangeAndWaitForPaint, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, rotation }, pageIndex).then(release, release);
     };
 
     window.addEventListener("mousemove", handleMove);
