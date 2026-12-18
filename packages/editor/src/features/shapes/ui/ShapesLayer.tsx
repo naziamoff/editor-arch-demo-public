@@ -77,7 +77,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
     setDrag(null);
     fireAndForget(
       () => commitShape(
-        { commitChange: submitChange, notifyHostAboutEvent },
+        { submitChange, notifyHostAboutEvent },
         { pageId, shape: buildShapeFields(settings, from, to) },
         { pageIndex, isClick },
       ),

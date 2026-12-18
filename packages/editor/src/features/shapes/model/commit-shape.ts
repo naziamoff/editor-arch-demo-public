@@ -1,27 +1,34 @@
 import type { ShapePatch } from "@editor/document/model/primitive";
-import type { CommitChange } from "@/entities/document/model/commit-change";
+import type { SubmitChange } from "@/entities/document/model/submit-change";
 import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import { insertShapeChange, restyleShapeChange, type InsertShapePayload, type RestyleShapePayload } from "./shape-changes";
 
-interface CommitShapeDeps {
-  commitChange: CommitChange;
+interface CommitShapeDeps<TDone> {
+  submitChange: SubmitChange<TDone>;
   notifyHostAboutEvent: NotifyHostAboutEvent;
 }
 
-export async function commitShape(
-  { commitChange, notifyHostAboutEvent }: CommitShapeDeps,
+export async function commitShape<TDone>(
+  { submitChange, notifyHostAboutEvent }: CommitShapeDeps<TDone>,
   payload: InsertShapePayload,
   eventFields: { pageIndex: number; isClick: boolean },
-) {
-  await commitChange(insertShapeChange, payload);
+): Promise<TDone> {
+  const done = await submitChange(insertShapeChange, payload);
   notifyHostAboutEvent(EDITOR_EVENTS.shape.added, { ...eventFields, shapeKind: payload.shape.shapeKind });
+
+  return done;
 }
 
 /** One control of the bar changes one property: one undo step, one event. */
-export async function restyleShape({ commitChange, notifyHostAboutEvent }: CommitShapeDeps, payload: RestyleShapePayload) {
-  await commitChange(restyleShapeChange, payload);
+export async function restyleShape<TDone>(
+  { submitChange, notifyHostAboutEvent }: CommitShapeDeps<TDone>,
+  payload: RestyleShapePayload,
+): Promise<TDone> {
+  const done = await submitChange(restyleShapeChange, payload);
 
   for (const property of Object.keys(payload.patch) as (keyof ShapePatch)[]) {
     notifyHostAboutEvent(EDITOR_EVENTS.shape.restyled, { property });
   }
+
+  return done;
 }

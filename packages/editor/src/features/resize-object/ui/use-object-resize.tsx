@@ -1,6 +1,6 @@
 import { useRef, useState, type MouseEvent } from "react";
 import type { ObjectFrame } from "@editor/document/model/primitive";
-import { useCommitChange } from "@/entities/document/ui/use-commit-change";
+import { useSubmitChangeAndWaitForPaint } from "@/entities/document/ui/use-submit-change-and-wait-for-paint";
 import { useObjectBounds } from "@/entities/document/ui/use-object-bounds";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
@@ -22,7 +22,7 @@ function isSameFrame(a: ObjectFrame, b: ObjectFrame): boolean {
  * `resize-mark-object`. Objects the registry does not resize (text) get no handles.
  */
 export function useObjectResize({ pageId, pageObject, isSelected }: ObjectInteractionOptions): ObjectInteraction {
-  const commitChange = useCommitChange();
+  const submitChangeAndWaitForPaint = useSubmitChangeAndWaitForPaint();
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const pageIndex = usePageIndex(pageId);
   const scale = useScale();
@@ -80,7 +80,7 @@ export function useObjectResize({ pageId, pageObject, isSelected }: ObjectIntera
         if (displayFrameRef.current === dropFrame) showFrame(null);
       };
 
-      resizeObject({ commitChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, frame: dropFrame }, pageIndex).then(release, release);
+      resizeObject({ submitChange: submitChangeAndWaitForPaint, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, frame: dropFrame }, pageIndex).then(release, release);
     };
 
     window.addEventListener("mousemove", handleMove);

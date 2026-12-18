@@ -22,7 +22,7 @@ export function ShapeObjectBarItem({ pageId, pageObject }: ObjectBarItemProps) {
 
   const restyle = (patch: ShapePatch) =>
     fireAndForget(() =>
-      restyleShape({ commitChange: submitChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, patch }),
+      restyleShape({ submitChange, notifyHostAboutEvent }, { pageId, objectId: pageObject.id, patch }),
     );
 
   return (

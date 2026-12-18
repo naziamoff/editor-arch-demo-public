@@ -1,6 +1,6 @@
 import { useRef, useState, type MouseEvent } from "react";
 import type { Point } from "@editor/document/model/primitive";
-import { useCommitChange } from "@/entities/document/ui/use-commit-change";
+import { useSubmitChangeAndWaitForPaint } from "@/entities/document/ui/use-submit-change-and-wait-for-paint";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
 import { moveObjectChange } from "../model/move-object-change";
@@ -9,7 +9,7 @@ const DRAG_THRESHOLD_PX = 4;
 
 export function useObjectDrag(options: ObjectInteractionOptions): ObjectInteraction {
   const { pageId, objectId, position, onSelect, onClick } = options;
-  const commitChange = useCommitChange();
+  const submitChangeAndWaitForPaint = useSubmitChangeAndWaitForPaint();
   const scale = useScale();
   // Where the object is shown while dragging, and after the drop until the canvas paints the move.
   const [displayPosition, setDisplayPosition] = useState<Point | null>(null);
@@ -70,7 +70,7 @@ export function useObjectDrag(options: ObjectInteractionOptions): ObjectInteract
         if (displayPositionRef.current === dropPosition) showAt(null);
       };
 
-      commitChange(moveObjectChange, { pageId, objectId, position: dropPosition }).then(release, release);
+      submitChangeAndWaitForPaint(moveObjectChange, { pageId, objectId, position: dropPosition }).then(release, release);
     };
 
     window.addEventListener("mousemove", handleMove);
