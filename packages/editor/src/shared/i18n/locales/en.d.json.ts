@@ -240,6 +240,22 @@ declare const messages: {
   "toolPanel": {
     "close": "Close";
   };
+  "fillFields": {
+    "toolLabel": "Fill in";
+    "toolDescription": "Fill in the form, field by field";
+    "previous": "Previous field";
+    "next": "Next field";
+    "position": "{number, number} of {total, number}";
+    "groupName": "Group {number, number}";
+    "clearAll": "Clear all";
+    "finish": "Finish";
+    "noFields": "No fields to fill in yet. Put them on the page with Add fields.";
+    "requiredLeft": "{count, plural, one {# required field is still empty} other {# required fields are still empty}}";
+    "show": "Show";
+    "choose": "Choose";
+    "signHere": "Sign here";
+    "dateError": "Write it as {format}";
+  };
 };
 
 export default messages;

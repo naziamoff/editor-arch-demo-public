@@ -153,7 +153,19 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
   // Nothing is painted: the field's own widget shows it, as the viewer draws it.
   "form-field": {
     bounds: (field) => ({ width: field.width, height: field.height }),
-    paint: () => [],
+    // Only a signed signature field paints: its signature, as a signature mark in the field's box would.
+    paint: (field) =>
+      field.signature === null
+        ? []
+        : MARK_RULE_BY_TYPE.signature.paint({
+            id: field.id,
+            type: "signature",
+            position: field.position,
+            width: field.width,
+            height: field.height,
+            role: "signature",
+            drawing: field.signature,
+          }),
     resize: (field, { position, width, height }) => ({ ...field, position, width, height }),
     formFields: (field) => {
       const base = {
@@ -167,22 +179,25 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
       };
 
       // A checkbox and a signature have no text, so no size or lines for them. A radio button is an option of its group's field.
-      if (field.fieldKind === "checkbox") return [{ kind: "checkbox", ...base }];
-      if (field.fieldKind === "signature") return [{ kind: "signature", ...base }];
+      if (field.fieldKind === "checkbox") return [{ kind: "checkbox", ...base, checked: field.checked }];
+      // A signed field is signed on the page; the form has nothing left to ask there.
+      if (field.fieldKind === "signature") return field.signature === null ? [{ kind: "signature", ...base }] : [];
       if (field.fieldKind === "radio") {
-        return [{ kind: "radio", ...base, name: radioGroupName(field.radioGroup ?? 0), option: base.name, hint: "" }];
+        return [{ kind: "radio", ...base, name: radioGroupName(field.radioGroup ?? 0), option: base.name, hint: "", checked: field.checked }];
       }
 
       if (field.fieldKind === "dropdown") {
         // An option still being written is not one yet, and a second of the same text would be the same option.
         const optionList = [...new Set(field.optionList.map((option) => option.trim()).filter((option) => option !== ""))];
 
-        return [{ kind: "dropdown", ...base, fontSize: field.fontSize, optionList }];
+        const value = optionList.includes(field.value.trim()) ? field.value.trim() : "";
+
+        return [{ kind: "dropdown", ...base, fontSize: field.fontSize, optionList, value }];
       }
 
-      if (field.fieldKind === "date") return [{ kind: "date", ...base, fontSize: field.fontSize, dateFormat: field.dateFormat ?? "MM/DD/YYYY" }];
+      if (field.fieldKind === "date") return [{ kind: "date", ...base, fontSize: field.fontSize, dateFormat: field.dateFormat ?? "MM/DD/YYYY", value: field.value }];
 
-      return [{ kind: "text", ...base, fontSize: field.fontSize, multiline: field.multiline }];
+      return [{ kind: "text", ...base, fontSize: field.fontSize, multiline: field.multiline, value: field.value }];
     },
   },
 };

@@ -7,7 +7,7 @@ import { openPdflibWriter } from "./create-pdflib-writer";
 
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
 
-const companyField: TextFormField = { kind: "text", name: "Company", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: null, hint: "", multiline: false };
+const companyField: TextFormField = { kind: "text", name: "Company", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: null, hint: "", multiline: false, value: "" };
 
 function loadSampleBytes(): Uint8Array {
   return new Uint8Array(readFileSync(SAMPLE_PDF_PATH));
@@ -67,7 +67,7 @@ describe("form fields on export", () => {
 
   it("make a checkbox a checkbox of the form, unticked, in its box", async () => {
     const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
-    const agree: CheckBoxFormField = { kind: "checkbox", name: "Agree", x: 60, y: 600, width: 14, height: 14, required: true, hint: "" };
+    const agree: CheckBoxFormField = { kind: "checkbox", name: "Agree", x: 60, y: 600, width: 14, height: 14, required: true, hint: "", checked: false };
     const { document, form } = await readForm(await writer.save({}, { "page-1": [agree] }));
     const checkBox = form.getCheckBox("Agree");
     const crop = document.getPages()[0]?.getCropBox() ?? { x: 0, y: 0, width: 0, height: 0 };
@@ -79,7 +79,7 @@ describe("form fields on export", () => {
 
   it("make the buttons of a radio group the options of one field, across pages", async () => {
     const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
-    const button = (option: string, y: number): RadioButtonFormField => ({ kind: "radio", name: "Group 1", option, x: 60, y, width: 14, height: 14, required: true, hint: "" });
+    const button = (option: string, y: number): RadioButtonFormField => ({ kind: "radio", name: "Group 1", option, x: 60, y, width: 14, height: 14, required: true, hint: "", checked: false });
     const { form } = await readForm(await writer.save({}, { "page-1": [button("Yes", 600), button("No", 620)], "page-2": [button("Maybe", 100)] }));
     const group = form.getRadioGroup("Group 1");
 
@@ -91,7 +91,7 @@ describe("form fields on export", () => {
 
   it("make a dropdown a dropdown of the form, with its options and nothing picked", async () => {
     const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
-    const country: DropdownFormField = { kind: "dropdown", name: "Country", x: 60, y: 640, width: 150, height: 21, required: false, hint: "Where you live", fontSize: null, optionList: ["Denmark", "Norway"] };
+    const country: DropdownFormField = { kind: "dropdown", name: "Country", x: 60, y: 640, width: 150, height: 21, required: false, hint: "Where you live", fontSize: null, optionList: ["Denmark", "Norway"], value: "" };
     const sized: DropdownFormField = { ...country, name: "Sized", fontSize: 11 };
     const { form } = await readForm(await writer.save({}, { "page-1": [country, sized] }));
     const dropdown = form.getDropdown("Country");
@@ -104,7 +104,7 @@ describe("form fields on export", () => {
 
   it("make a date field a text field that takes and writes a date in its format", async () => {
     const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
-    const due: DateFormField = { kind: "date", name: "Due", x: 60, y: 680, width: 105, height: 21, required: false, hint: "", fontSize: null, dateFormat: "DD.MM.YYYY" };
+    const due: DateFormField = { kind: "date", name: "Due", x: 60, y: 680, width: 105, height: 21, required: false, hint: "", fontSize: null, dateFormat: "DD.MM.YYYY", value: "" };
     const { form } = await readForm(await writer.save({}, { "page-1": [due] }));
     const actions = form.getTextField("Due").acroField.dict.lookup(PDFName.of("AA"), PDFDict);
     const scriptOf = (key: string) => actions.lookup(PDFName.of(key), PDFDict).lookup(PDFName.of("JS"), PDFString).decodeText();
@@ -128,6 +128,29 @@ describe("form fields on export", () => {
     expect(widget?.getRectangle()).toEqual({ x: crop.x + 300, y: crop.y + crop.height - 600 - 33, width: 150, height: 33 });
     expect(widget?.getNormalAppearance()).toBeDefined();
     expect(document.getPages()[1]?.node.Annots()?.size()).toBe(1);
+  });
+
+  it("carry what was filled in: text, a date, the picked option, a tick and the picked button", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    const button = (option: string, y: number, checked: boolean): RadioButtonFormField => ({ kind: "radio", name: "Pay", option, x: 60, y, width: 14, height: 14, required: false, hint: "", checked });
+    const { form } = await readForm(
+      await writer.save({}, {
+        "page-1": [
+          { ...companyField, value: "Ferrow Coffee" },
+          { kind: "date", name: "Due", x: 60, y: 600, width: 105, height: 21, required: false, hint: "", fontSize: null, dateFormat: "MM/DD/YYYY", value: "12/31/2026" },
+          { kind: "dropdown", name: "Country", x: 60, y: 640, width: 150, height: 21, required: false, hint: "", fontSize: 11, optionList: ["Denmark", "Norway"], value: "Norway" },
+          { kind: "checkbox", name: "Copy", x: 60, y: 680, width: 14, height: 14, required: false, hint: "", checked: true },
+          button("Card", 700, false),
+          button("Bank", 720, true),
+        ],
+      }),
+    );
+
+    expect(form.getTextField("Company").getText()).toBe("Ferrow Coffee");
+    expect(form.getTextField("Due").getText()).toBe("12/31/2026");
+    expect(form.getDropdown("Country").getSelected()).toEqual(["Norway"]);
+    expect(form.getCheckBox("Copy").isChecked()).toBe(true);
+    expect(form.getRadioGroup("Pay").getSelected()).toBe("Bank");
   });
 
   it("leave the live document without a form, so the next export starts clean", async () => {

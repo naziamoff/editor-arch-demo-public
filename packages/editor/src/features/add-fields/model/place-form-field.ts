@@ -41,5 +41,8 @@ export function placeFormField(
     radioGroup: kind === "radio" ? radioGroup : null,
     optionList: [],
     dateFormat: kind === "date" ? DEFAULT_DATE_FORMAT : null,
+    value: "",
+    checked: false,
+    signature: null,
   };
 }

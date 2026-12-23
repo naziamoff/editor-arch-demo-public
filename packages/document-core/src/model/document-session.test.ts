@@ -22,7 +22,7 @@ function insertTextField(pageId: string, ordinal: number, name = ""): DocumentPr
   return {
     kind: "insert-mark-object",
     pageId,
-    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false, fontSize: null, hint: "", multiline: false, radioGroup: null, optionList: [], dateFormat: null },
+    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false, fontSize: null, hint: "", multiline: false, radioGroup: null, optionList: [], dateFormat: null, value: "", checked: false, signature: null },
   };
 }
 
@@ -30,7 +30,7 @@ function insertRadio(pageId: string, ordinal: number, radioGroup: number, name =
   return {
     kind: "insert-mark-object",
     pageId,
-    mark: { type: "form-field", fieldKind: "radio", position: { x: 40, y: 60 }, width: 14, height: 14, ordinal, name, required, fontSize: null, hint: "", multiline: false, radioGroup, optionList: [], dateFormat: null },
+    mark: { type: "form-field", fieldKind: "radio", position: { x: 40, y: 60 }, width: 14, height: 14, ordinal, name, required, fontSize: null, hint: "", multiline: false, radioGroup, optionList: [], dateFormat: null, value: "", checked: false, signature: null },
   };
 }
 
@@ -205,10 +205,10 @@ describe("what the writer is asked", () => {
     expect(writer.savedFormFieldsList).toEqual([
       {
         "page-1": [
-          { kind: "text", name: "Company", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false },
-          { kind: "text", name: "Text 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false },
+          { kind: "text", name: "Company", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false, value: "" },
+          { kind: "text", name: "Text 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false, value: "" },
         ],
-        "page-3": [{ kind: "text", name: "Company 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false }],
+        "page-3": [{ kind: "text", name: "Company 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false, value: "" }],
       },
     ]);
   });
@@ -224,12 +224,12 @@ describe("what the writer is asked", () => {
     ]);
     await session.exportBytes();
 
-    const radio = (name: string, option: string, required: boolean) => ({ kind: "radio", name, option, x: 40, y: 60, width: 14, height: 14, required, hint: "" });
+    const radio = (name: string, option: string, required: boolean) => ({ kind: "radio", name, option, x: 40, y: 60, width: 14, height: 14, required, hint: "", checked: false });
 
     expect(writer.savedFormFieldsList).toEqual([
       {
         "page-1": [
-          { kind: "text", name: "Group 1", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false },
+          { kind: "text", name: "Group 1", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false, value: "" },
           radio("Group 1 2", "Yes", true),
           radio("Group 1 2", "Yes 2", true),
         ],

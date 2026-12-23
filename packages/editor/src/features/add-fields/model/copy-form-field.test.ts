@@ -20,6 +20,9 @@ const field = (y: number): FormFieldObject => ({
   radioGroup: null,
   optionList: [],
   dateFormat: null,
+  value: "",
+  checked: false,
+  signature: null,
 });
 
 describe("copyFormField", () => {
@@ -38,6 +41,9 @@ describe("copyFormField", () => {
       radioGroup: null,
       optionList: [],
       dateFormat: null,
+      value: "",
+      checked: false,
+      signature: null,
     });
   });
 

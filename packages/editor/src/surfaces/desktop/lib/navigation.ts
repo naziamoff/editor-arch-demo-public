@@ -1,6 +1,7 @@
 import { addFieldsFeature } from "@/features/add-fields/ui/add-fields-feature";
 import { addTextFeature } from "@/features/add-text/ui/add-text-feature";
 import { drawFeature } from "@/features/draw/ui/draw-feature";
+import { fillFieldsFeature } from "@/features/fill-fields/ui/fill-fields-feature";
 import { highlightAreaFeature } from "@/features/highlight/highlight-area/ui/highlight-area-feature";
 import { highlightTextFeature } from "@/features/highlight/highlight-text/ui/highlight-text-feature";
 import { shapesFeature } from "@/features/shapes/ui/shapes-feature";
@@ -13,6 +14,7 @@ import {
   ADD_FIELDS_LOOK,
   ADD_TEXT_LOOK,
   DRAW_LOOK,
+  FILL_FIELDS_LOOK,
   HIGHLIGHT_LOOK,
   SHAPES_LOOK,
   SIGN_DATE_LOOK,
@@ -49,6 +51,9 @@ export const desktopNavigation: readonly FunctionalEntry[] = [
   },
   {
     functional: FIELDS_FUNCTIONAL,
-    toolList: [{ kind: "tool", feature: addFieldsFeature, look: ADD_FIELDS_LOOK }],
+    toolList: [
+      { kind: "tool", feature: fillFieldsFeature, look: FILL_FIELDS_LOOK },
+      { kind: "tool", feature: addFieldsFeature, look: ADD_FIELDS_LOOK },
+    ],
   },
 ];

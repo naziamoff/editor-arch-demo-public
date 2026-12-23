@@ -113,6 +113,20 @@ export const eventCatalog = defineCatalog({
       payload: { pageIndex: "number", allPages: "boolean" },
     },
   },
+  fillIn: {
+    fieldFilled: {
+      when: "ядро прийняло те, що заповнили в полі (текст, дату, варіант, позначку, кнопку групи чи підпис); isEmpty — поле очистили",
+      payload: { fieldKind: FORM_FIELD_KIND_LIST, isEmpty: "boolean" },
+    },
+    formCleared: {
+      when: "ядро прийняло «Очистити все» під час заповнення; fieldCount — скільки заповнених полів очищено",
+      payload: { fieldCount: "number" },
+    },
+    finished: {
+      when: "користувач натиснув «Готово» під час заповнення; requiredLeftCount — скільки обов'язкових полів (груп) ще порожні, тоді заповнення триває",
+      payload: { stopCount: "number", filledCount: "number", requiredLeftCount: "number" },
+    },
+  },
   formField: {
     added: {
       when: "ядро прийняло нове поле форми з панелі «Додати поля»; via — як його поставили: перетягнули картку, клацнули картку й сторінку, чи Enter на картці (поле стає посеред поточної сторінки)",

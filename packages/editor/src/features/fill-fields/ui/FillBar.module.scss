@@ -1,0 +1,66 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+@use "@editor/ui-kit/styles/mixins";
+
+// The field the reader is at, and how far into the form.
+.position {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  max-width: 200px;
+  color: tokens.$editor-text-secondary-color;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  color: tokens.$editor-text-color;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.note {
+  padding: 0 8px;
+  color: tokens.$editor-text-secondary-color;
+  font-size: 13px;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  color: tokens.$editor-danger-color;
+  font-size: 13px;
+}
+
+.link {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  color: tokens.$editor-text-color;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.finish {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  height: tokens.$editor-control-height;
+  margin-left: 4px;
+  padding: 0 14px;
+  border-radius: var(--editor-radius-control);
+  background: tokens.$editor-primary-color;
+  color: tokens.$editor-primary-text-color;
+  font-size: 14px;
+  font-weight: 600;
+
+  &:hover {
+    background: tokens.$editor-primary-hover-color;
+  }
+}

@@ -175,6 +175,12 @@ export interface FormFieldObject extends MarkTurn {
   optionList: readonly string[];
   /** How a date field writes the day; null for the other kinds. */
   dateFormat: DateFormat | null;
+  /** What was filled in: the text of a text or date field, the picked option of a dropdown; empty for none and for the other kinds. */
+  value: string;
+  /** A ticked checkbox, or the picked button of a radio group. */
+  checked: boolean;
+  /** The signature put in a signature field while filling in, fitted into its box; null until then and for the other kinds. */
+  signature: SignatureDrawing | null;
 }
 
 export type FormFieldFields = Omit<FormFieldObject, "id" | "type">;

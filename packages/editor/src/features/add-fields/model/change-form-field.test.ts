@@ -17,6 +17,9 @@ const field = {
   radioGroup: null,
   optionList: [],
   dateFormat: null,
+  value: "",
+  checked: false,
+  signature: null,
 };
 
 it("patches the field as a form-field mark only", () => {

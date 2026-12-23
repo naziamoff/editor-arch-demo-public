@@ -25,5 +25,9 @@ export function copyFormField(field: FormFieldObject, page: ObjectBounds, ordina
     radioGroup: field.radioGroup,
     optionList: field.optionList,
     dateFormat: field.dateFormat,
+    // A copy is a new place to fill in.
+    value: "",
+    checked: false,
+    signature: null,
   };
 }
