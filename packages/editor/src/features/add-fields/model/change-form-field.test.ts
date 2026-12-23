@@ -16,6 +16,7 @@ const field = {
   multiline: false,
   radioGroup: null,
   optionList: [],
+  dateFormat: null,
 };
 
 it("patches the field as a form-field mark only", () => {

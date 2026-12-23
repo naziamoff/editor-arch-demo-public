@@ -1,7 +1,9 @@
+import type { DateFormat } from "@editor/engine-contract/document-writer";
 import type { ObjectId, PageId, Point } from "@editor/engine-contract/page";
 
 /** Ids, points and bounds are shared with the engines, so they are defined in their contract. */
 export type { ObjectBounds, ObjectId, PageId, Point } from "@editor/engine-contract/page";
+export type { DateFormat } from "@editor/engine-contract/document-writer";
 
 /** Where a mark's box lies on the page and how big it is, in page units: what a resize sets. */
 export interface ObjectFrame {
@@ -138,7 +140,7 @@ export interface SignatureObject extends MarkTurn {
 export type SignatureFields = Omit<SignatureObject, "id" | "type">;
 
 /** What a form field asks for. Fixed once the field is placed. */
-export type FormFieldKind = "text" | "checkbox" | "radio" | "dropdown";
+export type FormFieldKind = "text" | "checkbox" | "radio" | "dropdown" | "date";
 
 /**
  * A place to fill in: on export it becomes a field of the PDF's own form, so any viewer lets its reader fill it in.
@@ -171,6 +173,8 @@ export interface FormFieldObject extends MarkTurn {
   radioGroup: number | null;
   /** What the reader picks from in a dropdown, in order; empty for the other kinds. An option may still be empty while it is being written. */
   optionList: readonly string[];
+  /** How a date field writes the day; null for the other kinds. */
+  dateFormat: DateFormat | null;
 }
 
 export type FormFieldFields = Omit<FormFieldObject, "id" | "type">;

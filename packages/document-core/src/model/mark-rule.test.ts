@@ -58,6 +58,7 @@ const textField: FormFieldObject = {
   multiline: false,
   radioGroup: null,
   optionList: [],
+  dateFormat: null,
 };
 
 describe("form fields", () => {

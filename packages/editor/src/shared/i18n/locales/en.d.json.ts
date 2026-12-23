@@ -174,6 +174,7 @@ declare const messages: {
       "checkbox": "Checkbox";
       "radio": "Radio";
       "dropdown": "Dropdown";
+      "date": "Date";
     };
     "defaultName": "{kind} {ordinal, number}";
   };
@@ -188,6 +189,7 @@ declare const messages: {
       "checkbox": "Click to add a checkbox";
       "radio": "Click to add a radio button";
       "dropdown": "Click to add a dropdown";
+      "date": "Click to add a date field";
     };
     "bar": {
       "required": "Required";
@@ -206,6 +208,7 @@ declare const messages: {
         "checkbox": "Checkbox";
         "radio": "Radio button";
         "dropdown": "Dropdown";
+        "date": "Date field";
       };
       "back": "All fields";
       "name": "Name";
@@ -223,6 +226,8 @@ declare const messages: {
       "optionPlaceholder": "Option {number, number}";
       "addOption": "Add option";
       "deleteOption": "Delete {option}";
+      "dateFormat": "Format";
+      "dateFormatNote": "The reader types a date; the form writes it this way.";
     };
     "groupFrame": {
       "addOption": "Add an option to {group}";

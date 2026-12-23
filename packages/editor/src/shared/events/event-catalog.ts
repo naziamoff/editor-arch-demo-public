@@ -6,7 +6,7 @@ import { defineCatalog, toEventNames, type EventMapOf } from "./define-catalog";
  * To add an event: a line here, then `notifyHostAboutEvent(EDITOR_EVENTS.<subject>.<event>, payload)` where it happens.
  */
 /** The kinds of form field, as the formField events name them. */
-const FORM_FIELD_KIND_LIST = ["text", "checkbox", "radio", "dropdown"] as const;
+const FORM_FIELD_KIND_LIST = ["text", "checkbox", "radio", "dropdown", "date"] as const;
 
 export const eventCatalog = defineCatalog({
   document: {
@@ -119,8 +119,8 @@ export const eventCatalog = defineCatalog({
       payload: { pageIndex: "number", fieldKind: FORM_FIELD_KIND_LIST, via: ["drag", "click", "keyboard"] },
     },
     changed: {
-      when: "ядро прийняло зміну поля з його панелі чи налаштувань: обов'язкове чи ні, розмір шрифту, назва, підказка, кілька рядків, група перемикача, варіанти випадного списку",
-      payload: { property: ["required", "fontSize", "name", "hint", "multiline", "radioGroup", "optionList"] },
+      when: "ядро прийняло зміну поля з його панелі чи налаштувань: обов'язкове чи ні, розмір шрифту, назва, підказка, кілька рядків, група перемикача, варіанти випадного списку, формат дати",
+      payload: { property: ["required", "fontSize", "name", "hint", "multiline", "radioGroup", "optionList", "dateFormat"] },
     },
     optionAdded: {
       when: "ядро прийняло нову кнопку групи перемикачів, додану плюсом біля групи",

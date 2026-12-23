@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PDFDocument, PDFHexString, PDFName, PDFTextField } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString, PDFTextField } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import type { CheckBoxFormField, DropdownFormField, RadioButtonFormField, TextFormField } from "@editor/engine-contract/document-writer";
+import type { CheckBoxFormField, DateFormField, DropdownFormField, RadioButtonFormField, TextFormField } from "@editor/engine-contract/document-writer";
 import { openPdflibWriter } from "./create-pdflib-writer";
 
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
@@ -100,6 +100,18 @@ describe("form fields on export", () => {
     expect(dropdown.getSelected()).toEqual([]);
     expect(dropdown.acroField.getDefaultAppearance()).toMatch(/\/\S+ 0 Tf/);
     expect(form.getDropdown("Sized").acroField.getDefaultAppearance()).toMatch(/ 11 Tf/);
+  });
+
+  it("make a date field a text field that takes and writes a date in its format", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    const due: DateFormField = { kind: "date", name: "Due", x: 60, y: 680, width: 105, height: 21, required: false, hint: "", fontSize: null, dateFormat: "DD.MM.YYYY" };
+    const { form } = await readForm(await writer.save({}, { "page-1": [due] }));
+    const actions = form.getTextField("Due").acroField.dict.lookup(PDFName.of("AA"), PDFDict);
+    const scriptOf = (key: string) => actions.lookup(PDFName.of(key), PDFDict).lookup(PDFName.of("JS"), PDFString).decodeText();
+
+    expect(scriptOf("F")).toBe('AFDate_FormatEx("dd.mm.yyyy");');
+    expect(scriptOf("K")).toBe('AFDate_KeystrokeEx("dd.mm.yyyy");');
+    expect(form.getTextField("Due").acroField.getDefaultAppearance()).toMatch(/\/\S+ 0 Tf/);
   });
 
   it("leave the live document without a form, so the next export starts clean", async () => {

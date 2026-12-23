@@ -20,7 +20,14 @@ describe("placeFormField", () => {
       multiline: false,
       radioGroup: null,
       optionList: [],
+      dateFormat: null,
     });
+  });
+
+  it("gives a date field its format and a radio button its group, and neither to the other kinds", () => {
+    expect(placeFormField("date", size, { x: 300, y: 400 }, page, 1)).toMatchObject({ dateFormat: "MM/DD/YYYY", radioGroup: null });
+    expect(placeFormField("radio", size, { x: 300, y: 400 }, page, 1, 2)).toMatchObject({ dateFormat: null, radioGroup: 2 });
+    expect(placeFormField("text", size, { x: 300, y: 400 }, page, 1, 2)).toMatchObject({ dateFormat: null, radioGroup: null });
   });
 
   it("keeps the field inside the page, a little off its edges", () => {
@@ -45,6 +52,7 @@ describe("nextOrdinal", () => {
     multiline: false,
     radioGroup: null,
     optionList: [],
+    dateFormat: null,
   });
 
   it("is one past the highest number of its kind, so a deleted field's number is not given again while a later one stands", () => {

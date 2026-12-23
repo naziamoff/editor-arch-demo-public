@@ -6,6 +6,7 @@ import {
   PDFDocument,
   PDFHexString,
   PDFName,
+  PDFString,
   PDFTextField,
   StandardFontEmbedder,
   StandardFonts,
@@ -22,6 +23,7 @@ import {
   type PDFRef,
 } from "pdf-lib";
 import type {
+  DateFormat,
   DocumentWriter,
   FormField,
   FormFieldsByPageId,
@@ -730,6 +732,30 @@ function setCommonFlags(pdfField: PDFField, field: FormField): void {
   if (field.hint.trim() !== "") pdfField.acroField.dict.set(PDFName.of("TU"), PDFHexString.fromText(field.hint.trim()));
 }
 
+/** A date format as the viewers' form scripts write it (`AFDate_FormatEx`). */
+const ACROBAT_DATE_FORMAT: Readonly<Record<DateFormat, string>> = {
+  "Month D, YYYY": "mmmm d, yyyy",
+  "Mon D, YYYY": "mmm d, yyyy",
+  "MM/DD/YYYY": "mm/dd/yyyy",
+  "DD.MM.YYYY": "dd.mm.yyyy",
+  "YYYY-MM-DD": "yyyy-mm-dd",
+};
+
+/**
+ * Makes a text field a date field, as Acrobat does: a keystroke script that takes only a date, and a format script
+ * that writes it in `format`. Viewers without scripts keep it a plain text field.
+ */
+function makeDateField(textField: PDFTextField, format: DateFormat): void {
+  const context = textField.acroField.dict.context;
+  const pattern = ACROBAT_DATE_FORMAT[format];
+  const script = (code: string) => context.obj({ S: PDFName.of("JavaScript"), JS: PDFString.of(code) });
+
+  textField.acroField.dict.set(
+    PDFName.of("AA"),
+    context.obj({ K: script(`AFDate_KeystrokeEx("${pattern}");`), F: script(`AFDate_FormatEx("${pattern}");`) }),
+  );
+}
+
 /** What the fields of one export share: the names taken in the form, and the radio groups made so far by name. */
 interface FormFieldContext {
   takenNameSet: Set<string>;
@@ -792,7 +818,8 @@ function addFormField(
   const textField = form.createTextField(name);
 
   setCommonFlags(textField, field);
-  if (field.multiline) textField.enableMultiline();
+  if (field.kind === "text" && field.multiline) textField.enableMultiline();
+  if (field.kind === "date") makeDateField(textField, field.dateFormat);
   textField.addToPage(exportPage, widgetOptions(view, field));
 
   if (field.fontSize === null) return textField;

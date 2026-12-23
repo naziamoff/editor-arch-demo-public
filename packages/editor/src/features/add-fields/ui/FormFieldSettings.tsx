@@ -1,7 +1,8 @@
 import { ArrowLeftIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "use-intl";
-import type { FormFieldObject, PageId } from "@editor/document/model/primitive";
+import { DATE_FORMAT_LIST, DEFAULT_DATE_FORMAT, formatDate } from "@/shared/lib/date-format";
+import type { DateFormat, FormFieldObject, PageId } from "@editor/document/model/primitive";
 import { Switch } from "@editor/ui-kit/Switch";
 import { ToolbarButton } from "@editor/ui-kit/ToolbarButton";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
@@ -21,6 +22,7 @@ const TITLE_KEY: Record<FormFieldObject["fieldKind"], `title.${FormFieldObject["
   checkbox: "title.checkbox",
   radio: "title.radio",
   dropdown: "title.dropdown",
+  date: "title.date",
 };
 
 /** The value of the group menu's last item, which moves the button to a group of its own. */
@@ -55,6 +57,32 @@ function RadioGroupSetting({ pageId, field }: { pageId: PageId; field: FormField
         {ownCount > 1 && <option value={NEW_GROUP_VALUE}>{t("newGroup")}</option>}
       </select>
       <span className={styles.note}>{ownCount < 2 ? t("loneNote") : t("groupNote")}</span>
+    </label>
+  );
+}
+
+/** The day each format is shown with: the last of a year, so every part has two digits. */
+const SAMPLE_DAY = { year: 2026, month: 12, day: 31 };
+
+/** How a date field writes the day, each format shown as a sample date. */
+function DateFormatSetting({ dateFormat, onChange }: { dateFormat: DateFormat; onChange: (dateFormat: DateFormat) => void }) {
+  const t = useTranslations("addFields.settings");
+
+  return (
+    <label className={styles.setting}>
+      <span className={styles.label}>{t("dateFormat")}</span>
+      <select
+        className={styles.input}
+        value={dateFormat}
+        onChange={(event) => onChange(DATE_FORMAT_LIST.find((format) => format === event.target.value) ?? DEFAULT_DATE_FORMAT)}
+      >
+        {DATE_FORMAT_LIST.map((format) => (
+          <option key={format} value={format}>
+            {formatDate(SAMPLE_DAY, format)}
+          </option>
+        ))}
+      </select>
+      <span className={styles.note}>{t("dateFormatNote")}</span>
     </label>
   );
 }
@@ -227,7 +255,7 @@ function TextSetting({ label, value, placeholder, onCommit }: TextSettingProps) 
 
 /**
  * The selected field's settings, in place of the list of fields: its name and hint, several lines for text, the
- * group of a radio button, the options of a dropdown, and Required, which a radio button shares with its group. The arrow goes back to the list, dropping the selection. Each setting is one undo step.
+ * group of a radio button, the options of a dropdown, the format of a date, and Required, which a radio button shares with its group. The arrow goes back to the list, dropping the selection. Each setting is one undo step.
  */
 export function FormFieldSettings({ pageId, field }: { pageId: PageId; field: FormFieldObject }) {
   const t = useTranslations("addFields.settings");
@@ -253,6 +281,9 @@ export function FormFieldSettings({ pageId, field }: { pageId: PageId; field: Fo
         <TextSetting label={t("hint")} value={field.hint} placeholder={t("hintPlaceholder")} onCommit={(hint) => patch({ hint })} />
       )}
       {field.fieldKind === "radio" && <RadioGroupSetting pageId={pageId} field={field} />}
+      {field.fieldKind === "date" && (
+        <DateFormatSetting dateFormat={field.dateFormat ?? DEFAULT_DATE_FORMAT} onChange={(dateFormat) => patch({ dateFormat })} />
+      )}
       {field.fieldKind === "dropdown" && <OptionListSetting optionList={field.optionList} onChange={(optionList) => patch({ optionList })} />}
       {field.fieldKind === "text" && (
         <Switch label={t("multiline")} isOn={field.multiline} onChange={(multiline) => patch({ multiline })} />

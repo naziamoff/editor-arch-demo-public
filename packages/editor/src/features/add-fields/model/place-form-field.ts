@@ -1,3 +1,4 @@
+import { DEFAULT_DATE_FORMAT } from "@/shared/lib/date-format";
 import type { FormFieldFields, FormFieldKind, ObjectBounds, PageObject, Point } from "@editor/document/model/primitive";
 
 /** A new field keeps this far from the page's edges, in page units. */
@@ -14,7 +15,7 @@ export function nextOrdinal(objectList: readonly PageObject[], kind: FormFieldKi
 /**
  * A new field of `kind` and `size`, centred on `center` and kept inside the page: where the pointer let go of the
  * card, or where the card was clicked on the page. Rounded, so the box sits on whole page units. A radio button
- * starts a group of its own, `radioGroup`.
+ * starts a group of its own, `radioGroup`; a date field writes the day as MM/DD/YYYY until told otherwise.
  */
 export function placeFormField(
   kind: FormFieldKind,
@@ -39,5 +40,6 @@ export function placeFormField(
     multiline: false,
     radioGroup: kind === "radio" ? radioGroup : null,
     optionList: [],
+    dateFormat: kind === "date" ? DEFAULT_DATE_FORMAT : null,
   };
 }
