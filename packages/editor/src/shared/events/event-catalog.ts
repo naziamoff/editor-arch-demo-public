@@ -89,7 +89,7 @@ export const eventCatalog = defineCatalog({
   functional: {
     switched: {
       when: "користувач перейшов до іншого блоку інструментів (панеллю навігації чи перемикачем на mobile)",
-      payload: { from: ["edit", "sign"], to: ["edit", "sign"] },
+      payload: { from: ["edit", "sign", "fields"], to: ["edit", "sign", "fields"] },
     },
   },
   signDate: {
@@ -108,6 +108,12 @@ export const eventCatalog = defineCatalog({
     committed: {
       when: "ядро прийняло ініціали, поставлені кліком інструмента «Ініціали»; allPages — чи стали вони на всі сторінки однією зміною",
       payload: { pageIndex: "number", allPages: "boolean" },
+    },
+  },
+  formField: {
+    added: {
+      when: "ядро прийняло нове поле форми з панелі «Додати поля»; via — як його поставили: перетягнули картку, клацнули картку й сторінку, чи Enter на картці (поле стає посеред поточної сторінки)",
+      payload: { pageIndex: "number", fieldKind: ["text"], via: ["drag", "click", "keyboard"] },
     },
   },
   history: {

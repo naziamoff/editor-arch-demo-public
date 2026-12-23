@@ -1,3 +1,4 @@
+import { addFieldsFeature } from "@/features/add-fields/ui/add-fields-feature";
 import { addTextFeature } from "@/features/add-text/ui/add-text-feature";
 import { drawFeature } from "@/features/draw/ui/draw-feature";
 import { highlightAreaFeature } from "@/features/highlight/highlight-area/ui/highlight-area-feature";
@@ -6,9 +7,10 @@ import { shapesFeature } from "@/features/shapes/ui/shapes-feature";
 import { signDateFeature } from "@/features/sign-date/ui/sign-date-feature";
 import { signInitialsFeature } from "@/features/sign-initials/ui/sign-initials-feature";
 import { signSignatureFeature } from "@/features/sign-signature/ui/sign-signature-feature";
-import { EDIT_FUNCTIONAL, SIGN_FUNCTIONAL } from "@/shared/config/functional";
+import { EDIT_FUNCTIONAL, FIELDS_FUNCTIONAL, SIGN_FUNCTIONAL } from "@/shared/config/functional";
 import type { FunctionalEntry } from "@/shared/config/navigation";
 import {
+  ADD_FIELDS_LOOK,
   ADD_TEXT_LOOK,
   DRAW_LOOK,
   HIGHLIGHT_LOOK,
@@ -44,5 +46,9 @@ export const desktopNavigation: readonly FunctionalEntry[] = [
       { kind: "tool", feature: signInitialsFeature, look: SIGN_INITIALS_LOOK },
       { kind: "tool", feature: signDateFeature, look: SIGN_DATE_LOOK },
     ],
+  },
+  {
+    functional: FIELDS_FUNCTIONAL,
+    toolList: [{ kind: "tool", feature: addFieldsFeature, look: ADD_FIELDS_LOOK }],
   },
 ];

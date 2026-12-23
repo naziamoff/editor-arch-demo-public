@@ -1,4 +1,4 @@
-import { PencilSimpleLineIcon, SignatureIcon } from "@phosphor-icons/react";
+import { PencilSimpleLineIcon, SignatureIcon, TextboxIcon } from "@phosphor-icons/react";
 import type { MessageKey } from "../i18n/messages";
 import type { FunctionalId } from "./functional-id";
 import type { ToolIcon } from "./tool-look";
@@ -30,4 +30,12 @@ export const SIGN_FUNCTIONAL: FunctionalDefinition = {
   descriptionKey: "functional.sign.description",
   Icon: SignatureIcon,
   hint: { titleKey: "functional.sign.hintTitle", textKey: "functional.sign.hint" },
+};
+
+export const FIELDS_FUNCTIONAL: FunctionalDefinition = {
+  id: "fields",
+  labelKey: "functional.fields.label",
+  descriptionKey: "functional.fields.description",
+  Icon: TextboxIcon,
+  hint: { titleKey: "functional.fields.hintTitle", textKey: "functional.fields.hint" },
 };

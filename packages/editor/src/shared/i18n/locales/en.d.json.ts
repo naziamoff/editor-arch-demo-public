@@ -105,6 +105,12 @@ declare const messages: {
       "hint": "Place your signature, initials or the date. They stay on the page when you leave Sign.";
     };
     "hintClose": "Got it";
+    "fields": {
+      "label": "Fields";
+      "description": "Add form fields anyone can fill in";
+      "hintTitle": "Form fields are here";
+      "hint": "Add fields of your own: the PDF you save can be filled in in any viewer.";
+    };
   };
   "signDate": {
     "toolLabel": "Date";
@@ -167,6 +173,19 @@ declare const messages: {
       "text": "Text";
     };
     "defaultName": "{kind} {ordinal, number}";
+  };
+  "addFields": {
+    "toolLabel": "Add fields";
+    "toolDescription": "Add fields a reader fills in";
+    "panelNote": "Drag a field to its place on the page, or click it and then the page.";
+    "kindListLabel": "Field types";
+    "kindCardLabel": "Add a {kind} field";
+    "cursorTip": {
+      "text": "Click to add a text field";
+    };
+  };
+  "toolPanel": {
+    "close": "Close";
   };
 };
 

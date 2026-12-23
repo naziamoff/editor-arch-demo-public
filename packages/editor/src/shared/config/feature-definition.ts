@@ -68,6 +68,11 @@ export interface FeatureDefinition {
 export interface ToolBehaviour {
   /** Settings shown in the options bar under the toolbar while the tool is active. */
   ToolOptions?: ComponentType;
+  /**
+   * What the tool shows in the panel at the right of the workspace while it is active: things to drag onto the page,
+   * lists, settings. The panel's frame (its title, the button that closes it and turns the tool off) is the surface's.
+   */
+  ToolPanel?: ComponentType;
 }
 
 export interface ObjectBarItemProps {
