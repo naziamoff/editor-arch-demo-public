@@ -91,6 +91,10 @@ export interface TextFormField {
   required: boolean;
   /** Size of the text typed into it, in points; null lets the viewer fit the text to the box. */
   fontSize: number | null;
+  /** The field's description for the reader, which viewers show as its tooltip; empty for none. */
+  hint: string;
+  /** The text may run over several lines. */
+  multiline: boolean;
 }
 
 export type FormField = TextFormField;

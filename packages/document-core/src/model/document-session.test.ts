@@ -22,7 +22,7 @@ function insertTextField(pageId: string, ordinal: number, name = ""): DocumentPr
   return {
     kind: "insert-mark-object",
     pageId,
-    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false, fontSize: null },
+    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false, fontSize: null, hint: "", multiline: false },
   };
 }
 
@@ -197,10 +197,10 @@ describe("what the writer is asked", () => {
     expect(writer.savedFormFieldsList).toEqual([
       {
         "page-1": [
-          { kind: "text", name: "Company", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null },
-          { kind: "text", name: "Text 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null },
+          { kind: "text", name: "Company", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false },
+          { kind: "text", name: "Text 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false },
         ],
-        "page-3": [{ kind: "text", name: "Company 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null }],
+        "page-3": [{ kind: "text", name: "Company 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false }],
       },
     ]);
   });

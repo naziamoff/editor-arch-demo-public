@@ -20,5 +20,7 @@ export function copyFormField(field: FormFieldObject, page: ObjectBounds, ordina
     name: field.name,
     required: field.required,
     fontSize: field.fontSize,
+    hint: field.hint,
+    multiline: field.multiline,
   };
 }

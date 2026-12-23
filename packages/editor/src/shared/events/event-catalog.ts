@@ -116,8 +116,8 @@ export const eventCatalog = defineCatalog({
       payload: { pageIndex: "number", fieldKind: ["text"], via: ["drag", "click", "keyboard"] },
     },
     changed: {
-      when: "ядро прийняло зміну поля з його панелі: обов'язкове чи ні, розмір шрифту",
-      payload: { property: ["required", "fontSize"] },
+      when: "ядро прийняло зміну поля з його панелі чи налаштувань: обов'язкове чи ні, розмір шрифту, назва, підказка, кілька рядків",
+      payload: { property: ["required", "fontSize", "name", "hint", "multiline"] },
     },
     duplicated: {
       when: "ядро прийняло копію поля, поставлену під ним (чи над ним, коли знизу немає місця); via — кнопкою панелі чи ⌘D / Ctrl+D",

@@ -194,6 +194,17 @@ declare const messages: {
       "page": "Page {number, number}";
       "delete": "Delete {name}";
     };
+    "settings": {
+      "title": {
+        "text": "Text field";
+      };
+      "back": "All fields";
+      "name": "Name";
+      "hint": "Hint";
+      "hintPlaceholder": "What to write here";
+      "multiline": "Several lines";
+      "required": "Required";
+    };
   };
   "toolPanel": {
     "close": "Close";

@@ -15,6 +15,8 @@ const field = (y: number): FormFieldObject => ({
   name: "Company",
   required: true,
   fontSize: 12,
+  hint: "",
+  multiline: false,
 });
 
 describe("copyFormField", () => {
@@ -28,6 +30,8 @@ describe("copyFormField", () => {
       name: "Company",
       required: true,
       fontSize: 12,
+      hint: "",
+      multiline: false,
     });
   });
 

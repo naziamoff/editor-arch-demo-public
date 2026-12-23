@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PDFDocument, PDFTextField } from "pdf-lib";
+import { PDFDocument, PDFHexString, PDFName, PDFTextField } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { TextFormField } from "@editor/engine-contract/document-writer";
 import { openPdflibWriter } from "./create-pdflib-writer";
 
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
 
-const companyField: TextFormField = { kind: "text", name: "Company", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: null };
+const companyField: TextFormField = { kind: "text", name: "Company", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: null, hint: "", multiline: false };
 
 function loadSampleBytes(): Uint8Array {
   return new Uint8Array(readFileSync(SAMPLE_PDF_PATH));
@@ -51,6 +51,18 @@ describe("form fields on export", () => {
     for (const widget of autoField.getWidgets()) {
       expect(widget.getDefaultAppearance() ?? "/Helv 0 Tf").toMatch(/\/\S+ 0 Tf/);
     }
+  });
+
+  it("carry their hint as the tooltip and let the text run over lines when asked", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    const noteField: TextFormField = { ...companyField, name: "Note", hint: "Як до вас звертатися", multiline: true };
+    const { form } = await readForm(await writer.save({}, { "page-1": [companyField, noteField] }));
+    const note = form.getTextField("Note");
+
+    expect(note.isMultiline()).toBe(true);
+    expect(note.acroField.dict.lookup(PDFName.of("TU"), PDFHexString).decodeText()).toBe("Як до вас звертатися");
+    expect(form.getTextField("Company").isMultiline()).toBe(false);
+    expect(form.getTextField("Company").acroField.dict.has(PDFName.of("TU"))).toBe(false);
   });
 
   it("leave the live document without a form, so the next export starts clean", async () => {

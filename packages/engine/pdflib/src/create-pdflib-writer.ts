@@ -4,6 +4,7 @@ import {
   LineJoinStyle,
   PDFDict,
   PDFDocument,
+  PDFHexString,
   PDFName,
   PDFTextField,
   StandardFontEmbedder,
@@ -710,6 +711,9 @@ function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: View
   const textField = exportDoc.getForm().createTextField(freeFieldName(field.name, takenSet));
 
   if (field.required) textField.enableRequired();
+  if (field.multiline) textField.enableMultiline();
+  // TU, the field's description: viewers show it as the field's tooltip. Hex, so any script survives.
+  if (field.hint.trim() !== "") textField.acroField.dict.set(PDFName.of("TU"), PDFHexString.fromText(field.hint.trim()));
 
   // pdf-lib centres the frame's line on the rectangle's edge: half a line in, so the widget fills the box exactly.
   const halfLine = FORM_FIELD_BORDER.width / 2;

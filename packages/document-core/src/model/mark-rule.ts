@@ -165,6 +165,8 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
         height: field.height,
         required: field.required,
         fontSize: field.fontSize,
+        hint: field.hint,
+        multiline: field.multiline,
       },
     ],
   },

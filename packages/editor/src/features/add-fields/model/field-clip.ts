@@ -79,5 +79,7 @@ export function pastedFormField(field: FormFieldObject, position: Point, allObje
     name: field.name,
     required: field.required,
     fontSize: field.fontSize,
+    hint: field.hint,
+    multiline: field.multiline,
   };
 }

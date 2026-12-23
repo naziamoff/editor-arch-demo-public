@@ -192,6 +192,17 @@
       "title": "Поля в цьому файлі",
       "page": "Стор. {number, number}",
       "delete": "Видалити «{name}»"
+    },
+    "settings": {
+      "title": {
+        "text": "Текстове поле"
+      },
+      "back": "Усі поля",
+      "name": "Назва",
+      "hint": "Підказка",
+      "hintPlaceholder": "Що тут написати",
+      "multiline": "Кілька рядків",
+      "required": "Обов'язкове"
     }
   },
   "toolPanel": {
