@@ -113,6 +113,16 @@ export const eventCatalog = defineCatalog({
       payload: { pageIndex: "number", allPages: "boolean" },
     },
   },
+  detectFields: {
+    searched: {
+      when: "користувач відкрив «Знайти поля»: foundCount — скільки місць для заповнення знайдено, pageCount — на скількох сторінках",
+      payload: { foundCount: "number", pageCount: "number" },
+    },
+    added: {
+      when: "ядро прийняло поля, зроблені зі знайдених місць; fieldCount — скільки додано з foundCount знайдених, pageCount — на скількох сторінках",
+      payload: { foundCount: "number", fieldCount: "number", pageCount: "number" },
+    },
+  },
   fillIn: {
     fieldFilled: {
       when: "ядро прийняло те, що заповнили в полі (текст, дату, варіант, позначку, кнопку групи чи підпис); isEmpty — поле очистили",

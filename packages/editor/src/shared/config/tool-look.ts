@@ -2,6 +2,7 @@ import {
   CalendarBlankIcon,
   HighlighterIcon,
   NotePencilIcon,
+  ScanIcon,
   PencilSimpleIcon,
   PlusSquareIcon,
   SignatureIcon,
@@ -99,6 +100,13 @@ export const FILL_FIELDS_LOOK: ToolLook = {
   Icon: NotePencilIcon,
   tint: 5,
   shortcutKey: "F",
+};
+
+export const DETECT_FIELDS_LOOK: ToolLook = {
+  labelKey: "detectFields.toolLabel",
+  descriptionKey: "detectFields.toolDescription",
+  Icon: ScanIcon,
+  tint: 3,
 };
 
 export const ADD_FIELDS_LOOK: ToolLook = {

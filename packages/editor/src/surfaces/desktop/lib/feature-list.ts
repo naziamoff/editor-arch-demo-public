@@ -1,6 +1,7 @@
 import { addFieldsFeature } from "@/features/add-fields/ui/add-fields-feature";
 import { addTextFeature } from "@/features/add-text/ui/add-text-feature";
 import { deleteObjectFeature } from "@/features/delete-object/ui/delete-object-feature";
+import { detectFieldsFeature } from "@/features/detect-fields/ui/detect-fields-feature";
 import { drawFeature } from "@/features/draw/ui/draw-feature";
 import { editTextFeature } from "@/features/edit-text/ui/edit-text-feature";
 import { fillFieldsFeature } from "@/features/fill-fields/ui/fill-fields-feature";
@@ -25,6 +26,7 @@ export const desktopFeatureList = [
   // Before delete-object: a feature's bar items stand in this order, and Delete closes the bar.
   addFieldsFeature,
   fillFieldsFeature,
+  detectFieldsFeature,
   highlightTextFeature,
   highlightAreaFeature,
   editTextFeature,
