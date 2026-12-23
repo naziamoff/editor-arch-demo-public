@@ -7,7 +7,7 @@ import { openPdflibWriter } from "./create-pdflib-writer";
 
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
 
-const companyField: TextFormField = { kind: "text", name: "Company", x: 60, y: 555, width: 228, height: 21, required: true };
+const companyField: TextFormField = { kind: "text", name: "Company", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: null };
 
 function loadSampleBytes(): Uint8Array {
   return new Uint8Array(readFileSync(SAMPLE_PDF_PATH));
@@ -35,6 +35,22 @@ describe("form fields on export", () => {
 
     // View space has y down from the top; the PDF's user space has it up from the bottom.
     expect(widget?.getRectangle()).toEqual({ x: crop.x + 60, y: crop.y + crop.height - 555 - 21, width: 228, height: 21 });
+  });
+
+  it("carry their font size, or leave it to the viewer when it is Auto", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    const sizedField: TextFormField = { ...companyField, name: "Sized", fontSize: 14 };
+    const { form } = await readForm(await writer.save({}, { "page-1": [companyField, sizedField] }));
+
+    expect(form.getTextField("Sized").acroField.getDefaultAppearance()).toMatch(/ 14 Tf/);
+    // 0 asks the viewer to fit the text to the box.
+    const autoField = form.getTextField("Company").acroField;
+
+    expect(autoField.getDefaultAppearance()).toMatch(/\/\S+ 0 Tf/);
+    // A widget without an appearance string of its own takes the field's.
+    for (const widget of autoField.getWidgets()) {
+      expect(widget.getDefaultAppearance() ?? "/Helv 0 Tf").toMatch(/\/\S+ 0 Tf/);
+    }
   });
 
   it("leave the live document without a form, so the next export starts clean", async () => {

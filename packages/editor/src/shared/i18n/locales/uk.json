@@ -181,6 +181,12 @@
     "kindCardLabel": "Додати поле «{kind}»",
     "cursorTip": {
       "text": "Клацніть, щоб додати текстове поле"
+    },
+    "bar": {
+      "required": "Обов'язкове",
+      "fontSize": "Розмір шрифту",
+      "fontSizeAuto": "Авто",
+      "duplicate": "Дублювати"
     }
   },
   "toolPanel": {

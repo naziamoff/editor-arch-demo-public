@@ -3,9 +3,8 @@ import { parseFieldNumber } from "./lib/clamp-number";
 import { Popover } from "./Popover";
 import styles from "./NumberField.module.scss";
 
-interface NumberFieldProps {
+interface NumberFieldBaseProps {
   label: string;
-  value: number;
   unit: string;
   min: number;
   max: number;
@@ -13,32 +12,65 @@ interface NumberFieldProps {
   presetList: number[];
   presetListLabel: string;
   leadIcon?: ReactNode;
+}
+
+interface PlainNumberFieldProps extends NumberFieldBaseProps {
+  value: number;
+  autoLabel?: undefined;
   onChange: (value: number) => void;
+}
+
+/** A field that can also hold no number: null shows as `autoLabel` ("Auto"), first in the menu. */
+interface AutoNumberFieldProps extends NumberFieldBaseProps {
+  value: number | null;
+  autoLabel: string;
+  onChange: (value: number | null) => void;
+}
+
+type NumberFieldProps = PlainNumberFieldProps | AutoNumberFieldProps;
+
+/** What was typed: a number, Auto (nothing, or the start of its name) when the field has it, or neither. */
+function parseDraft(draft: string, min: number, max: number, autoLabel: string | undefined): number | null | undefined {
+  const typed = draft.trim().toLocaleLowerCase();
+
+  if (autoLabel !== undefined && (typed === "" || autoLabel.toLocaleLowerCase().startsWith(typed))) return null;
+
+  return parseFieldNumber(draft, min, max) ?? undefined;
 }
 
 /**
  * A number in a well: type and press Enter (or leave the field), step with ↑ and ↓, or pick a preset.
  * Out-of-range input is clamped; anything that is not a number puts the old value back.
  */
-export function NumberField({ label, value, unit, min, max, presetList, presetListLabel, leadIcon, onChange }: NumberFieldProps) {
+export function NumberField(props: NumberFieldProps) {
+  const { label, value, unit, min, max, presetList, presetListLabel, leadIcon, autoLabel } = props;
   const [draft, setDraft] = useState<string | null>(null);
+  const shown = value === null ? (autoLabel ?? "") : String(value);
 
-  const commit = (next: number | null) => {
+  /** `undefined`: nothing usable was typed, the old value stays. */
+  const commit = (next: number | null | undefined) => {
     setDraft(null);
 
-    if (next !== null && next !== value) onChange(next);
+    if (next === undefined || next === value) return;
+    // Null only comes from Auto, which only a field with `autoLabel` offers.
+    (props.onChange as (value: number | null) => void)(next);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
-      commit(parseFieldNumber(draft ?? String(value), min, max));
+      if (draft !== null) commit(parseDraft(draft, min, max, autoLabel));
     } else if (event.key === "Escape") {
       setDraft(null);
     } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      commit(parseFieldNumber(String(value + (event.key === "ArrowUp" ? 1 : -1)), min, max));
+      // Auto has no number to step from: the first step starts at the nearest end of the range.
+      const from = value ?? (event.key === "ArrowUp" ? min - 1 : max + 1);
+
+      commit(parseFieldNumber(String(from + (event.key === "ArrowUp" ? 1 : -1)), min, max) ?? undefined);
     }
   };
+
+  const optionList: (number | null)[] = autoLabel === undefined ? presetList : [null, ...presetList];
 
   return (
     <Popover
@@ -50,13 +82,13 @@ export function NumberField({ label, value, unit, min, max, presetList, presetLi
             className={styles.input}
             aria-label={label}
             inputMode="decimal"
-            size={String(max).length + 1}
-            value={draft ?? String(value)}
+            size={Math.max(String(max).length, autoLabel?.length ?? 0) + 1}
+            value={draft ?? shown}
             onChange={(event) => setDraft(event.target.value)}
-            onBlur={() => draft !== null && commit(parseFieldNumber(draft, min, max))}
+            onBlur={() => draft !== null && commit(parseDraft(draft, min, max, autoLabel))}
             onKeyDown={handleKeyDown}
           />
-          <span className={styles.unit}>{unit}</span>
+          {value !== null && <span className={styles.unit}>{unit}</span>}
           <button type="button" className={styles.caret} aria-label={presetListLabel} aria-expanded={isOpen} onClick={toggle}>
             <svg viewBox="0 0 256 256" aria-hidden>
               <path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z" />
@@ -67,9 +99,9 @@ export function NumberField({ label, value, unit, min, max, presetList, presetLi
     >
       {(close) => (
         <div className={styles.presetList} role="listbox" aria-label={presetListLabel}>
-          {presetList.map((preset) => (
+          {optionList.map((preset) => (
             <button
-              key={preset}
+              key={preset ?? "auto"}
               type="button"
               role="option"
               className={styles.preset}
@@ -79,9 +111,7 @@ export function NumberField({ label, value, unit, min, max, presetList, presetLi
                 close();
               }}
             >
-              <span>
-                {preset} {unit}
-              </span>
+              <span>{preset === null ? autoLabel : `${preset} ${unit}`}</span>
               {preset === value && (
                 <svg viewBox="0 0 256 256" className={styles.check} aria-hidden>
                   <path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z" />

@@ -2,23 +2,18 @@ import { useCallback } from "react";
 import type { FormFieldKind, PageId, Point } from "@editor/document/model/primitive";
 import { useReadDocumentSnapshot } from "@/entities/document/ui/use-read-document-snapshot";
 import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
-import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
-import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import { FORM_FIELD_KIND_LIST } from "../config/form-field-kind";
 import { addFormField, type AddFormFieldVia } from "../model/add-form-field";
-import { nextOrdinal, placeFormField } from "../model/place-form-field";
+import { placeFormField } from "../model/place-form-field";
+import { useInsertFormField } from "./use-insert-form-field";
 
-/**
- * Puts a new field of a kind on a page, centred on a point, and picks it, so its bar is at hand. The number it is
- * given counts the fields of its kind on every page.
- */
+/** Puts a new field of a kind on a page, centred on a point, and picks it, so its bar is at hand. */
 export function usePlaceFormField() {
   const readSnapshot = useReadDocumentSnapshot();
   const submitChange = useSubmitChange();
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
-  const fireAndForget = useFireAndForget();
-  const { selectObject } = useSelectionActions();
+  const { insertAndSelect, nextOrdinalOf } = useInsertFormField();
 
   return useCallback(
     (kind: FormFieldKind, pageId: PageId, center: Point, via: AddFormFieldVia) => {
@@ -28,22 +23,16 @@ export function usePlaceFormField() {
 
       if (page === undefined || entry === undefined) return;
 
-      const allObjectList = snapshot.pageIdList.flatMap((id) => snapshot.pageById[id]?.objectList ?? []);
-      const field = placeFormField(kind, entry, center, page, nextOrdinal(allObjectList, kind));
-      const idSetBefore = new Set(page.objectList.map((pageObject) => pageObject.id));
+      const field = placeFormField(kind, entry, center, page, nextOrdinalOf(kind));
 
-      fireAndForget(async () => {
-        await addFormField(
+      insertAndSelect(pageId, () =>
+        addFormField(
           { commitChange: submitChange, notifyHostAboutEvent },
           { pageId, field },
           { pageIndex: snapshot.pageIdList.indexOf(pageId), via },
-        );
-
-        const added = readSnapshot().pageById[pageId]?.objectList.find((pageObject) => !idSetBefore.has(pageObject.id));
-
-        if (added !== undefined) selectObject({ pageId, objectId: added.id });
-      });
+        ),
+      );
     },
-    [readSnapshot, submitChange, notifyHostAboutEvent, fireAndForget, selectObject],
+    [readSnapshot, submitChange, notifyHostAboutEvent, insertAndSelect, nextOrdinalOf],
   );
 }

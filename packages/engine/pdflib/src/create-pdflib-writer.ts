@@ -5,6 +5,7 @@ import {
   PDFDict,
   PDFDocument,
   PDFName,
+  PDFTextField,
   StandardFontEmbedder,
   StandardFonts,
   concatTransformationMatrix,
@@ -685,8 +686,27 @@ function freeFieldName(name: string, takenSet: Set<string>): string {
   return free;
 }
 
-/** Adds one field to the export copy's form, with its widget on the page. The field's box is in view space. */
-function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: ViewBox, field: FormField, takenSet: Set<string>): void {
+/** The size operator of a default appearance string (`/Helv 12 Tf`): font name, then size. */
+const FONT_SIZE_OPERATOR = /(\/[^\0\t\n\f\r ]+[\0\t\n\f\r ]+)(\d*\.\d+|\d+)([\0\t\n\f\r ]+Tf)/;
+
+/**
+ * Makes a field's size Auto: 0 in its default appearance, which tells the viewer to fit the text to the box.
+ * pdf-lib refuses 0 in `setFontSize` and writes the size it laid the empty field out with, so this goes after the
+ * appearances are drawn, on the field and each of its widgets.
+ */
+function leaveFontSizeToViewer(textField: PDFTextField): void {
+  for (const holder of [textField.acroField, ...textField.acroField.getWidgets()]) {
+    const appearance = holder.getDefaultAppearance();
+
+    if (appearance !== undefined) holder.setDefaultAppearance(appearance.replace(FONT_SIZE_OPERATOR, "$10$3"));
+  }
+}
+
+/**
+ * Adds one field to the export copy's form, with its widget on the page. The field's box is in view space. Gives
+ * back the field when its size is Auto, to be fixed up once the appearances are drawn.
+ */
+function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: ViewBox, field: FormField, takenSet: Set<string>): PDFTextField | null {
   const textField = exportDoc.getForm().createTextField(freeFieldName(field.name, takenSet));
 
   if (field.required) textField.enableRequired();
@@ -704,6 +724,12 @@ function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: View
     // No fill: the page under the field stays visible, as it is in the editor.
     backgroundColor: undefined,
   });
+
+  if (field.fontSize === null) return textField;
+
+  textField.setFontSize(field.fontSize);
+
+  return null;
 }
 
 /**
@@ -717,6 +743,7 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFie
   const hasFormFields = Object.values(formFields).some((fieldList) => fieldList.length > 0);
   // Read only when there are fields to add: getForm() gives a file without a form an empty one.
   const takenNameSet = new Set(hasFormFields ? exportDoc.getForm().getFields().map((field) => field.getName()) : []);
+  const autoSizeFieldList: PDFTextField[] = [];
 
   for (const [pageIndex, page] of state.pageByIndex.entries()) {
     const exportPage = exportPageList[pageIndex];
@@ -729,11 +756,19 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFie
       paintCommand(exportPage, page.view, command);
     }
     for (const field of formFields[page.pageId] ?? []) {
-      addFormField(exportDoc, exportPage, page.view, field, takenNameSet);
+      const autoSizeField = addFormField(exportDoc, exportPage, page.view, field, takenNameSet);
+
+      if (autoSizeField !== null) autoSizeFieldList.push(autoSizeField);
     }
   }
 
-  return copyBytes(await exportDoc.save());
+  if (!hasFormFields) return copyBytes(await exportDoc.save());
+
+  // Drawn here rather than by save(), which would write the drawn size back over Auto.
+  exportDoc.getForm().updateFieldAppearances();
+  autoSizeFieldList.forEach(leaveFontSizeToViewer);
+
+  return copyBytes(await exportDoc.save({ updateFieldAppearances: false }));
 }
 
 function createWriter(state: WriterState): DocumentWriter {

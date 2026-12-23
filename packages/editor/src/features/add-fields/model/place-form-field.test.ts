@@ -15,6 +15,7 @@ describe("placeFormField", () => {
       ordinal: 1,
       name: "",
       required: false,
+      fontSize: null,
     });
   });
 
@@ -35,6 +36,7 @@ describe("nextOrdinal", () => {
     ordinal,
     name: "",
     required: false,
+    fontSize: null,
   });
 
   it("is one past the highest number of its kind, so a deleted field's number is not given again while a later one stands", () => {

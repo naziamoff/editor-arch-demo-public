@@ -158,6 +158,8 @@ export interface FormFieldObject extends MarkTurn {
   name: string;
   /** The reader has to fill it in. */
   required: boolean;
+  /** Size of the text typed into it, in points; null is Auto: the viewer fits the text to the box. */
+  fontSize: number | null;
 }
 
 export type FormFieldFields = Omit<FormFieldObject, "id" | "type">;

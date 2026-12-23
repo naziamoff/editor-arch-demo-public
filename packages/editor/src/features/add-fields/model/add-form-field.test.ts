@@ -11,6 +11,7 @@ const field = {
   ordinal: 1,
   name: "",
   required: false,
+  fontSize: null,
 };
 
 it("inserts the field as one mark", () => {
