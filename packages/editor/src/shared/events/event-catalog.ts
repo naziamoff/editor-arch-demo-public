@@ -113,7 +113,7 @@ export const eventCatalog = defineCatalog({
   formField: {
     added: {
       when: "ядро прийняло нове поле форми з панелі «Додати поля»; via — як його поставили: перетягнули картку, клацнули картку й сторінку, чи Enter на картці (поле стає посеред поточної сторінки)",
-      payload: { pageIndex: "number", fieldKind: ["text"], via: ["drag", "click", "keyboard"] },
+      payload: { pageIndex: "number", fieldKind: ["text", "checkbox"], via: ["drag", "click", "keyboard"] },
     },
     changed: {
       when: "ядро прийняло зміну поля з його панелі чи налаштувань: обов'язкове чи ні, розмір шрифту, назва, підказка, кілька рядків",
@@ -121,15 +121,15 @@ export const eventCatalog = defineCatalog({
     },
     duplicated: {
       when: "ядро прийняло копію поля, поставлену під ним (чи над ним, коли знизу немає місця); via — кнопкою панелі чи ⌘D / Ctrl+D",
-      payload: { pageIndex: "number", fieldKind: ["text"], via: ["button", "shortcut"] },
+      payload: { pageIndex: "number", fieldKind: ["text", "checkbox"], via: ["button", "shortcut"] },
     },
     cut: {
       when: "ядро прийняло вирізання поля (⌘X / Ctrl+X чи «Вирізати» в меню браузера): поле в буфері, на сторінці його вже немає",
-      payload: { pageIndex: "number", fieldKind: ["text"] },
+      payload: { pageIndex: "number", fieldKind: ["text", "checkbox"] },
     },
     pasted: {
       when: "ядро прийняло поле, вставлене з буфера: на його місце, коли воно на екрані, інакше посеред видимої частини поточної сторінки",
-      payload: { pageIndex: "number", fieldKind: ["text"] },
+      payload: { pageIndex: "number", fieldKind: ["text", "checkbox"] },
     },
   },
   history: {

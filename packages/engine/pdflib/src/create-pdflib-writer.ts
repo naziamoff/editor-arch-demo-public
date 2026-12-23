@@ -14,6 +14,7 @@ import {
   pushGraphicsState,
   rgb,
   setLineJoin,
+  type PDFField,
   type PDFObject,
   type PDFPage as PdfLibPage,
   type PDFRef,
@@ -703,22 +704,12 @@ function leaveFontSizeToViewer(textField: PDFTextField): void {
   }
 }
 
-/**
- * Adds one field to the export copy's form, with its widget on the page. The field's box is in view space. Gives
- * back the field when its size is Auto, to be fixed up once the appearances are drawn.
- */
-function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: ViewBox, field: FormField, takenSet: Set<string>): PDFTextField | null {
-  const textField = exportDoc.getForm().createTextField(freeFieldName(field.name, takenSet));
-
-  if (field.required) textField.enableRequired();
-  if (field.multiline) textField.enableMultiline();
-  // TU, the field's description: viewers show it as the field's tooltip. Hex, so any script survives.
-  if (field.hint.trim() !== "") textField.acroField.dict.set(PDFName.of("TU"), PDFHexString.fromText(field.hint.trim()));
-
+/** Where a field's widget goes, in the page's user space, with the field's thin grey frame and no fill. */
+function widgetOptions(view: ViewBox, field: FormField) {
   // pdf-lib centres the frame's line on the rectangle's edge: half a line in, so the widget fills the box exactly.
   const halfLine = FORM_FIELD_BORDER.width / 2;
 
-  textField.addToPage(exportPage, {
+  return {
     x: view.x + field.x + halfLine,
     y: view.y + view.height - field.y - field.height + halfLine,
     width: field.width - 2 * halfLine,
@@ -727,7 +718,38 @@ function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: View
     borderWidth: FORM_FIELD_BORDER.width,
     // No fill: the page under the field stays visible, as it is in the editor.
     backgroundColor: undefined,
-  });
+  };
+}
+
+/** What every kind of field carries: Required, and the hint as TU, the description viewers show as its tooltip. */
+function setCommonFlags(pdfField: PDFField, field: FormField): void {
+  if (field.required) pdfField.enableRequired();
+  // Hex, so any script survives.
+  if (field.hint.trim() !== "") pdfField.acroField.dict.set(PDFName.of("TU"), PDFHexString.fromText(field.hint.trim()));
+}
+
+/**
+ * Adds one field to the export copy's form, with its widget on the page. The field's box is in view space. Gives
+ * back a text field whose size is Auto, to be fixed up once the appearances are drawn.
+ */
+function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: ViewBox, field: FormField, takenSet: Set<string>): PDFTextField | null {
+  const form = exportDoc.getForm();
+  const name = freeFieldName(field.name, takenSet);
+
+  if (field.kind === "checkbox") {
+    const checkBox = form.createCheckBox(name);
+
+    setCommonFlags(checkBox, field);
+    checkBox.addToPage(exportPage, widgetOptions(view, field));
+
+    return null;
+  }
+
+  const textField = form.createTextField(name);
+
+  setCommonFlags(textField, field);
+  if (field.multiline) textField.enableMultiline();
+  textField.addToPage(exportPage, widgetOptions(view, field));
 
   if (field.fontSize === null) return textField;
 

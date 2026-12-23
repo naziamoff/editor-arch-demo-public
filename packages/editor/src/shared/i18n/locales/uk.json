@@ -169,7 +169,8 @@
   },
   "formField": {
     "kind": {
-      "text": "Текст"
+      "text": "Текст",
+      "checkbox": "Прапорець"
     },
     "defaultName": "{kind} {ordinal, number}"
   },
@@ -180,7 +181,8 @@
     "kindListLabel": "Типи полів",
     "kindCardLabel": "Додати поле «{kind}»",
     "cursorTip": {
-      "text": "Клацніть, щоб додати текстове поле"
+      "text": "Клацніть, щоб додати текстове поле",
+      "checkbox": "Клацніть, щоб додати прапорець"
     },
     "bar": {
       "required": "Обов'язкове",
@@ -195,7 +197,8 @@
     },
     "settings": {
       "title": {
-        "text": "Текстове поле"
+        "text": "Текстове поле",
+        "checkbox": "Прапорець"
       },
       "back": "Усі поля",
       "name": "Назва",

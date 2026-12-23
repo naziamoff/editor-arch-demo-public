@@ -21,7 +21,7 @@ import { useInsertFormField } from "./use-insert-form-field";
 /** As the tooltip shows it: ⌘ on Apple keyboards, Ctrl elsewhere. */
 const DUPLICATE_SHORTCUT = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘D" : "Ctrl+D";
 
-/** The selected field's bar: Required, font size and Duplicate; each change is one undo step. */
+/** The selected field's bar: Required, font size (for text) and Duplicate; each change is one undo step. */
 export function FormFieldBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   if (pageObject.type !== "form-field") {
     return null;
@@ -97,16 +97,18 @@ function FormFieldControls({ pageId, field }: { pageId: PageId; field: FormField
         isPressed={field.required}
         onClick={() => patch({ required: !field.required })}
       />
-      <NumberField
-        label={t("fontSize")}
-        value={field.fontSize}
-        autoLabel={t("fontSizeAuto")}
-        unit="pt"
-        {...FONT_SIZE_RANGE}
-        presetList={FONT_SIZE_PRESET_LIST}
-        presetListLabel={tNumberField("presets")}
-        onChange={(fontSize: number | null) => patch({ fontSize })}
-      />
+      {field.fieldKind === "text" && (
+        <NumberField
+          label={t("fontSize")}
+          value={field.fontSize}
+          autoLabel={t("fontSizeAuto")}
+          unit="pt"
+          {...FONT_SIZE_RANGE}
+          presetList={FONT_SIZE_PRESET_LIST}
+          presetListLabel={tNumberField("presets")}
+          onChange={(fontSize: number | null) => patch({ fontSize })}
+        />
+      )}
       <ToolbarDivider />
       <ToolbarButton ariaLabel={t("duplicate")} icon={<CopyIcon />} shortcut={DUPLICATE_SHORTCUT} onClick={() => duplicate("button")} />
       <span ref={anchorRef} hidden />

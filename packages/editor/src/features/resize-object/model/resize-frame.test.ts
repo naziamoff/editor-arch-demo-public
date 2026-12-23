@@ -40,6 +40,12 @@ describe("handleListFor", () => {
     expect(handleListFor({ width: 100, height: 0 }, true)).toEqual(["w", "e"]);
     expect(handleListFor({ width: 0, height: 0 }, false)).toEqual([]);
   });
+
+  it("leaves out the middle handle of a side too short on screen for it", () => {
+    expect(handleListFor({ width: 14, height: 14 }, false)).toEqual(["nw", "ne", "se", "sw"]);
+    expect(handleListFor({ width: 200, height: 12 }, false)).toEqual(["nw", "n", "ne", "se", "s", "sw"]);
+    expect(handleListFor({ width: 150, height: 21 }, false)).toHaveLength(8);
+  });
 });
 
 describe("resizeTurnedFrame", () => {

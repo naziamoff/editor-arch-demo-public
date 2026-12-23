@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PDFDocument, PDFHexString, PDFName, PDFTextField } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import type { TextFormField } from "@editor/engine-contract/document-writer";
+import type { CheckBoxFormField, TextFormField } from "@editor/engine-contract/document-writer";
 import { openPdflibWriter } from "./create-pdflib-writer";
 
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
@@ -63,6 +63,18 @@ describe("form fields on export", () => {
     expect(note.acroField.dict.lookup(PDFName.of("TU"), PDFHexString).decodeText()).toBe("Як до вас звертатися");
     expect(form.getTextField("Company").isMultiline()).toBe(false);
     expect(form.getTextField("Company").acroField.dict.has(PDFName.of("TU"))).toBe(false);
+  });
+
+  it("make a checkbox a checkbox of the form, unticked, in its box", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    const agree: CheckBoxFormField = { kind: "checkbox", name: "Agree", x: 60, y: 600, width: 14, height: 14, required: true, hint: "" };
+    const { document, form } = await readForm(await writer.save({}, { "page-1": [agree] }));
+    const checkBox = form.getCheckBox("Agree");
+    const crop = document.getPages()[0]?.getCropBox() ?? { x: 0, y: 0, width: 0, height: 0 };
+
+    expect(checkBox.isChecked()).toBe(false);
+    expect(checkBox.isRequired()).toBe(true);
+    expect(checkBox.acroField.getWidgets()[0]?.getRectangle()).toEqual({ x: crop.x + 60, y: crop.y + crop.height - 600 - 14, width: 14, height: 14 });
   });
 
   it("leave the live document without a form, so the next export starts clean", async () => {

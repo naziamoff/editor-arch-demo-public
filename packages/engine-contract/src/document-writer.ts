@@ -79,8 +79,7 @@ export type PaintByPageId = Readonly<Record<PageId, readonly PaintCommand[]>>;
  * A form field the file gets on export: a real field of the PDF's form (AcroForm), which any viewer lets its reader
  * fill in, not a picture of one. Its box is in view space, as paint is.
  */
-export interface TextFormField {
-  kind: "text";
+interface FormFieldBase {
   /** The field's name in the form: unique in the file and without a period, which would nest it under another. */
   name: string;
   x: number;
@@ -89,15 +88,24 @@ export interface TextFormField {
   height: number;
   /** The viewer asks for it before the form counts as done. */
   required: boolean;
-  /** Size of the text typed into it, in points; null lets the viewer fit the text to the box. */
-  fontSize: number | null;
   /** The field's description for the reader, which viewers show as its tooltip; empty for none. */
   hint: string;
+}
+
+export interface TextFormField extends FormFieldBase {
+  kind: "text";
+  /** Size of the text typed into it, in points; null lets the viewer fit the text to the box. */
+  fontSize: number | null;
   /** The text may run over several lines. */
   multiline: boolean;
 }
 
-export type FormField = TextFormField;
+/** A box the reader ticks or leaves empty. */
+export interface CheckBoxFormField extends FormFieldBase {
+  kind: "checkbox";
+}
+
+export type FormField = TextFormField | CheckBoxFormField;
 
 /** The form fields of each page, in order. A page without an entry gets none. */
 export type FormFieldsByPageId = Readonly<Record<PageId, readonly FormField[]>>;

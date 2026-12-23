@@ -13,8 +13,9 @@ import { patchFormField } from "../model/change-form-field";
 import type { FormFieldPatch } from "../model/form-field-changes";
 import styles from "./FormFieldSettings.module.scss";
 
-const TITLE_KEY: Record<FormFieldObject["fieldKind"], "title.text"> = {
+const TITLE_KEY: Record<FormFieldObject["fieldKind"], "title.text" | "title.checkbox"> = {
   text: "title.text",
+  checkbox: "title.checkbox",
 };
 
 interface TextSettingProps {

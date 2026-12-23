@@ -171,6 +171,7 @@ declare const messages: {
   "formField": {
     "kind": {
       "text": "Text";
+      "checkbox": "Checkbox";
     };
     "defaultName": "{kind} {ordinal, number}";
   };
@@ -182,6 +183,7 @@ declare const messages: {
     "kindCardLabel": "Add a {kind} field";
     "cursorTip": {
       "text": "Click to add a text field";
+      "checkbox": "Click to add a checkbox";
     };
     "bar": {
       "required": "Required";
@@ -197,6 +199,7 @@ declare const messages: {
     "settings": {
       "title": {
         "text": "Text field";
+        "checkbox": "Checkbox";
       };
       "back": "All fields";
       "name": "Name";

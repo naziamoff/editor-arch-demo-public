@@ -7,6 +7,12 @@ export type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
 const CORNER_LIST: readonly ResizeHandle[] = ["nw", "ne", "se", "sw"];
 const HANDLE_LIST: readonly ResizeHandle[] = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
+/**
+ * A side shorter than this on screen, in pixels, has no room for a handle in its middle between the corner ones:
+ * a narrow frame loses the top and bottom handles, a low one the side ones. A checkbox keeps only its corners.
+ */
+export const SMALL_SIDE_PX = 18;
+
 /** No side shrinks below this, in page units, unless it was shorter already. */
 export const MIN_SIDE = 4;
 
@@ -23,18 +29,24 @@ function directionOf(handle: ResizeHandle): { dx: -1 | 0 | 1; dy: -1 | 0 | 1 } {
 }
 
 /**
- * The handles a frame shows. Keeping proportions leaves only the corners. A side with no length (a level line) has
- * nothing to stretch, so the handles that would move it are left out.
+ * The handles a frame shows, by its size on screen in pixels. Keeping proportions leaves only the corners, and a
+ * short side has no middle handle (see `SMALL_SIDE_PX`). A side with no length (a level line) has nothing to
+ * stretch, so the handles that would move it are left out.
  */
-export function handleListFor(frame: Pick<ObjectFrame, "width" | "height">, keepRatio: boolean): ResizeHandle[] {
-  const hasWidth = frame.width > 0;
-  const hasHeight = frame.height > 0;
+export function handleListFor(screenSize: Pick<ObjectFrame, "width" | "height">, keepRatio: boolean): ResizeHandle[] {
+  const hasWidth = screenSize.width > 0;
+  const hasHeight = screenSize.height > 0;
 
   if (!hasWidth && !hasHeight) return [];
   if (!hasHeight) return ["w", "e"];
   if (!hasWidth) return ["n", "s"];
 
-  return [...(keepRatio ? CORNER_LIST : HANDLE_LIST)];
+  if (keepRatio) return [...CORNER_LIST];
+
+  const isNarrow = screenSize.width < SMALL_SIDE_PX;
+  const isLow = screenSize.height < SMALL_SIDE_PX;
+
+  return HANDLE_LIST.filter((handle) => !(isNarrow && (handle === "n" || handle === "s")) && !(isLow && (handle === "e" || handle === "w")));
 }
 
 /**
