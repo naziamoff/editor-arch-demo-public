@@ -115,6 +115,14 @@ export const eventCatalog = defineCatalog({
       when: "ядро прийняло нове поле форми з панелі «Додати поля»; via — як його поставили: перетягнули картку, клацнули картку й сторінку, чи Enter на картці (поле стає посеред поточної сторінки)",
       payload: { pageIndex: "number", fieldKind: ["text"], via: ["drag", "click", "keyboard"] },
     },
+    changed: {
+      when: "ядро прийняло зміну поля з його панелі: обов'язкове чи ні, розмір шрифту",
+      payload: { property: ["required", "fontSize"] },
+    },
+    duplicated: {
+      when: "ядро прийняло копію поля, поставлену під ним (чи над ним, коли знизу немає місця); via — кнопкою панелі чи ⌘D / Ctrl+D",
+      payload: { pageIndex: "number", fieldKind: ["text"], via: ["button", "shortcut"] },
+    },
   },
   history: {
     stepped: {

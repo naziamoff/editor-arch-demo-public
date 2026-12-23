@@ -89,6 +89,8 @@ export interface TextFormField {
   height: number;
   /** The viewer asks for it before the form counts as done. */
   required: boolean;
+  /** Size of the text typed into it, in points; null lets the viewer fit the text to the box. */
+  fontSize: number | null;
 }
 
 export type FormField = TextFormField;

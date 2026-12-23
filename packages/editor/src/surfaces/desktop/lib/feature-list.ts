@@ -21,6 +21,8 @@ export const desktopFeatureList = [
   addTextFeature,
   shapesFeature,
   drawFeature,
+  // Before delete-object: a feature's bar items stand in this order, and Delete closes the bar.
+  addFieldsFeature,
   highlightTextFeature,
   highlightAreaFeature,
   editTextFeature,
@@ -31,6 +33,5 @@ export const desktopFeatureList = [
   signSignatureFeature,
   signInitialsFeature,
   signDateFeature,
-  addFieldsFeature,
   zoomFeature,
 ] as const satisfies readonly FeatureDefinition[];

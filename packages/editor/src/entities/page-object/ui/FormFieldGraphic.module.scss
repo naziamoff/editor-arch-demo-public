@@ -30,6 +30,16 @@
   text-overflow: ellipsis;
 }
 
+// In the corner, so it shows whatever the field's height and font size.
+.requiredMark {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  color: tokens.$editor-danger-color;
+  font-size: 9px;
+  line-height: 1;
+}
+
 .thumbnail {
   @include field-tint;
 

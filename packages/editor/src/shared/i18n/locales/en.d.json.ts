@@ -183,6 +183,12 @@ declare const messages: {
     "cursorTip": {
       "text": "Click to add a text field";
     };
+    "bar": {
+      "required": "Required";
+      "fontSize": "Font size";
+      "fontSizeAuto": "Auto";
+      "duplicate": "Duplicate";
+    };
   };
   "toolPanel": {
     "close": "Close";

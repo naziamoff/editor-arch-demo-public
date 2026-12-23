@@ -26,5 +26,6 @@ export function placeFormField(kind: FormFieldKind, size: ObjectBounds, center: 
     ordinal,
     name: "",
     required: false,
+    fontSize: null,
   };
 }

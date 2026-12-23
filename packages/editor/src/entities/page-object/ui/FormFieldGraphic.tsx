@@ -7,7 +7,7 @@ const KIND_LABEL_KEY: Record<FormFieldKind, MessageKey<"formField">> = {
   text: "kind.text",
 };
 
-/** The label stays readable in a low field and never outgrows a tall one, in page units. */
+/** With Auto size the label stays readable in a low field and never outgrows a tall one, in page units. */
 const MIN_LABEL_SIZE = 6;
 const MAX_LABEL_SIZE = 12;
 
@@ -19,16 +19,24 @@ export function useFormFieldLabel(field: Pick<FormFieldObject, "fieldKind" | "or
   return own === "" ? t("defaultName", { kind: t(KIND_LABEL_KEY[field.fieldKind]), ordinal: field.ordinal }) : own;
 }
 
-/** A form field on the page: a tinted box with its name, where the reader will fill it in. */
+/**
+ * A form field on the page: a tinted box with its name, where the reader will fill it in. The name is set in the
+ * field's font size, so the size shows before export; a required field has a star.
+ */
 export function FormFieldGraphic({ field }: { field: FormFieldObject }) {
   const label = useFormFieldLabel(field);
-  const fontSize = Math.max(MIN_LABEL_SIZE, Math.min(MAX_LABEL_SIZE, field.height * 0.5));
+  const fontSize = field.fontSize ?? Math.max(MIN_LABEL_SIZE, Math.min(MAX_LABEL_SIZE, field.height * 0.5));
 
   return (
     <span className={styles.field} data-field-kind={field.fieldKind}>
       <span className={styles.label} style={{ fontSize }}>
         {label}
       </span>
+      {field.required && (
+        <span className={styles.requiredMark} aria-hidden>
+          *
+        </span>
+      )}
     </span>
   );
 }
