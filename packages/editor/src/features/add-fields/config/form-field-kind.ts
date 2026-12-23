@@ -1,4 +1,4 @@
-import { CheckSquareIcon, RadioButtonIcon, TextboxIcon } from "@phosphor-icons/react";
+import { CaretCircleDownIcon, CheckSquareIcon, RadioButtonIcon, TextboxIcon } from "@phosphor-icons/react";
 import type { FormFieldKind } from "@editor/document/model/primitive";
 import type { ToolTint } from "@editor/ui-kit/ToolbarButton";
 import type { MessageKey } from "@/shared/i18n/messages";
@@ -23,4 +23,5 @@ export const FORM_FIELD_KIND_LIST: readonly FormFieldKindEntry[] = [
   { kind: "text", labelKey: "formField.kind.text", cursorTipKey: "cursorTip.text", Icon: TextboxIcon, tint: 2, width: 150, height: 21 },
   { kind: "checkbox", labelKey: "formField.kind.checkbox", cursorTipKey: "cursorTip.checkbox", Icon: CheckSquareIcon, tint: 5, width: 14, height: 14 },
   { kind: "radio", labelKey: "formField.kind.radio", cursorTipKey: "cursorTip.radio", Icon: RadioButtonIcon, tint: 6, width: 14, height: 14 },
+  { kind: "dropdown", labelKey: "formField.kind.dropdown", cursorTipKey: "cursorTip.dropdown", Icon: CaretCircleDownIcon, tint: 3, width: 150, height: 21 },
 ];

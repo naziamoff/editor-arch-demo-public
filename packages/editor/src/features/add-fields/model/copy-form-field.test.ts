@@ -18,6 +18,7 @@ const field = (y: number): FormFieldObject => ({
   hint: "",
   multiline: false,
   radioGroup: null,
+  optionList: [],
 });
 
 describe("copyFormField", () => {
@@ -34,6 +35,7 @@ describe("copyFormField", () => {
       hint: "",
       multiline: false,
       radioGroup: null,
+      optionList: [],
     });
   });
 

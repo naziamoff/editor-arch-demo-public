@@ -38,5 +38,6 @@ export function placeFormField(
     hint: "",
     multiline: false,
     radioGroup: kind === "radio" ? radioGroup : null,
+    optionList: [],
   };
 }

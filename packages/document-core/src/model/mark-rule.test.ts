@@ -57,6 +57,7 @@ const textField: FormFieldObject = {
   hint: "",
   multiline: false,
   radioGroup: null,
+  optionList: [],
 };
 
 describe("form fields", () => {
@@ -72,6 +73,14 @@ describe("form fields", () => {
     const checkBox: FormFieldObject = { ...textField, fieldKind: "checkbox", width: 14, height: 14, ordinal: 2, fontSize: 12, multiline: true };
 
     expect(markFormFields(checkBox)).toEqual([{ kind: "checkbox", name: "Checkbox 2", x: 60, y: 555, width: 14, height: 14, required: true, hint: "" }]);
+  });
+
+  it("give a dropdown its options, without the empty ones and the repeats", () => {
+    const dropdown: FormFieldObject = { ...textField, fieldKind: "dropdown", fontSize: 11, optionList: [" Denmark ", "", "Norway", "Denmark"] };
+
+    expect(markFormFields(dropdown)).toEqual([
+      { kind: "dropdown", name: "Dropdown 3", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: 11, hint: "", optionList: ["Denmark", "Norway"] },
+    ]);
   });
 
   it("take the new box whole on resize", () => {

@@ -14,6 +14,7 @@ import {
   pushGraphicsState,
   rgb,
   setLineJoin,
+  type PDFDropdown,
   type PDFField,
   type PDFObject,
   type PDFRadioGroup,
@@ -697,8 +698,8 @@ const FONT_SIZE_OPERATOR = /(\/[^\0\t\n\f\r ]+[\0\t\n\f\r ]+)(\d*\.\d+|\d+)([\0\
  * pdf-lib refuses 0 in `setFontSize` and writes the size it laid the empty field out with, so this goes after the
  * appearances are drawn, on the field and each of its widgets.
  */
-function leaveFontSizeToViewer(textField: PDFTextField): void {
-  for (const holder of [textField.acroField, ...textField.acroField.getWidgets()]) {
+function leaveFontSizeToViewer(pdfField: PDFTextField | PDFDropdown): void {
+  for (const holder of [pdfField.acroField, ...pdfField.acroField.getWidgets()]) {
     const appearance = holder.getDefaultAppearance();
 
     if (appearance !== undefined) holder.setDefaultAppearance(appearance.replace(FONT_SIZE_OPERATOR, "$10$3"));
@@ -737,10 +738,16 @@ interface FormFieldContext {
 
 /**
  * Adds one field to the export copy's form, with its widget on the page. The field's box is in view space. A radio
- * button joins its group, made by the first of its buttons. Gives back a text field whose size is Auto, to be fixed
- * up once the appearances are drawn.
+ * button joins its group, made by the first of its buttons. Gives back a text field or a dropdown whose size is Auto,
+ * to be fixed up once the appearances are drawn.
  */
-function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: ViewBox, field: FormField, context: FormFieldContext): PDFTextField | null {
+function addFormField(
+  exportDoc: PDFDocument,
+  exportPage: PdfLibPage,
+  view: ViewBox,
+  field: FormField,
+  context: FormFieldContext,
+): PDFTextField | PDFDropdown | null {
   const form = exportDoc.getForm();
 
   if (field.kind === "radio") {
@@ -764,6 +771,20 @@ function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: View
 
     setCommonFlags(checkBox, field);
     checkBox.addToPage(exportPage, widgetOptions(view, field));
+
+    return null;
+  }
+
+  if (field.kind === "dropdown") {
+    const dropdown = form.createDropdown(name);
+
+    setCommonFlags(dropdown, field);
+    dropdown.setOptions([...field.optionList]);
+    dropdown.addToPage(exportPage, widgetOptions(view, field));
+
+    if (field.fontSize === null) return dropdown;
+
+    dropdown.setFontSize(field.fontSize);
 
     return null;
   }
@@ -795,7 +816,7 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFie
     takenNameSet: new Set(hasFormFields ? exportDoc.getForm().getFields().map((field) => field.getName()) : []),
     radioGroupByName: new Map(),
   };
-  const autoSizeFieldList: PDFTextField[] = [];
+  const autoSizeFieldList: (PDFTextField | PDFDropdown)[] = [];
 
   for (const [pageIndex, page] of state.pageByIndex.entries()) {
     const exportPage = exportPageList[pageIndex];

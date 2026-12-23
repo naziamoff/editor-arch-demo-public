@@ -8,6 +8,7 @@ const KIND_NAME: Readonly<Record<FormFieldKind, string>> = {
   text: "Text",
   checkbox: "Checkbox",
   radio: "Radio",
+  dropdown: "Dropdown",
 };
 
 /** A radio group's name in the exported form, the field its buttons are the options of. */

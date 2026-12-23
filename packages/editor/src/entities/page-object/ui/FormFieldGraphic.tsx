@@ -1,3 +1,4 @@
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import type { FormFieldKind, FormFieldObject } from "@editor/document/model/primitive";
 import type { MessageKey } from "@/shared/i18n/messages";
@@ -7,6 +8,7 @@ const KIND_LABEL_KEY: Record<FormFieldKind, MessageKey<"formField">> = {
   text: "kind.text",
   checkbox: "kind.checkbox",
   radio: "kind.radio",
+  dropdown: "kind.dropdown",
 };
 
 /** With Auto size the label stays readable in a low field and never outgrows a tall one, in page units. */
@@ -38,6 +40,8 @@ export function FormFieldGraphic({ field }: { field: FormFieldObject }) {
           {label}
         </span>
       )}
+      {/* A dropdown shows its caret, so it reads as a list rather than a box to write in. */}
+      {field.fieldKind === "dropdown" && <CaretDownIcon className={styles.caret} aria-hidden />}
       {field.required && (
         <span className={styles.requiredMark} aria-hidden>
           *

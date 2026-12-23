@@ -22,7 +22,7 @@ import { useRadioGroupActions } from "./use-radio-group-actions";
 /** As the tooltip shows it: ⌘ on Apple keyboards, Ctrl elsewhere. */
 const DUPLICATE_SHORTCUT = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘D" : "Ctrl+D";
 
-/** The selected field's bar: Required, font size (for text) and Duplicate; each change is one undo step. */
+/** The selected field's bar: Required, font size (for text and a dropdown) and Duplicate; each change is one undo step. */
 export function FormFieldBarItem({ pageId, pageObject }: ObjectBarItemProps) {
   if (pageObject.type !== "form-field") {
     return null;
@@ -100,7 +100,7 @@ function FormFieldControls({ pageId, field }: { pageId: PageId; field: FormField
         isPressed={field.required}
         onClick={() => setRequired(pageId, field, !field.required)}
       />
-      {field.fieldKind === "text" && (
+      {(field.fieldKind === "text" || field.fieldKind === "dropdown") && (
         <NumberField
           label={t("fontSize")}
           value={field.fontSize}

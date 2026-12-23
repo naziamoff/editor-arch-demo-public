@@ -15,6 +15,7 @@ const field = {
   hint: "",
   multiline: false,
   radioGroup: null,
+  optionList: [],
 };
 
 it("inserts the field as one mark", () => {

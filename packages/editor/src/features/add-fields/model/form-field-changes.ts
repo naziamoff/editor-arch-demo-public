@@ -18,7 +18,7 @@ export const duplicateFormFieldChange: ChangeKind<InsertFormFieldPayload> = {
 };
 
 /** What the field's bar and its settings change. Its kind, place and number stay. */
-export type FormFieldPatch = Partial<Pick<FormFieldObject, "required" | "fontSize" | "name" | "hint" | "multiline" | "radioGroup">>;
+export type FormFieldPatch = Partial<Pick<FormFieldObject, "required" | "fontSize" | "name" | "hint" | "multiline" | "radioGroup" | "optionList">>;
 
 export interface PatchFormFieldPayload {
   pageId: PageId;

@@ -18,6 +18,7 @@ const field = (x: number, y: number, ordinal = 1): FormFieldObject => ({
   hint: "",
   multiline: false,
   radioGroup: null,
+  optionList: [],
 });
 
 describe("pastePosition", () => {
@@ -44,7 +45,7 @@ describe("pastedFormField", () => {
   it("takes the next number while the copied field stands", () => {
     const original = field(60, 100, 2);
 
-    expect(pastedFormField(original, { x: 60, y: 129 }, [original], 3)).toMatchObject({ ordinal: 3, position: { x: 60, y: 129 }, required: true, fontSize: 12, hint: "", multiline: false, radioGroup: null });
+    expect(pastedFormField(original, { x: 60, y: 129 }, [original], 3)).toMatchObject({ ordinal: 3, position: { x: 60, y: 129 }, required: true, fontSize: 12, hint: "", multiline: false, radioGroup: null, optionList: [] });
   });
 
   it("gets its own number back after Cut", () => {
