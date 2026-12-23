@@ -258,5 +258,21 @@
     "calendar": "Calendar",
     "previousMonth": "Previous month",
     "nextMonth": "Next month"
+  },
+  "detectFields": {
+    "toolLabel": "Detect fields",
+    "toolDescription": "Find the blanks of the file and make them fields",
+    "note": "Turn off what isn’t a field, here or on the page.",
+    "all": "All places",
+    "foundCount": "{count, plural, one {# place found} other {# places found}}",
+    "page": "Page {number, number}",
+    "add": "{count, plural, =0 {Nothing to add} one {Add # field} other {Add # fields}}",
+    "placeIn": "{name}: will be added",
+    "placeOut": "{name}: left out",
+    "noneTitle": "No places found",
+    "noneText": "This file has no blank lines or boxes. You can put fields on it yourself with Add fields.",
+    "nothingNewTitle": "Nothing new here",
+    "nothingNewText": "Every place to fill in already has a field.",
+    "added": "{count, plural, one {# field added.} other {# fields added.}} Fill them in with Fill in, or set them up in Add fields."
   }
 }

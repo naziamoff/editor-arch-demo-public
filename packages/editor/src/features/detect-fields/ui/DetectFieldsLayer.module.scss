@@ -1,0 +1,51 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// A place found: the field it would be, dashed until it is added.
+.place {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  border: 1px dashed color-mix(in oklab, tokens.$editor-selection-color 70%, transparent);
+  border-radius: 2px;
+  background: color-mix(in oklab, tokens.$editor-selection-color 10%, transparent);
+  color: color-mix(in oklab, tokens.$editor-selection-color 80%, tokens.$editor-paper-text-color);
+  font-family: tokens.$editor-ui-font;
+  font-size: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  pointer-events: auto;
+
+  &[data-current="true"] {
+    border-style: solid;
+    box-shadow: 0 0 0 2px color-mix(in oklab, tokens.$editor-selection-color 30%, transparent);
+  }
+
+  // Left out: still there to turn back on, but no longer a field to be.
+  &[aria-pressed="false"] {
+    border-color: tokens.$editor-border-color;
+    background: transparent;
+    color: tokens.$editor-text-tertiary-color;
+    text-decoration: line-through;
+  }
+
+  &:focus-visible {
+    outline: 2px solid tokens.$editor-selection-color;
+    outline-offset: 1px;
+  }
+}
+
+.label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -1,5 +1,6 @@
 import { addFieldsFeature } from "@/features/add-fields/ui/add-fields-feature";
 import { addTextFeature } from "@/features/add-text/ui/add-text-feature";
+import { detectFieldsFeature } from "@/features/detect-fields/ui/detect-fields-feature";
 import { drawFeature } from "@/features/draw/ui/draw-feature";
 import { fillFieldsFeature } from "@/features/fill-fields/ui/fill-fields-feature";
 import { highlightAreaFeature } from "@/features/highlight/highlight-area/ui/highlight-area-feature";
@@ -13,6 +14,7 @@ import type { FunctionalEntry } from "@/shared/config/navigation";
 import {
   ADD_FIELDS_LOOK,
   ADD_TEXT_LOOK,
+  DETECT_FIELDS_LOOK,
   DRAW_LOOK,
   FILL_FIELDS_LOOK,
   HIGHLIGHT_LOOK,
@@ -53,6 +55,7 @@ export const desktopNavigation: readonly FunctionalEntry[] = [
     functional: FIELDS_FUNCTIONAL,
     toolList: [
       { kind: "tool", feature: fillFieldsFeature, look: FILL_FIELDS_LOOK },
+      { kind: "tool", feature: detectFieldsFeature, look: DETECT_FIELDS_LOOK },
       { kind: "tool", feature: addFieldsFeature, look: ADD_FIELDS_LOOK },
     ],
   },
