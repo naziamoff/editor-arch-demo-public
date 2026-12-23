@@ -13,7 +13,7 @@ export function usePlaceFormField() {
   const readSnapshot = useReadDocumentSnapshot();
   const submitChange = useSubmitChange();
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
-  const { insertAndSelect, nextOrdinalOf } = useInsertFormField();
+  const { insertAndSelect, nextOrdinalOf, nextRadioGroupOf } = useInsertFormField();
 
   return useCallback(
     (kind: FormFieldKind, pageId: PageId, center: Point, via: AddFormFieldVia) => {
@@ -23,7 +23,7 @@ export function usePlaceFormField() {
 
       if (page === undefined || entry === undefined) return;
 
-      const field = placeFormField(kind, entry, center, page, nextOrdinalOf(kind));
+      const field = placeFormField(kind, entry, center, page, nextOrdinalOf(kind), kind === "radio" ? nextRadioGroupOf() : null);
 
       insertAndSelect(pageId, () =>
         addFormField(
@@ -33,6 +33,6 @@ export function usePlaceFormField() {
         ),
       );
     },
-    [readSnapshot, submitChange, notifyHostAboutEvent, insertAndSelect, nextOrdinalOf],
+    [readSnapshot, submitChange, notifyHostAboutEvent, insertAndSelect, nextOrdinalOf, nextRadioGroupOf],
   );
 }

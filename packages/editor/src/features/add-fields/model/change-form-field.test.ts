@@ -14,6 +14,7 @@ const field = {
   fontSize: null,
   hint: "",
   multiline: false,
+  radioGroup: null,
 };
 
 it("patches the field as a form-field mark only", () => {

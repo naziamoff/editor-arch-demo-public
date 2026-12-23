@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PDFDocument, PDFHexString, PDFName, PDFTextField } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import type { CheckBoxFormField, TextFormField } from "@editor/engine-contract/document-writer";
+import type { CheckBoxFormField, RadioButtonFormField, TextFormField } from "@editor/engine-contract/document-writer";
 import { openPdflibWriter } from "./create-pdflib-writer";
 
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
@@ -75,6 +75,18 @@ describe("form fields on export", () => {
     expect(checkBox.isChecked()).toBe(false);
     expect(checkBox.isRequired()).toBe(true);
     expect(checkBox.acroField.getWidgets()[0]?.getRectangle()).toEqual({ x: crop.x + 60, y: crop.y + crop.height - 600 - 14, width: 14, height: 14 });
+  });
+
+  it("make the buttons of a radio group the options of one field, across pages", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    const button = (option: string, y: number): RadioButtonFormField => ({ kind: "radio", name: "Group 1", option, x: 60, y, width: 14, height: 14, required: true, hint: "" });
+    const { form } = await readForm(await writer.save({}, { "page-1": [button("Yes", 600), button("No", 620)], "page-2": [button("Maybe", 100)] }));
+    const group = form.getRadioGroup("Group 1");
+
+    expect(group.getOptions()).toEqual(["Yes", "No", "Maybe"]);
+    expect(group.getSelected()).toBeUndefined();
+    expect(group.isRequired()).toBe(true);
+    expect(form.getFields()).toHaveLength(1);
   });
 
   it("leave the live document without a form, so the next export starts clean", async () => {

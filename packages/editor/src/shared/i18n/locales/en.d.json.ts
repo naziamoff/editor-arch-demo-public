@@ -172,6 +172,7 @@ declare const messages: {
     "kind": {
       "text": "Text";
       "checkbox": "Checkbox";
+      "radio": "Radio";
     };
     "defaultName": "{kind} {ordinal, number}";
   };
@@ -184,6 +185,7 @@ declare const messages: {
     "cursorTip": {
       "text": "Click to add a text field";
       "checkbox": "Click to add a checkbox";
+      "radio": "Click to add a radio button";
     };
     "bar": {
       "required": "Required";
@@ -200,6 +202,7 @@ declare const messages: {
       "title": {
         "text": "Text field";
         "checkbox": "Checkbox";
+        "radio": "Radio button";
       };
       "back": "All fields";
       "name": "Name";
@@ -207,6 +210,16 @@ declare const messages: {
       "hintPlaceholder": "What to write here";
       "multiline": "Several lines";
       "required": "Required";
+      "group": "Group";
+      "groupName": "Group {number, number}";
+      "groupButtons": "{count, plural, one {# button} other {# buttons}}";
+      "newGroup": "New group";
+      "groupNote": "Only one button of a group can be chosen.";
+      "loneNote": "One button alone can’t be a choice. Add another with the plus on the page.";
+    };
+    "groupFrame": {
+      "addOption": "Add an option to {group}";
+      "move": "Drag to move {group}";
     };
   };
   "toolPanel": {

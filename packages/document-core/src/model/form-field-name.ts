@@ -7,7 +7,13 @@ import type { FormFieldKind, FormFieldObject } from "./primitive";
 const KIND_NAME: Readonly<Record<FormFieldKind, string>> = {
   text: "Text",
   checkbox: "Checkbox",
+  radio: "Radio",
 };
+
+/** A radio group's name in the exported form, the field its buttons are the options of. */
+export function radioGroupName(groupNumber: number): string {
+  return `Group ${groupNumber}`;
+}
 
 /**
  * The name the author gave the field, or its kind and number ("Text 2"). A period would make the viewer read the
@@ -26,13 +32,16 @@ export function formFieldName(field: Pick<FormFieldObject, "fieldKind" | "ordina
 export function uniqueFormFieldNames(nameList: readonly string[]): string[] {
   const takenSet = new Set<string>();
 
-  return nameList.map((name) => {
-    let unique = name;
+  return nameList.map((name) => takeUniqueName(name, takenSet));
+}
 
-    for (let suffix = 2; takenSet.has(unique); suffix += 1) unique = `${name} ${suffix}`;
+/** `name`, or the first free "name 2", "name 3"… when `takenSet` has it; the name given is added to the set. */
+export function takeUniqueName(name: string, takenSet: Set<string>): string {
+  let unique = name;
 
-    takenSet.add(unique);
+  for (let suffix = 2; takenSet.has(unique); suffix += 1) unique = `${name} ${suffix}`;
 
-    return unique;
-  });
+  takenSet.add(unique);
+
+  return unique;
 }

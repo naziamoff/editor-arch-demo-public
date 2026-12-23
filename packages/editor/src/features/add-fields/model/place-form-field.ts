@@ -13,9 +13,17 @@ export function nextOrdinal(objectList: readonly PageObject[], kind: FormFieldKi
 
 /**
  * A new field of `kind` and `size`, centred on `center` and kept inside the page: where the pointer let go of the
- * card, or where the card was clicked on the page. Rounded, so the box sits on whole page units.
+ * card, or where the card was clicked on the page. Rounded, so the box sits on whole page units. A radio button
+ * starts a group of its own, `radioGroup`.
  */
-export function placeFormField(kind: FormFieldKind, size: ObjectBounds, center: Point, page: ObjectBounds, ordinal: number): FormFieldFields {
+export function placeFormField(
+  kind: FormFieldKind,
+  size: ObjectBounds,
+  center: Point,
+  page: ObjectBounds,
+  ordinal: number,
+  radioGroup: number | null = null,
+): FormFieldFields {
   const clamp = (value: number, room: number) => Math.round(Math.max(PAGE_MARGIN, Math.min(room - PAGE_MARGIN, value)));
 
   return {
@@ -29,5 +37,6 @@ export function placeFormField(kind: FormFieldKind, size: ObjectBounds, center: 
     fontSize: null,
     hint: "",
     multiline: false,
+    radioGroup: kind === "radio" ? radioGroup : null,
   };
 }

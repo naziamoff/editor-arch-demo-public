@@ -2,15 +2,20 @@ import type { CommitChange } from "@/entities/document/model/commit-change";
 import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import type { FormFieldKind } from "@editor/document/model/primitive";
 import {
+  addRadioOptionChange,
   cutFormFieldChange,
   deleteFormFieldChange,
   duplicateFormFieldChange,
+  moveRadioGroupChange,
   pasteFormFieldChange,
+  setRadioGroupRequiredChange,
   patchFormFieldChange,
   type FormFieldPatch,
   type InsertFormFieldPayload,
+  type MoveRadioGroupPayload,
   type PatchFormFieldPayload,
   type RemoveFormFieldPayload,
+  type SetRadioGroupRequiredPayload,
 } from "./form-field-changes";
 
 interface ChangeFormFieldDeps {
@@ -65,4 +70,27 @@ export async function deleteFormField(
 ) {
   await commitChange(deleteFormFieldChange, payload);
   notifyHostAboutEvent(EDITOR_EVENTS.object.deleted, { pageIndex });
+}
+
+export async function addRadioOption(
+  { commitChange, notifyHostAboutEvent }: ChangeFormFieldDeps,
+  payload: InsertFormFieldPayload,
+  eventFields: { pageIndex: number },
+) {
+  await commitChange(addRadioOptionChange, payload);
+  notifyHostAboutEvent(EDITOR_EVENTS.formField.optionAdded, eventFields);
+}
+
+export async function moveRadioGroup(
+  { commitChange, notifyHostAboutEvent }: ChangeFormFieldDeps,
+  payload: MoveRadioGroupPayload,
+  eventFields: { pageIndex: number },
+) {
+  await commitChange(moveRadioGroupChange, payload);
+  notifyHostAboutEvent(EDITOR_EVENTS.formField.groupMoved, { ...eventFields, buttonCount: payload.moveList.length });
+}
+
+export async function setRadioGroupRequired({ commitChange, notifyHostAboutEvent }: ChangeFormFieldDeps, payload: SetRadioGroupRequiredPayload) {
+  await commitChange(setRadioGroupRequiredChange, payload);
+  notifyHostAboutEvent(EDITOR_EVENTS.formField.changed, { property: "required" });
 }

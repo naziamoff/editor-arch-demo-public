@@ -22,7 +22,15 @@ function insertTextField(pageId: string, ordinal: number, name = ""): DocumentPr
   return {
     kind: "insert-mark-object",
     pageId,
-    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false, fontSize: null, hint: "", multiline: false },
+    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false, fontSize: null, hint: "", multiline: false, radioGroup: null },
+  };
+}
+
+function insertRadio(pageId: string, ordinal: number, radioGroup: number, name = "", required = false): DocumentPrimitive {
+  return {
+    kind: "insert-mark-object",
+    pageId,
+    mark: { type: "form-field", fieldKind: "radio", position: { x: 40, y: 60 }, width: 14, height: 14, ordinal, name, required, fontSize: null, hint: "", multiline: false, radioGroup },
   };
 }
 
@@ -201,6 +209,31 @@ describe("what the writer is asked", () => {
           { kind: "text", name: "Text 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false },
         ],
         "page-3": [{ kind: "text", name: "Company 2", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false }],
+      },
+    ]);
+  });
+
+  it("gives the buttons of a radio group one name, options told apart, and Required when any button has it", async () => {
+    const { session, writer } = openSession();
+
+    await session.submitChange(applyList, [
+      insertTextField("page-1", 1, "Group 1"),
+      insertRadio("page-1", 1, 1, "Yes"),
+      insertRadio("page-1", 2, 1, "Yes", true),
+      insertRadio("page-2", 3, 2),
+    ]);
+    await session.exportBytes();
+
+    const radio = (name: string, option: string, required: boolean) => ({ kind: "radio", name, option, x: 40, y: 60, width: 14, height: 14, required, hint: "" });
+
+    expect(writer.savedFormFieldsList).toEqual([
+      {
+        "page-1": [
+          { kind: "text", name: "Group 1", x: 40, y: 60, width: 150, height: 21, required: false, fontSize: null, hint: "", multiline: false },
+          radio("Group 1 2", "Yes", true),
+          radio("Group 1 2", "Yes 2", true),
+        ],
+        "page-2": [radio("Group 2", "Radio 3", false)],
       },
     ]);
   });

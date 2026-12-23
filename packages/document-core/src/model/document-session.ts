@@ -11,7 +11,7 @@ import {
   type NewObjectId,
   type PageState,
 } from "./document-state";
-import { uniqueFormFieldNames } from "./form-field-name";
+import { takeUniqueName } from "./form-field-name";
 import { markBounds, markFormFields, markPaint } from "./mark-rule";
 import type { ObjectBounds, ObjectId, PageId, PageInfo, PageObject, TextObject } from "./primitive";
 
@@ -121,15 +121,27 @@ function paintOf(state: DocumentState): PaintByPageId {
 /** The fields the form gets on export, page by page, their names unique across the whole file. */
 function formFieldsOf(state: DocumentState): FormFieldsByPageId {
   const fieldListByPage = state.pageIdList.map((pageId) => [pageId, pageStateOf(state, pageId).markList.flatMap(markFormFields)] as const);
-  const nameList = uniqueFormFieldNames(fieldListByPage.flatMap(([, fieldList]) => fieldList.map((field) => field.name)));
-  let nameIndex = 0;
+  const allFieldList = fieldListByPage.flatMap(([, fieldList]) => fieldList);
+  // A radio group is one field: its buttons take one name, and the group is required when any of them says so.
+  const requiredGroupSet = new Set(allFieldList.flatMap((field) => (field.kind === "radio" && field.required ? [field.name] : [])));
+  const takenNameSet = new Set<string>();
+  const groupNameByName = new Map<string, string>();
+  const takenOptionSetByGroup = new Map<string, Set<string>>();
+
+  const named = (field: FormField): FormField => {
+    if (field.kind !== "radio") return { ...field, name: takeUniqueName(field.name, takenNameSet) };
+
+    const groupName = groupNameByName.get(field.name) ?? takeUniqueName(field.name, takenNameSet);
+    const takenOptionSet = takenOptionSetByGroup.get(groupName) ?? new Set<string>();
+
+    groupNameByName.set(field.name, groupName);
+    takenOptionSetByGroup.set(groupName, takenOptionSet);
+
+    return { ...field, name: groupName, option: takeUniqueName(field.option, takenOptionSet), required: requiredGroupSet.has(field.name) };
+  };
 
   return Object.fromEntries(
-    fieldListByPage.flatMap(([pageId, fieldList]) => {
-      const named = fieldList.map((field): FormField => ({ ...field, name: nameList[nameIndex++] ?? field.name }));
-
-      return named.length === 0 ? [] : [[pageId, named]];
-    }),
+    fieldListByPage.flatMap(([pageId, fieldList]) => (fieldList.length === 0 ? [] : [[pageId, fieldList.map(named)]])),
   );
 }
 

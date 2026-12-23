@@ -4,6 +4,7 @@ import { useReadDocumentSnapshot } from "@/entities/document/ui/use-read-documen
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import { nextOrdinal } from "../model/place-form-field";
+import { nextRadioGroup } from "../model/radio-group";
 
 /**
  * Runs `insert`, which commits a new field on the page, then picks the field, so its bar is at hand. Also gives the
@@ -38,5 +39,11 @@ export function useInsertFormField() {
     [readSnapshot],
   );
 
-  return { insertAndSelect, nextOrdinalOf };
+  const nextRadioGroupOf = useCallback(() => {
+    const snapshot = readSnapshot();
+
+    return nextRadioGroup(snapshot.pageIdList.flatMap((id) => snapshot.pageById[id]?.objectList ?? []));
+  }, [readSnapshot]);
+
+  return { insertAndSelect, nextOrdinalOf, nextRadioGroupOf };
 }

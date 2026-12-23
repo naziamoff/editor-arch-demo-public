@@ -17,6 +17,7 @@ import type { FormFieldPatch } from "../model/form-field-changes";
 import { isDuplicateShortcut } from "../model/is-duplicate-shortcut";
 import { useCopyFormField, usePasteFormField } from "./use-field-clipboard";
 import { useInsertFormField } from "./use-insert-form-field";
+import { useRadioGroupActions } from "./use-radio-group-actions";
 
 /** As the tooltip shows it: ⌘ on Apple keyboards, Ctrl elsewhere. */
 const DUPLICATE_SHORTCUT = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘D" : "Ctrl+D";
@@ -38,6 +39,8 @@ function FormFieldControls({ pageId, field }: { pageId: PageId; field: FormField
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const { insertAndSelect, nextOrdinalOf } = useInsertFormField();
+  // Required of a radio button is its whole group's.
+  const { setRequired } = useRadioGroupActions();
   // Inside the editor, so a paste finds this editor's pages.
   const anchorRef = useRef<HTMLSpanElement>(null);
 
@@ -95,7 +98,7 @@ function FormFieldControls({ pageId, field }: { pageId: PageId; field: FormField
         label={t("required")}
         icon={<AsteriskIcon />}
         isPressed={field.required}
-        onClick={() => patch({ required: !field.required })}
+        onClick={() => setRequired(pageId, field, !field.required)}
       />
       {field.fieldKind === "text" && (
         <NumberField
