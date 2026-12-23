@@ -92,7 +92,7 @@ export function useObjectResize({ pageId, pageObject, isSelected }: ObjectIntera
   return {
     preview: displayFrame === null ? undefined : { pageObject: resizePageObject(pageObject, displayFrame), frame: displayFrame },
     overlay: isSelected
-      ? <ResizeHandles handleList={handleListFor(shownFrame, resizeMode === "keep-ratio")} scale={scale} onHandleMouseDown={onHandleMouseDown} />
+      ? <ResizeHandles handleList={handleListFor({ width: shownFrame.width * scale, height: shownFrame.height * scale }, resizeMode === "keep-ratio")} scale={scale} onHandleMouseDown={onHandleMouseDown} />
       : undefined,
   };
 }

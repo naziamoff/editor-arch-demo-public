@@ -5,6 +5,7 @@ import styles from "./FormFieldGraphic.module.scss";
 
 const KIND_LABEL_KEY: Record<FormFieldKind, MessageKey<"formField">> = {
   text: "kind.text",
+  checkbox: "kind.checkbox",
 };
 
 /** With Auto size the label stays readable in a low field and never outgrows a tall one, in page units. */
@@ -28,10 +29,13 @@ export function FormFieldGraphic({ field }: { field: FormFieldObject }) {
   const fontSize = field.fontSize ?? Math.max(MIN_LABEL_SIZE, Math.min(MAX_LABEL_SIZE, field.height * 0.5));
 
   return (
-    <span className={styles.field} data-field-kind={field.fieldKind}>
-      <span className={styles.label} style={{ fontSize }}>
-        {label}
-      </span>
+    <span className={styles.field} data-field-kind={field.fieldKind} title={field.fieldKind === "checkbox" ? label : undefined}>
+      {/* A checkbox is too small for its name: the panel's list and the tooltip carry it. */}
+      {field.fieldKind !== "checkbox" && (
+        <span className={styles.label} style={{ fontSize }}>
+          {label}
+        </span>
+      )}
       {field.required && (
         <span className={styles.requiredMark} aria-hidden>
           *

@@ -169,7 +169,8 @@
   },
   "formField": {
     "kind": {
-      "text": "Text"
+      "text": "Text",
+      "checkbox": "Checkbox"
     },
     "defaultName": "{kind} {ordinal, number}"
   },
@@ -180,7 +181,8 @@
     "kindListLabel": "Field types",
     "kindCardLabel": "Add a {kind} field",
     "cursorTip": {
-      "text": "Click to add a text field"
+      "text": "Click to add a text field",
+      "checkbox": "Click to add a checkbox"
     },
     "bar": {
       "required": "Required",
@@ -195,7 +197,8 @@
     },
     "settings": {
       "title": {
-        "text": "Text field"
+        "text": "Text field",
+        "checkbox": "Checkbox"
       },
       "back": "All fields",
       "name": "Name",

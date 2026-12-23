@@ -67,6 +67,12 @@ describe("form fields", () => {
     ]);
   });
 
+  it("give a checkbox as a checkbox of the form, without a text size or lines", () => {
+    const checkBox: FormFieldObject = { ...textField, fieldKind: "checkbox", width: 14, height: 14, ordinal: 2, fontSize: 12, multiline: true };
+
+    expect(markFormFields(checkBox)).toEqual([{ kind: "checkbox", name: "Checkbox 2", x: 60, y: 555, width: 14, height: 14, required: true, hint: "" }]);
+  });
+
   it("take the new box whole on resize", () => {
     expect(resizeMark(textField, { position: { x: 10, y: 20 }, width: 100, height: 30 })).toEqual({
       ...textField,

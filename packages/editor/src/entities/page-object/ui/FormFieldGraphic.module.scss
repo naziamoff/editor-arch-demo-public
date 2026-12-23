@@ -22,6 +22,17 @@
   font-weight: 500;
 }
 
+// A box to tick: no room for a name, and the corner star sits outside it.
+.field[data-field-kind="checkbox"] {
+  padding: 0;
+  overflow: visible;
+
+  .requiredMark {
+    top: -4px;
+    right: -6px;
+  }
+}
+
 .label {
   flex: 1;
   min-width: 0;

@@ -6,6 +6,7 @@ import type { FormFieldKind, FormFieldObject } from "./primitive";
  */
 const KIND_NAME: Readonly<Record<FormFieldKind, string>> = {
   text: "Text",
+  checkbox: "Checkbox",
 };
 
 /**

@@ -155,20 +155,22 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
     bounds: (field) => ({ width: field.width, height: field.height }),
     paint: () => [],
     resize: (field, { position, width, height }) => ({ ...field, position, width, height }),
-    formFields: (field) => [
-      {
-        kind: field.fieldKind,
+    formFields: (field) => {
+      const base = {
         name: formFieldName(field),
         x: field.position.x,
         y: field.position.y,
         width: field.width,
         height: field.height,
         required: field.required,
-        fontSize: field.fontSize,
         hint: field.hint,
-        multiline: field.multiline,
-      },
-    ],
+      };
+
+      // A checkbox has no text, so no size or lines for it.
+      return field.fieldKind === "checkbox"
+        ? [{ kind: "checkbox", ...base }]
+        : [{ kind: "text", ...base, fontSize: field.fontSize, multiline: field.multiline }];
+    },
   },
 };
 
