@@ -1,4 +1,4 @@
-import type { DocumentWriter, PageText, PaintByPageId } from "@editor/engine-contract/document-writer";
+import type { DocumentWriter, FormFieldsByPageId, PageText, PaintByPageId } from "@editor/engine-contract/document-writer";
 import type { PageId } from "@editor/engine-contract/page";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 
@@ -14,12 +14,15 @@ export interface FakeWriter extends DocumentWriter {
   renderedPageIdList: PageId[];
   /** What each `save` was asked to paint, in call order. */
   savedPaintList: PaintByPageId[];
+  /** The form fields each `save` was asked to add, in call order. */
+  savedFormFieldsList: FormFieldsByPageId[];
 }
 
 export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter {
   const renderedTextByPageId = new Map<PageId, readonly PageText[]>();
   const renderedPageIdList: PageId[] = [];
   const savedPaintList: PaintByPageId[] = [];
+  const savedFormFieldsList: FormFieldsByPageId[] = [];
   // Mirrors the real writer: a new array each time a page is rewritten, the same one otherwise.
   let bytes = new Uint8Array();
 
@@ -27,6 +30,7 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
     renderedTextByPageId,
     renderedPageIdList,
     savedPaintList,
+    savedFormFieldsList,
     getBytes: () => bytes,
     renderPageText: async (pageId, textList) => {
       if (refuse?.(pageId, textList) === true) {
@@ -43,8 +47,9 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
       width: text.length * fontSize * 0.55,
       height: Math.max(1, Math.round(fontSize * 1.2)),
     }),
-    save: async (paint) => {
+    save: async (paint, formFields) => {
       savedPaintList.push(paint);
+      savedFormFieldsList.push(formFields);
 
       return new Uint8Array();
     },

@@ -1,5 +1,6 @@
 import type { PageObject } from "@editor/document/model/primitive";
 import { InkGraphic } from "./InkGraphic";
+import { FormFieldGraphic, FormFieldThumbnail } from "./FormFieldGraphic";
 import type { PageObjectTypeEntry, PageObjectTypeRegistry } from "./page-object-type";
 import { ShapeGraphic } from "./ShapeGraphic";
 import { SignatureGraphic } from "@/shared/ui/SignatureGraphic";
@@ -86,6 +87,16 @@ const PAGE_OBJECT_TYPE_REGISTRY: PageObjectTypeRegistry = {
     initialBounds: (signature) => ({ width: signature.width, height: signature.height }),
     resizeMode: "keep-ratio",
     rotatable: true,
+  },
+  // A field lies along the page's lines, so it is never turned; its box is where the reader writes.
+  "form-field": {
+    layer: MARK_LAYER,
+    boxClassName: styles.formFieldBox,
+    renderOnPage: (field) => <FormFieldGraphic field={field} />,
+    renderOnThumbnail: (field) => <FormFieldThumbnail field={field} />,
+    initialBounds: (field) => ({ width: field.width, height: field.height }),
+    resizeMode: "free",
+    rotatable: false,
   },
 };
 

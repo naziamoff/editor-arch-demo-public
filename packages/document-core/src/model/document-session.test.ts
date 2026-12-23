@@ -18,6 +18,14 @@ function insertHighlight(pageId: string): DocumentPrimitive {
   };
 }
 
+function insertTextField(pageId: string, ordinal: number, name = ""): DocumentPrimitive {
+  return {
+    kind: "insert-mark-object",
+    pageId,
+    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false },
+  };
+}
+
 function openSession(
   textByPage?: string[][],
   writerOptions?: FakeWriterOptions,
@@ -172,6 +180,28 @@ describe("what the writer is asked", () => {
     expect(writer.savedPaintList).toEqual([
       { "page-2": [{ kind: "fill-rect", x: 0, y: 0, width: 10, height: 10, color: { r: 1, g: 1, b: 0 }, opacity: 0.45 }] },
       {},
+    ]);
+  });
+
+  it("hands the writer the form fields on export, painted by nobody and named once across the file", async () => {
+    const { session, writer } = openSession();
+
+    await session.submitChange(applyList, [
+      insertTextField("page-1", 1, "Company"),
+      insertTextField("page-1", 2),
+      insertTextField("page-3", 3, "Company"),
+    ]);
+    await session.exportBytes();
+
+    expect(writer.savedPaintList).toEqual([{ "page-1": [], "page-3": [] }]);
+    expect(writer.savedFormFieldsList).toEqual([
+      {
+        "page-1": [
+          { kind: "text", name: "Company", x: 40, y: 60, width: 150, height: 21, required: false },
+          { kind: "text", name: "Text 2", x: 40, y: 60, width: 150, height: 21, required: false },
+        ],
+        "page-3": [{ kind: "text", name: "Company 2", x: 40, y: 60, width: 150, height: 21, required: false }],
+      },
     ]);
   });
 });

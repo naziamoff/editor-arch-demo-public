@@ -1,0 +1,60 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { PDFDocument, PDFTextField } from "pdf-lib";
+import { describe, expect, it } from "vitest";
+import type { TextFormField } from "@editor/engine-contract/document-writer";
+import { openPdflibWriter } from "./create-pdflib-writer";
+
+const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
+
+const companyField: TextFormField = { kind: "text", name: "Company", x: 60, y: 555, width: 228, height: 21, required: true };
+
+function loadSampleBytes(): Uint8Array {
+  return new Uint8Array(readFileSync(SAMPLE_PDF_PATH));
+}
+
+async function readForm(bytes: Uint8Array) {
+  const document = await PDFDocument.load(bytes);
+
+  return { document, form: document.getForm() };
+}
+
+describe("form fields on export", () => {
+  it("become fields of the file's own form, in their box on their page", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    const { document, form } = await readForm(await writer.save({}, { "page-1": [companyField] }));
+    const field = form.getField("Company");
+    const [widget] = field.acroField.getWidgets();
+    const page = document.getPages()[0];
+
+    expect(field).toBeInstanceOf(PDFTextField);
+    expect(field.isRequired()).toBe(true);
+    expect(page?.node.Annots()?.size()).toBeGreaterThan(0);
+
+    const crop = page?.getCropBox() ?? { x: 0, y: 0, width: 0, height: 0 };
+
+    // View space has y down from the top; the PDF's user space has it up from the bottom.
+    expect(widget?.getRectangle()).toEqual({ x: crop.x + 60, y: crop.y + crop.height - 555 - 21, width: 228, height: 21 });
+  });
+
+  it("leave the live document without a form, so the next export starts clean", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+
+    await writer.save({}, { "page-1": [companyField] });
+
+    const { form } = await readForm(await writer.save({}, {}));
+
+    expect(form.getFields()).toEqual([]);
+  });
+
+  it("never take the name of a field the file already has", async () => {
+    const withForm = await PDFDocument.load(loadSampleBytes());
+
+    withForm.getForm().createTextField("Company").addToPage(withForm.getPages()[0]!, { x: 10, y: 10, width: 50, height: 20 });
+
+    const writer = await openPdflibWriter({ bytes: await withForm.save() });
+    const { form } = await readForm(await writer.save({}, { "page-1": [companyField] }));
+
+    expect(form.getFields().map((field) => field.getName()).sort()).toEqual(["Company", "Company 2"]);
+  });
+});

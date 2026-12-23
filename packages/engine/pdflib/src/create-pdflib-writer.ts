@@ -18,6 +18,8 @@ import {
 } from "pdf-lib";
 import type {
   DocumentWriter,
+  FormField,
+  FormFieldsByPageId,
   PageText,
   PaintByPageId,
   PaintCommand,
@@ -666,13 +668,55 @@ function paintUnturned(exportPage: PdfLibPage, view: ViewBox, command: PaintComm
   if (roundJoin) exportPage.pushOperators(popGraphicsState());
 }
 
+/** The edge of an added field: thin and grey, so a printed form shows where to write without a heavy frame. */
+const FORM_FIELD_BORDER = { color: rgb(0.62, 0.63, 0.67), width: 0.75 };
+
 /**
- * Builds the export from a throwaway copy of the current bytes, with the paint the core asked for on top. The live
- * document and page content stay untouched, so export can repeat and undo/redo keep working after it.
+ * A name the form does not have yet: the file may come with fields of its own, and a second field of one name would
+ * be the same field, filled in together. The core already made the added names unique among themselves.
  */
-async function bakeExportBytes(state: WriterState, paint: PaintByPageId): Promise<Uint8Array> {
+function freeFieldName(name: string, takenSet: Set<string>): string {
+  let free = name;
+
+  for (let suffix = 2; takenSet.has(free); suffix += 1) free = `${name} ${suffix}`;
+
+  takenSet.add(free);
+
+  return free;
+}
+
+/** Adds one field to the export copy's form, with its widget on the page. The field's box is in view space. */
+function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: ViewBox, field: FormField, takenSet: Set<string>): void {
+  const textField = exportDoc.getForm().createTextField(freeFieldName(field.name, takenSet));
+
+  if (field.required) textField.enableRequired();
+
+  // pdf-lib centres the frame's line on the rectangle's edge: half a line in, so the widget fills the box exactly.
+  const halfLine = FORM_FIELD_BORDER.width / 2;
+
+  textField.addToPage(exportPage, {
+    x: view.x + field.x + halfLine,
+    y: view.y + view.height - field.y - field.height + halfLine,
+    width: field.width - 2 * halfLine,
+    height: field.height - 2 * halfLine,
+    borderColor: FORM_FIELD_BORDER.color,
+    borderWidth: FORM_FIELD_BORDER.width,
+    // No fill: the page under the field stays visible, as it is in the editor.
+    backgroundColor: undefined,
+  });
+}
+
+/**
+ * Builds the export from a throwaway copy of the current bytes, with the paint and the form fields the core asked
+ * for on top. The live document and page content stay untouched, so export can repeat and undo/redo keep working
+ * after it.
+ */
+async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFields: FormFieldsByPageId): Promise<Uint8Array> {
   const exportDoc = await PDFDocument.load(state.currentBytes);
   const exportPageList = exportDoc.getPages();
+  const hasFormFields = Object.values(formFields).some((fieldList) => fieldList.length > 0);
+  // Read only when there are fields to add: getForm() gives a file without a form an empty one.
+  const takenNameSet = new Set(hasFormFields ? exportDoc.getForm().getFields().map((field) => field.getName()) : []);
 
   for (const [pageIndex, page] of state.pageByIndex.entries()) {
     const exportPage = exportPageList[pageIndex];
@@ -684,6 +728,9 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId): Promis
     for (const command of paint[page.pageId] ?? []) {
       paintCommand(exportPage, page.view, command);
     }
+    for (const field of formFields[page.pageId] ?? []) {
+      addFormField(exportDoc, exportPage, page.view, field, takenNameSet);
+    }
   }
 
   return copyBytes(await exportDoc.save());
@@ -694,7 +741,7 @@ function createWriter(state: WriterState): DocumentWriter {
     getBytes: () => state.currentBytes,
     renderPageText: (pageId, textList) => renderPageText(state, pageId, textList),
     measureText: (pageId, text) => textBounds(toEntry(pageOf(state, pageId), text), overlayWidthOf(state)),
-    save: (paint) => bakeExportBytes(state, paint),
+    save: (paint, formFields) => bakeExportBytes(state, paint, formFields),
     close: () => undefined,
   };
 }

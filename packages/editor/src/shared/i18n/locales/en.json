@@ -160,5 +160,11 @@
     "allPages": "On every page",
     "dialogTitle": "Your initials",
     "typePlaceholder": "AB"
+  },
+  "formField": {
+    "kind": {
+      "text": "Text"
+    },
+    "defaultName": "{kind} {ordinal, number}"
   }
 }

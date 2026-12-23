@@ -2,7 +2,8 @@ import { inkAppearance, inkBounds, inkPathData } from "@editor/geometry/ink-path
 import { isClosedShape, shapeBounds, shapePathData } from "@editor/geometry/shape-path";
 import { boxCenter, normalizeDegrees } from "@editor/geometry/rotation";
 import { signaturePathSet } from "@editor/geometry/signature-path";
-import type { PaintCommand, Rgb } from "@editor/engine-contract/document-writer";
+import type { FormField, PaintCommand, Rgb } from "@editor/engine-contract/document-writer";
+import { formFieldName } from "./form-field-name";
 import type { MarkObject, MarkType, ObjectBounds, ObjectFrame, PageObjectOfType, Point } from "./primitive";
 
 /** How a highlight shows through: the text under it stays readable. */
@@ -13,6 +14,8 @@ interface MarkRule<M extends MarkObject> {
   bounds(mark: M): ObjectBounds;
   /** What the writer paints for the mark on export, so the file shows it as the editor does. */
   paint(mark: M): PaintCommand[];
+  /** The fields the mark adds to the file's form on export; only a form field adds any. */
+  formFields(mark: M): FormField[];
   /** The mark fitted into a new box: its corner moved there, what it draws scaled to the box's size. */
   resize(mark: M, frame: ObjectFrame): M;
 }
@@ -52,6 +55,9 @@ export function toRgb(cssColor: string): Rgb {
   return { r: 1, g: 1, b: 0 };
 }
 
+/** Marks other than form fields add nothing to the file's form. */
+const NO_FORM_FIELDS = (): FormField[] => [];
+
 /** One rule per mark type: a new type without one fails to compile. Nothing outside the core knows mark types. */
 const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T>> } = {
   highlight: {
@@ -68,6 +74,7 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
       },
     ],
     resize: (highlight, { position, width, height }) => ({ ...highlight, position, width, height }),
+    formFields: NO_FORM_FIELDS,
   },
   // The same path as on screen, round caps, the fill only inside a closed shape.
   shape: {
@@ -87,6 +94,7 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
 
       return { ...shape, position: frame.position, start, end };
     },
+    formFields: NO_FORM_FIELDS,
   },
   // The same smoothed path as on screen, round caps and joins, the brush's look.
   ink: {
@@ -106,6 +114,7 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
     },
     // The stroke's points scale with the box; its thickness stays, as a pen's would.
     resize: (ink, frame) => ({ ...ink, position: frame.position, pointList: scalePointList(ink.pointList, inkBounds(ink.pointList), frame) }),
+    formFields: NO_FORM_FIELDS,
   },
   // The same vectors as on screen, fitted into the box: traced outlines filled, hand-drawn lines stroked. An outline
   // is given a stroke of width 0 in its own colour, so it paints as a fill whether or not the writer strokes it.
@@ -139,6 +148,24 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
     },
     // The drawing already scales into its box with its proportions kept; the handles keep the box's too.
     resize: (signature, { position, width, height }) => ({ ...signature, position, width, height }),
+    formFields: NO_FORM_FIELDS,
+  },
+  // Nothing is painted: the field's own widget shows it, as the viewer draws it.
+  "form-field": {
+    bounds: (field) => ({ width: field.width, height: field.height }),
+    paint: () => [],
+    resize: (field, { position, width, height }) => ({ ...field, position, width, height }),
+    formFields: (field) => [
+      {
+        kind: field.fieldKind,
+        name: formFieldName(field),
+        x: field.position.x,
+        y: field.position.y,
+        width: field.width,
+        height: field.height,
+        required: field.required,
+      },
+    ],
   },
 };
 
@@ -161,6 +188,14 @@ export function rotateMark<M extends MarkObject>(mark: M, rotation: number): M {
   const angle = normalizeDegrees(Math.round(rotation * 100) / 100);
 
   return (angle === 0 ? unturned : { ...unturned, rotation: angle }) as M;
+}
+
+/**
+ * The fields the mark adds to the file's form. Two fields of the file may end up with the same name here; the
+ * session makes the names unique across the document (`uniqueFormFieldNames`).
+ */
+export function markFormFields(mark: MarkObject): FormField[] {
+  return ruleOf(mark).formFields(mark);
 }
 
 /** What the writer paints for the mark; a turned mark's commands carry its turn about its box's centre. */

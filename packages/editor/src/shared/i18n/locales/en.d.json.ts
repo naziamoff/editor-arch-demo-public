@@ -162,6 +162,12 @@ declare const messages: {
     "dialogTitle": "Your initials";
     "typePlaceholder": "AB";
   };
+  "formField": {
+    "kind": {
+      "text": "Text";
+    };
+    "defaultName": "{kind} {ordinal, number}";
+  };
 };
 
 export default messages;

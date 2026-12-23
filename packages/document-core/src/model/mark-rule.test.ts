@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { markBounds, markPaint, resizeMark, rotateMark, toRgb } from "./mark-rule";
-import type { InkObject, ShapeObject, SignatureObject } from "./primitive";
+import { markBounds, markFormFields, markPaint, resizeMark, rotateMark, toRgb } from "./mark-rule";
+import type { FormFieldObject, InkObject, ShapeObject, SignatureObject } from "./primitive";
 
 const blueBox: ShapeObject = {
   id: "shape-1",
@@ -42,6 +42,41 @@ const signature: SignatureObject = {
     outlineList: [[{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 20 }, { x: 0, y: 20 }]],
   },
 };
+
+const textField: FormFieldObject = {
+  id: "form-field-1",
+  type: "form-field",
+  fieldKind: "text",
+  position: { x: 60, y: 555 },
+  width: 228,
+  height: 21,
+  ordinal: 3,
+  name: "",
+  required: true,
+};
+
+describe("form fields", () => {
+  it("paint nothing and give the form one field in their box", () => {
+    expect(markBounds(textField)).toEqual({ width: 228, height: 21 });
+    expect(markPaint(textField)).toEqual([]);
+    expect(markFormFields(textField)).toEqual([
+      { kind: "text", name: "Text 3", x: 60, y: 555, width: 228, height: 21, required: true },
+    ]);
+  });
+
+  it("take the new box whole on resize", () => {
+    expect(resizeMark(textField, { position: { x: 10, y: 20 }, width: 100, height: 30 })).toEqual({
+      ...textField,
+      position: { x: 10, y: 20 },
+      width: 100,
+      height: 30,
+    });
+  });
+
+  it("are the only marks that add to the form", () => {
+    expect([blueBox, greenInk, signature].flatMap(markFormFields)).toEqual([]);
+  });
+});
 
 describe("toRgb", () => {
   it("reads hex and rgb() colours, and falls back to yellow", () => {

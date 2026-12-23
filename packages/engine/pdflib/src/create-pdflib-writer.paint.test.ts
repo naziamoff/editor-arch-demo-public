@@ -54,7 +54,7 @@ async function firstPageContent(bytes: Uint8Array): Promise<string> {
 async function exportWith(commandList: PaintCommand[]): Promise<string> {
   const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
 
-  return firstPageContent(await writer.save({ "page-1": commandList }));
+  return firstPageContent(await writer.save({ "page-1": commandList }, {}));
 }
 
 describe("paint on export", () => {
@@ -63,10 +63,10 @@ describe("paint on export", () => {
     const bytesBefore = writer.getBytes();
     const paint = { "page-1": [yellowRect] };
 
-    expect((await firstPageContent(await writer.save(paint))).split(YELLOW_FILL).length - 1).toBe(1);
-    expect((await firstPageContent(await writer.save(paint))).split(YELLOW_FILL).length - 1).toBe(1);
+    expect((await firstPageContent(await writer.save(paint, {}))).split(YELLOW_FILL).length - 1).toBe(1);
+    expect((await firstPageContent(await writer.save(paint, {}))).split(YELLOW_FILL).length - 1).toBe(1);
     expect(writer.getBytes()).toBe(bytesBefore);
-    expect(await firstPageContent(await writer.save({}))).not.toContain(YELLOW_FILL);
+    expect(await firstPageContent(await writer.save({}, {}))).not.toContain(YELLOW_FILL);
   });
 
   it("strokes a path only, with no fill, when it has none", async () => {
@@ -119,6 +119,6 @@ describe("paint on export", () => {
 
     await writer.renderPageText("page-1", [{ sourceIndex: 0, text: "Hi", fontSize: 20, position: { x: 40, y: 40 } }]);
 
-    expect(await firstPageContent(await writer.save({ "page-1": [yellowRect] }))).toContain(YELLOW_FILL);
+    expect(await firstPageContent(await writer.save({ "page-1": [yellowRect] }, {}))).toContain(YELLOW_FILL);
   });
 });

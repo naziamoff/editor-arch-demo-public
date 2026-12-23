@@ -160,5 +160,11 @@
     "allPages": "На всіх сторінках",
     "dialogTitle": "Ваші ініціали",
     "typePlaceholder": "АБ"
+  },
+  "formField": {
+    "kind": {
+      "text": "Текст"
+    },
+    "defaultName": "{kind} {ordinal, number}"
   }
 }
