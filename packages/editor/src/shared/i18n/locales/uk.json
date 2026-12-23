@@ -253,6 +253,10 @@
     "show": "Показати",
     "choose": "Виберіть",
     "signHere": "Підпишіть тут",
-    "dateError": "Запишіть як {format}"
+    "dateError": "Запишіть як {format}",
+    "openCalendar": "Відкрити календар",
+    "calendar": "Календар",
+    "previousMonth": "Попередній місяць",
+    "nextMonth": "Наступний місяць"
   }
 }

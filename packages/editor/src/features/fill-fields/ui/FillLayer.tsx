@@ -1,20 +1,16 @@
 import { SignatureIcon } from "@phosphor-icons/react";
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type SyntheticEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { useTranslations } from "use-intl";
-import { useFormFieldLabel } from "@/entities/page-object/ui/FormFieldGraphic";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
-import { DEFAULT_DATE_FORMAT, formatDate, parseDate } from "@/shared/lib/date-format";
-import { stopIndexOf, type FillStop, type PlacedField } from "../model/fill-stops";
+import { stopIndexOf } from "../model/fill-stops";
+import { DateControl } from "./DateControl";
+import { keepFromPage, useControlProps, useDraft, useStepKeys, type FieldControlProps } from "./field-control";
 import { FILL_FIELDS_TOOL_ID } from "./fill-fields-tool-id";
 import { useFillActions } from "./use-fill-actions";
 import { useFillState, useFillStore } from "./use-fill-store";
 import { useFillStops } from "./use-fill-stops";
 import styles from "./FillLayer.module.scss";
-
-/** With Auto size the text stays readable in a low field and never outgrows a tall one, in page units. */
-const MIN_AUTO_SIZE = 6;
-const MAX_AUTO_SIZE = 12;
 
 /** Closer than this to the scroll area's top or bottom, in pixels, and the field counts as out of view. */
 const EDGE_MARGIN_PX = 80;
@@ -34,9 +30,6 @@ function bringIntoView(element: HTMLElement): void {
 
   element.scrollIntoView({ block: "center", inline: "nearest", behavior: isReducedMotion ? "auto" : "smooth" });
 }
-
-/** The page under the controls must not see their pointer: it would select the field or start a drag. */
-const keepFromPage = (event: SyntheticEvent) => event.stopPropagation();
 
 /** While Fill in is active: a control over each field of the page, where the reader fills it in. */
 export function FillLayer({ pageId }: PageLayerProps) {
@@ -74,51 +67,6 @@ function FillControls({ pageId }: { pageId: string }) {
   );
 }
 
-interface FieldControlProps {
-  placed: PlacedField;
-  stop: FillStop;
-  isCurrent: boolean;
-}
-
-/** What every control shares: its box on the page, the text size, and the marks for the current and required field. */
-function useControlProps({ placed, isCurrent }: FieldControlProps) {
-  const { field } = placed;
-  const store = useFillStore();
-  const label = useFormFieldLabel(field);
-  const fontSize = field.fontSize ?? Math.max(MIN_AUTO_SIZE, Math.min(MAX_AUTO_SIZE, field.height * 0.5));
-  const style: CSSProperties = { left: field.position.x, top: field.position.y, width: field.width, height: field.height, fontSize };
-
-  return {
-    "className": styles.control,
-    style,
-    "data-fill-field": field.id,
-    "data-field-kind": field.fieldKind,
-    "data-current": isCurrent,
-    "data-required": field.required,
-    "aria-label": label,
-    "aria-required": field.required,
-    "onMouseDown": keepFromPage,
-    "onPointerDown": keepFromPage,
-    "onClick": keepFromPage,
-    "onFocus": () => store.getState().setCurrent(field.id),
-  };
-}
-
-/**
- * Tab and Shift+Tab go to the next stop and back, in reading order rather than the page's; `leave` keeps what was
- * typed first and says whether the caret may go.
- */
-function useStepKeys(leave: () => boolean = () => true) {
-  const { step } = useFillActions();
-
-  return (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "Tab") return;
-
-    event.preventDefault();
-    if (leave()) step(event.shiftKey ? -1 : 1);
-  };
-}
-
 function FieldControl(props: FieldControlProps) {
   switch (props.placed.field.fieldKind) {
     case "text":
@@ -134,33 +82,6 @@ function FieldControl(props: FieldControlProps) {
     case "signature":
       return <SignatureControl {...props} />;
   }
-}
-
-/**
- * What is typed, before it reaches the document: kept when the caret leaves, as one undo step. Read through a ref, so
- * Tab and the blur that follows it keep it once.
- */
-function useDraft() {
-  const [draft, setDraftState] = useState<string | null>(null);
-  const draftRef = useRef<string | null>(null);
-
-  const setDraft = (next: string | null) => {
-    draftRef.current = next;
-    setDraftState(next);
-  };
-
-  return {
-    draft,
-    setDraft,
-    /** The draft, now no longer one; null when nothing was typed. */
-    take: () => {
-      const taken = draftRef.current;
-
-      setDraft(null);
-
-      return taken;
-    },
-  };
 }
 
 function TextControl(props: FieldControlProps) {
@@ -206,81 +127,6 @@ function TextControl(props: FieldControlProps) {
         } else stepKeys(event);
       }}
     />
-  );
-}
-
-/** A day typed in any way the format reads, written back in the format; what is not a day stays, marked, until fixed. */
-function DateControl(props: FieldControlProps) {
-  const t = useTranslations("fillFields");
-  const { placed } = props;
-  const { field } = placed;
-  const format = field.dateFormat ?? DEFAULT_DATE_FORMAT;
-  const controlProps = useControlProps(props);
-  const { fill, step } = useFillActions();
-  const { draft, setDraft, take } = useDraft();
-  const [isInvalid, setIsInvalid] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const keep = () => {
-    const taken = take();
-
-    if (taken === null) return true;
-
-    const typed = taken.trim();
-    const day = typed === "" ? null : parseDate(typed, format);
-
-    if (typed !== "" && day === null) {
-      // Kept as typed, so it can be fixed.
-      setDraft(taken);
-      setIsInvalid(true);
-
-      return false;
-    }
-
-    const value = day === null ? "" : formatDate(day, format);
-
-    setIsInvalid(false);
-    if (value !== field.value) fill(placed, { value });
-
-    return true;
-  };
-  const stepKeys = useStepKeys(() => {
-    const isKept = keep();
-
-    if (!isKept) inputRef.current?.select();
-
-    return isKept;
-  });
-
-  return (
-    <span className={styles.dateWrap} style={controlProps.style} data-invalid={isInvalid}>
-      <input
-        {...controlProps}
-        ref={inputRef}
-        className={styles.dateInput}
-        style={{ fontSize: controlProps.style.fontSize }}
-        type="text"
-        value={draft ?? field.value}
-        placeholder={field.hint === "" ? format : field.hint}
-        spellCheck={false}
-        autoComplete="off"
-        aria-invalid={isInvalid}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={keep}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            if (keep()) step(1);
-            else inputRef.current?.select();
-          } else stepKeys(event);
-        }}
-      />
-      {isInvalid && (
-        <em className={styles.error} role="alert">
-          {t("dateError", { format })}
-        </em>
-      )}
-    </span>
   );
 }
 
