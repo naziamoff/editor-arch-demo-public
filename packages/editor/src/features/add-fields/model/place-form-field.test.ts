@@ -21,6 +21,9 @@ describe("placeFormField", () => {
       radioGroup: null,
       optionList: [],
       dateFormat: null,
+      value: "",
+      checked: false,
+      signature: null,
     });
   });
 
@@ -53,6 +56,9 @@ describe("nextOrdinal", () => {
     radioGroup: null,
     optionList: [],
     dateFormat: null,
+    value: "",
+    checked: false,
+    signature: null,
   });
 
   it("is one past the highest number of its kind, so a deleted field's number is not given again while a later one stands", () => {

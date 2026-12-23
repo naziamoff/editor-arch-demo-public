@@ -98,11 +98,14 @@ export interface TextFormField extends FormFieldBase {
   fontSize: number | null;
   /** The text may run over several lines. */
   multiline: boolean;
+  /** What is filled in; empty for nothing. */
+  value: string;
 }
 
 /** A box the reader ticks or leaves empty. */
 export interface CheckBoxFormField extends FormFieldBase {
   kind: "checkbox";
+  checked: boolean;
 }
 
 /**
@@ -113,6 +116,8 @@ export interface RadioButtonFormField extends FormFieldBase {
   kind: "radio";
   /** What picking this button puts in the field: unique in its group. */
   option: string;
+  /** This button is the one picked in its group. */
+  checked: boolean;
 }
 
 /** A list the reader picks one option from. */
@@ -122,6 +127,8 @@ export interface DropdownFormField extends FormFieldBase {
   fontSize: number | null;
   /** The options in order: none empty, none twice. */
   optionList: readonly string[];
+  /** The picked option, one of `optionList`; empty for none. */
+  value: string;
 }
 
 /**
@@ -136,6 +143,8 @@ export interface DateFormField extends FormFieldBase {
   /** Size of the text, in points; null lets the viewer fit it to the box. */
   fontSize: number | null;
   dateFormat: DateFormat;
+  /** The date filled in, written in `dateFormat`; empty for none. */
+  value: string;
 }
 
 /** A place to sign: a viewer with signing lets the reader put a digital signature in it. */

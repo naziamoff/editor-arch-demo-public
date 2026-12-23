@@ -84,5 +84,9 @@ export function pastedFormField(field: FormFieldObject, position: Point, allObje
     radioGroup: field.radioGroup,
     optionList: field.optionList,
     dateFormat: field.dateFormat,
+    // A copy is a new place to fill in.
+    value: "",
+    checked: false,
+    signature: null,
   };
 }

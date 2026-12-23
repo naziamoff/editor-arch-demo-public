@@ -1,0 +1,124 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
+// Over the page, letting the pointer through but for the fields.
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// Where the reader fills in: the field's own tint and edge, in its box, so the page reads as a form.
+@mixin field-box {
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  outline: none;
+  background: color-mix(in oklab, tokens.$editor-selection-color 6%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, tokens.$editor-selection-color 45%, transparent);
+  color: tokens.$editor-paper-text-color;
+  font-family: tokens.$editor-ui-font;
+  pointer-events: auto;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px tokens.$editor-selection-color;
+  }
+
+  &:focus-visible,
+  &:focus {
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 1px tokens.$editor-selection-color,
+      0 0 0 2px color-mix(in oklab, tokens.$editor-selection-color 30%, transparent);
+  }
+
+  &::placeholder {
+    color: color-mix(in oklab, tokens.$editor-paper-text-color 40%, transparent);
+  }
+}
+
+.control {
+  @include field-box;
+
+  position: absolute;
+  padding: 0 4px;
+
+  // The stop the bar names, when the caret is elsewhere: the panel's buttons, say.
+  &[data-current="true"] {
+    box-shadow: inset 0 0 0 1px tokens.$editor-selection-color;
+  }
+}
+
+textarea.control {
+  padding: 2px 4px;
+  resize: none;
+  line-height: 1.25;
+}
+
+select.control {
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+// A box to tick or a button to pick: what it shows is drawn by the field under it, so it only takes the pointer.
+.control[data-field-kind="checkbox"],
+.control[data-field-kind="radio"] {
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.control[data-field-kind="radio"] {
+  border-radius: 50%;
+}
+
+.control[data-field-kind="signature"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: tokens.$editor-selection-color;
+  font-weight: 600;
+  cursor: pointer;
+
+  // A signed field shows its signature, drawn by the field under it.
+  &[data-signed="true"] {
+    background: transparent;
+  }
+}
+
+.signIcon {
+  flex: none;
+  width: min(18px, 60%);
+  height: min(18px, 60%);
+}
+
+.dateWrap {
+  position: absolute;
+  pointer-events: none;
+}
+
+.dateInput {
+  @include field-box;
+
+  width: 100%;
+  height: 100%;
+  padding: 0 4px;
+
+  .dateWrap[data-invalid="true"] & {
+    box-shadow: inset 0 0 0 1px tokens.$editor-danger-color;
+  }
+}
+
+// Under the field, at a size that reads whatever the zoom.
+.error {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: tokens.$editor-danger-color;
+  color: #fff;
+  font-size: 8px;
+  font-style: normal;
+  white-space: nowrap;
+}

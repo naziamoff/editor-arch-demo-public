@@ -828,6 +828,7 @@ function addFormField(
     }
 
     radioGroup.addOptionToPage(field.option, exportPage, widgetOptions(view, field));
+    if (field.checked) radioGroup.select(field.option);
 
     return null;
   }
@@ -839,6 +840,7 @@ function addFormField(
 
     setCommonFlags(checkBox, field);
     checkBox.addToPage(exportPage, widgetOptions(view, field));
+    if (field.checked) checkBox.check();
 
     return null;
   }
@@ -855,6 +857,7 @@ function addFormField(
     setCommonFlags(dropdown, field);
     dropdown.setOptions([...field.optionList]);
     dropdown.addToPage(exportPage, widgetOptions(view, field));
+    if (field.value !== "") dropdown.select(field.value);
 
     if (field.fontSize === null) return dropdown;
 
@@ -869,6 +872,7 @@ function addFormField(
   if (field.kind === "text" && field.multiline) textField.enableMultiline();
   if (field.kind === "date") makeDateField(textField, field.dateFormat);
   textField.addToPage(exportPage, widgetOptions(view, field));
+  if (field.value !== "") textField.setText(field.value);
 
   if (field.fontSize === null) return textField;
 

@@ -20,6 +20,9 @@ const radio = (id: string, x: number, y: number, radioGroup = 1): RadioButton =>
   radioGroup,
   optionList: [],
   dateFormat: null,
+  value: "",
+  checked: false,
+  signature: null,
 });
 
 describe("groups", () => {

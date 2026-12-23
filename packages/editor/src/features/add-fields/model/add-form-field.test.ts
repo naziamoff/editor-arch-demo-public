@@ -17,6 +17,9 @@ const field = {
   radioGroup: null,
   optionList: [],
   dateFormat: null,
+  value: "",
+  checked: false,
+  signature: null,
 };
 
 it("inserts the field as one mark", () => {

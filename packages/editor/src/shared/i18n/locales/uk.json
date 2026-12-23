@@ -238,5 +238,21 @@
   },
   "toolPanel": {
     "close": "Закрити"
+  },
+  "fillFields": {
+    "toolLabel": "Заповнити",
+    "toolDescription": "Заповнити форму поле за полем",
+    "previous": "Попереднє поле",
+    "next": "Наступне поле",
+    "position": "{number, number} з {total, number}",
+    "groupName": "Група {number, number}",
+    "clearAll": "Очистити все",
+    "finish": "Готово",
+    "noFields": "Полів для заповнення ще немає. Поставте їх на сторінку інструментом «Додати поля».",
+    "requiredLeft": "{count, plural, one {# обов'язкове поле ще порожнє} few {# обов'язкові поля ще порожні} many {# обов'язкових полів ще порожні} other {# обов'язкового поля ще порожні}}",
+    "show": "Показати",
+    "choose": "Виберіть",
+    "signHere": "Підпишіть тут",
+    "dateError": "Запишіть як {format}"
   }
 }

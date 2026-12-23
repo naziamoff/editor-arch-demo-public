@@ -38,6 +38,38 @@
   border-radius: 50%;
 }
 
+// Filled in: the text reads as the page's, no longer as the field's name.
+.field[data-filled="true"] {
+  color: tokens.$editor-paper-text-color;
+  font-weight: 400;
+}
+
+.label[data-multiline="true"] {
+  align-self: stretch;
+  padding-top: 2px;
+  white-space: pre-wrap;
+  text-overflow: clip;
+}
+
+.tick {
+  width: 85%;
+  height: 85%;
+  margin: auto;
+}
+
+.dot {
+  width: 50%;
+  height: 50%;
+  margin: auto;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.signature {
+  position: absolute;
+  inset: 0;
+}
+
 .label {
   flex: 1;
   min-width: 0;

@@ -18,6 +18,9 @@ const field = (id: string): FormFieldObject => ({
   radioGroup: null,
   optionList: [],
   dateFormat: null,
+  value: "",
+  checked: false,
+  signature: null,
 });
 
 const highlight: PageObject = { id: "h", type: "highlight", position: { x: 0, y: 0 }, width: 1, height: 1, color: "#ff0" };

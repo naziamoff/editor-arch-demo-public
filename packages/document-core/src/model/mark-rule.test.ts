@@ -59,6 +59,9 @@ const textField: FormFieldObject = {
   radioGroup: null,
   optionList: [],
   dateFormat: null,
+  value: "",
+  checked: false,
+  signature: null,
 };
 
 describe("form fields", () => {
@@ -66,14 +69,14 @@ describe("form fields", () => {
     expect(markBounds(textField)).toEqual({ width: 228, height: 21 });
     expect(markPaint(textField)).toEqual([]);
     expect(markFormFields(textField)).toEqual([
-      { kind: "text", name: "Text 3", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: null, hint: "", multiline: false },
+      { kind: "text", name: "Text 3", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: null, hint: "", multiline: false, value: "" },
     ]);
   });
 
   it("give a checkbox as a checkbox of the form, without a text size or lines", () => {
     const checkBox: FormFieldObject = { ...textField, fieldKind: "checkbox", width: 14, height: 14, ordinal: 2, fontSize: 12, multiline: true };
 
-    expect(markFormFields(checkBox)).toEqual([{ kind: "checkbox", name: "Checkbox 2", x: 60, y: 555, width: 14, height: 14, required: true, hint: "" }]);
+    expect(markFormFields(checkBox)).toEqual([{ kind: "checkbox", name: "Checkbox 2", x: 60, y: 555, width: 14, height: 14, required: true, hint: "", checked: false }]);
   });
 
   it("give a signature field as a place to sign, without a text size or lines", () => {
@@ -82,11 +85,27 @@ describe("form fields", () => {
     expect(markFormFields(signature)).toEqual([{ kind: "signature", name: "Signature 3", x: 60, y: 555, width: 228, height: 21, required: true, hint: "Sign here" }]);
   });
 
+  it("carry what was filled in, and leave out a picked option the dropdown no longer has", () => {
+    expect(markFormFields({ ...textField, value: "Ferrow" })[0]).toMatchObject({ kind: "text", value: "Ferrow" });
+    expect(markFormFields({ ...textField, fieldKind: "checkbox", checked: true })[0]).toMatchObject({ kind: "checkbox", checked: true });
+    expect(markFormFields({ ...textField, fieldKind: "dropdown", optionList: ["A", "B"], value: "B" })[0]).toMatchObject({ value: "B" });
+    expect(markFormFields({ ...textField, fieldKind: "dropdown", optionList: ["A"], value: "B" })[0]).toMatchObject({ value: "" });
+  });
+
+  it("paint a signed signature field's signature in its box, and give the form nothing for it", () => {
+    const drawing = { width: 100, height: 40, color: "#1f3a93", strokeList: [{ pointList: [{ x: 0, y: 40 }, { x: 100, y: 0 }], width: 4 }], outlineList: [] };
+    const signed: FormFieldObject = { ...textField, fieldKind: "signature", signature: drawing };
+
+    expect(markFormFields(signed)).toEqual([]);
+    expect(markPaint(signed)).toHaveLength(1);
+    expect(markPaint({ ...signed, signature: null })).toEqual([]);
+  });
+
   it("give a dropdown its options, without the empty ones and the repeats", () => {
     const dropdown: FormFieldObject = { ...textField, fieldKind: "dropdown", fontSize: 11, optionList: [" Denmark ", "", "Norway", "Denmark"] };
 
     expect(markFormFields(dropdown)).toEqual([
-      { kind: "dropdown", name: "Dropdown 3", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: 11, hint: "", optionList: ["Denmark", "Norway"] },
+      { kind: "dropdown", name: "Dropdown 3", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: 11, hint: "", optionList: ["Denmark", "Norway"], value: "" },
     ]);
   });
 
