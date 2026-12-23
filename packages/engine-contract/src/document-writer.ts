@@ -75,6 +75,27 @@ export type PaintCommand = FillRectPaint | PathPaint;
 /** Paint for each page, in order: later commands paint over earlier ones. A page without an entry gets none. */
 export type PaintByPageId = Readonly<Record<PageId, readonly PaintCommand[]>>;
 
+/**
+ * A form field the file gets on export: a real field of the PDF's form (AcroForm), which any viewer lets its reader
+ * fill in, not a picture of one. Its box is in view space, as paint is.
+ */
+export interface TextFormField {
+  kind: "text";
+  /** The field's name in the form: unique in the file and without a period, which would nest it under another. */
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** The viewer asks for it before the form counts as done. */
+  required: boolean;
+}
+
+export type FormField = TextFormField;
+
+/** The form fields of each page, in order. A page without an entry gets none. */
+export type FormFieldsByPageId = Readonly<Record<PageId, readonly FormField[]>>;
+
 export interface DocumentWriter {
   /** The file as it stands: the same array until `renderPageText` rewrites a page. */
   getBytes(): Uint8Array;
@@ -85,7 +106,10 @@ export interface DocumentWriter {
   renderPageText(pageId: PageId, textList: readonly PageText[]): Promise<void>;
   /** The box the text takes on the page, as the writer sets it. */
   measureText(pageId: PageId, text: PageText): ObjectBounds;
-  /** The file as it stands, with `paint` painted over a copy of its pages. The live document stays as it was. */
-  save(paint: PaintByPageId): Promise<Uint8Array>;
+  /**
+   * The file as it stands, with `paint` painted over a copy of its pages and `formFields` added to the copy's form.
+   * The live document stays as it was.
+   */
+  save(paint: PaintByPageId, formFields: FormFieldsByPageId): Promise<Uint8Array>;
   close(): void;
 }

@@ -109,7 +109,7 @@ describe.skipIf(!hasFetchedFonts(...LATIN_LIKE))("editing text the document's fo
     const writer = await openWithLine("Hello");
     await writer.renderPageText("page-1", [fileLine("Привіт")]);
 
-    expect(await readBack(await writer.save({}))).toBe("Привіт");
+    expect(await readBack(await writer.save({}, {}))).toBe("Привіт");
 
     await writer.renderPageText("page-1", [fileLine("Hello")]);
 

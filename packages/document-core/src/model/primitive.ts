@@ -137,14 +137,39 @@ export interface SignatureObject extends MarkTurn {
 
 export type SignatureFields = Omit<SignatureObject, "id" | "type">;
 
+/** What a form field asks for. Fixed once the field is placed. */
+export type FormFieldKind = "text";
+
 /**
- * Marks are drawn on top of the page: highlights, shapes, freehand strokes, signatures. They share one lifecycle (insert,
- * patch, move, remove) and stay out of the file's bytes until export. Text is the other kind of object: it lives
- * in the page's own content, so every change to it rewrites the page.
+ * A place to fill in: on export it becomes a field of the PDF's own form, so any viewer lets its reader fill it in.
+ * It lies along the page's lines and is never turned.
+ */
+export interface FormFieldObject extends MarkTurn {
+  id: ObjectId;
+  type: "form-field";
+  fieldKind: FormFieldKind;
+  /** Top-left corner of its box. */
+  position: Point;
+  width: number;
+  height: number;
+  /** Its number among the fields of its kind, given when it is placed: the second text field is "Text 2" until named. */
+  ordinal: number;
+  /** The name its author gave it; empty until then. */
+  name: string;
+  /** The reader has to fill it in. */
+  required: boolean;
+}
+
+export type FormFieldFields = Omit<FormFieldObject, "id" | "type">;
+
+/**
+ * Marks are drawn on top of the page: highlights, shapes, freehand strokes, signatures, form fields. They share one
+ * lifecycle (insert, patch, move, remove) and stay out of the file's bytes until export. Text is the other kind of
+ * object: it lives in the page's own content, so every change to it rewrites the page.
  *
  * A new mark type is one interface added to this union; the generic primitives below carry it as is.
  */
-export type MarkObject = HighlightObject | ShapeObject | InkObject | SignatureObject;
+export type MarkObject = HighlightObject | ShapeObject | InkObject | SignatureObject | FormFieldObject;
 
 export type PageObject = TextObject | MarkObject;
 

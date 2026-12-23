@@ -1,4 +1,4 @@
-import type { DocumentWriter } from "@editor/engine-contract/document-writer";
+import type { DocumentWriter, FormField, FormFieldsByPageId, PaintByPageId } from "@editor/engine-contract/document-writer";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import type { ChangeKind } from "./change-kind";
 import { DocumentError } from "./document-error";
@@ -11,7 +11,8 @@ import {
   type NewObjectId,
   type PageState,
 } from "./document-state";
-import { markBounds, markPaint } from "./mark-rule";
+import { uniqueFormFieldNames } from "./form-field-name";
+import { markBounds, markFormFields, markPaint } from "./mark-rule";
 import type { ObjectBounds, ObjectId, PageId, PageInfo, PageObject, TextObject } from "./primitive";
 
 export type { DocumentWriter } from "@editor/engine-contract/document-writer";
@@ -106,6 +107,32 @@ function pageStateOf(state: DocumentState, pageId: PageId): PageState {
   return page;
 }
 
+/** What the writer paints on export: each page's marks, in their order. */
+function paintOf(state: DocumentState): PaintByPageId {
+  return Object.fromEntries(
+    state.pageIdList.flatMap((pageId) => {
+      const markList = pageStateOf(state, pageId).markList;
+
+      return markList.length === 0 ? [] : [[pageId, markList.flatMap(markPaint)]];
+    }),
+  );
+}
+
+/** The fields the form gets on export, page by page, their names unique across the whole file. */
+function formFieldsOf(state: DocumentState): FormFieldsByPageId {
+  const fieldListByPage = state.pageIdList.map((pageId) => [pageId, pageStateOf(state, pageId).markList.flatMap(markFormFields)] as const);
+  const nameList = uniqueFormFieldNames(fieldListByPage.flatMap(([, fieldList]) => fieldList.map((field) => field.name)));
+  let nameIndex = 0;
+
+  return Object.fromEntries(
+    fieldListByPage.flatMap(([pageId, fieldList]) => {
+      const named = fieldList.map((field): FormField => ({ ...field, name: nameList[nameIndex++] ?? field.name }));
+
+      return named.length === 0 ? [] : [[pageId, named]];
+    }),
+  );
+}
+
 /** The document `kind` and `payload` describe: the change's primitives laid over `current`, which stays as it was. */
 function computeNextState<TPayload>(
   current: DocumentState,
@@ -119,7 +146,7 @@ function computeNextState<TPayload>(
 /**
  * The core keeps the document (pages, text, marks) as immutable state, and the history as the states before each
  * change. A change, an undo and a redo are all the same move: to another state. The writer only rebuilds the pages
- * whose text differs; marks reach it as paint on export.
+ * whose text differs; marks reach it as paint and form fields on export.
  */
 export function createDocumentSession({
   writer,
@@ -253,16 +280,7 @@ export function createDocumentSession({
         undoStack.push(current);
       });
     },
-    exportBytes: () =>
-      writer.save(
-        Object.fromEntries(
-          state.pageIdList.flatMap((pageId) => {
-            const markList = pageStateOf(state, pageId).markList;
-
-            return markList.length === 0 ? [] : [[pageId, markList.flatMap(markPaint)]];
-          }),
-        ),
-      ),
+    exportBytes: () => writer.save(paintOf(state), formFieldsOf(state)),
     measureInsertTextWidth: (pageId, text, fontSize) =>
       writer.measureText(pageId, { sourceIndex: null, text, fontSize, position: { x: 0, y: 0 } }).width,
     subscribe: (listener) => {
