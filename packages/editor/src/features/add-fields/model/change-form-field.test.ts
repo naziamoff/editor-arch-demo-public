@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { recordHostEvents } from "@/shared/events/testing/record-host-events";
-import { duplicateFormField, patchFormField } from "./change-form-field";
+import { cutFormField, duplicateFormField, pasteFormField, patchFormField } from "./change-form-field";
 import { patchFormFieldChange } from "./form-field-changes";
 
 const field = {
@@ -34,4 +34,17 @@ it("tracks a copy once the core accepted it, with how it was asked for", async (
   await duplicateFormField({ commitChange: () => Promise.resolve(), notifyHostAboutEvent }, { pageId: "page-1", field }, { pageIndex: 0, via: "shortcut" });
 
   expect(eventList).toEqual([{ name: "formField.duplicated", payload: { pageIndex: 0, fieldKind: "text", via: "shortcut" } }]);
+});
+
+it("tracks a cut and a paste once the core accepted them", async () => {
+  const { notifyHostAboutEvent, eventList } = recordHostEvents();
+  const deps = { commitChange: () => Promise.resolve(), notifyHostAboutEvent };
+
+  await cutFormField(deps, { pageId: "page-1", objectId: "f1" }, { pageIndex: 0, fieldKind: "text" });
+  await pasteFormField(deps, { pageId: "page-2", field }, { pageIndex: 1 });
+
+  expect(eventList).toEqual([
+    { name: "formField.cut", payload: { pageIndex: 0, fieldKind: "text" } },
+    { name: "formField.pasted", payload: { pageIndex: 1, fieldKind: "text" } },
+  ]);
 });

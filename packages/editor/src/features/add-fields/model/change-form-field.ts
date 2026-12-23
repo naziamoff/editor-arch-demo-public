@@ -1,11 +1,15 @@
 import type { CommitChange } from "@/entities/document/model/commit-change";
 import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
+import type { FormFieldKind } from "@editor/document/model/primitive";
 import {
+  cutFormFieldChange,
   duplicateFormFieldChange,
+  pasteFormFieldChange,
   patchFormFieldChange,
   type FormFieldPatch,
   type InsertFormFieldPayload,
   type PatchFormFieldPayload,
+  type RemoveFormFieldPayload,
 } from "./form-field-changes";
 
 interface ChangeFormFieldDeps {
@@ -32,4 +36,22 @@ export async function duplicateFormField(
 ) {
   await commitChange(duplicateFormFieldChange, payload);
   notifyHostAboutEvent(EDITOR_EVENTS.formField.duplicated, { ...eventFields, fieldKind: payload.field.fieldKind });
+}
+
+export async function cutFormField(
+  { commitChange, notifyHostAboutEvent }: ChangeFormFieldDeps,
+  payload: RemoveFormFieldPayload,
+  eventFields: { pageIndex: number; fieldKind: FormFieldKind },
+) {
+  await commitChange(cutFormFieldChange, payload);
+  notifyHostAboutEvent(EDITOR_EVENTS.formField.cut, eventFields);
+}
+
+export async function pasteFormField(
+  { commitChange, notifyHostAboutEvent }: ChangeFormFieldDeps,
+  payload: InsertFormFieldPayload,
+  eventFields: { pageIndex: number },
+) {
+  await commitChange(pasteFormFieldChange, payload);
+  notifyHostAboutEvent(EDITOR_EVENTS.formField.pasted, { ...eventFields, fieldKind: payload.field.fieldKind });
 }

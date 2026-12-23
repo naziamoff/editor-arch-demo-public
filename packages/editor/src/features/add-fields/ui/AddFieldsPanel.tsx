@@ -5,6 +5,7 @@ import { useReadDocumentSnapshot } from "@/entities/document/ui/use-read-documen
 import { useCurrentPageId } from "@/entities/viewport/ui/use-current-page-id";
 import { FORM_FIELD_KIND_LIST, type FormFieldKindEntry } from "../config/form-field-kind";
 import { pagePointAt, pointOnPage } from "./page-point-at";
+import { usePasteFormField } from "./use-field-clipboard";
 import { useAddFieldsStore, useArmedKind } from "./use-add-fields-store";
 import { usePlaceFormField } from "./use-place-form-field";
 import styles from "./AddFieldsPanel.module.scss";
@@ -60,6 +61,9 @@ export function AddFieldsPanel() {
   // The click the browser sends after a drag is not a click on the card.
   const wasDraggedRef = useRef(false);
   const [lift, setLift] = useState<Lift | null>(null);
+
+  // With the tool on, a copied field can come back even when nothing is selected.
+  usePasteFormField(panelRef);
 
   const pageWidth = (pageId: PageId) => readSnapshot().pageById[pageId]?.width;
 

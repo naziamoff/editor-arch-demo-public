@@ -30,3 +30,19 @@ export const patchFormFieldChange: ChangeKind<PatchFormFieldPayload> = {
   type: "patch-form-field",
   toPrimitiveList: ({ pageId, objectId, patch }) => [{ kind: "patch-mark-object", pageId, objectId, markType: "form-field", patch }],
 };
+
+export interface RemoveFormFieldPayload {
+  pageId: PageId;
+  objectId: ObjectId;
+}
+
+/** Cut: the field goes to the clipboard and off the page. */
+export const cutFormFieldChange: ChangeKind<RemoveFormFieldPayload> = {
+  type: "cut-form-field",
+  toPrimitiveList: ({ pageId, objectId }) => [{ kind: "remove-object", pageId, objectId }],
+};
+
+export const pasteFormFieldChange: ChangeKind<InsertFormFieldPayload> = {
+  type: "paste-form-field",
+  toPrimitiveList: insertFormFieldChange.toPrimitiveList,
+};
