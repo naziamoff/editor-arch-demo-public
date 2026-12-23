@@ -179,6 +179,8 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
         return [{ kind: "dropdown", ...base, fontSize: field.fontSize, optionList }];
       }
 
+      if (field.fieldKind === "date") return [{ kind: "date", ...base, fontSize: field.fontSize, dateFormat: field.dateFormat ?? "MM/DD/YYYY" }];
+
       return [{ kind: "text", ...base, fontSize: field.fontSize, multiline: field.multiline }];
     },
   },

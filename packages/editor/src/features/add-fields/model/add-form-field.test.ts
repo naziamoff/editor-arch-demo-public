@@ -16,6 +16,7 @@ const field = {
   multiline: false,
   radioGroup: null,
   optionList: [],
+  dateFormat: null,
 };
 
 it("inserts the field as one mark", () => {

@@ -19,6 +19,7 @@ const radio = (id: string, x: number, y: number, radioGroup = 1): RadioButton =>
   multiline: false,
   radioGroup,
   optionList: [],
+  dateFormat: null,
 });
 
 describe("groups", () => {

@@ -124,7 +124,21 @@ export interface DropdownFormField extends FormFieldBase {
   optionList: readonly string[];
 }
 
-export type FormField = TextFormField | CheckBoxFormField | RadioButtonFormField | DropdownFormField;
+/**
+ * How a date is written, by its parts: Month is the month's full name, Mon its first three letters, MM and DD
+ * two digits, D the day without a leading zero.
+ */
+export type DateFormat = "Month D, YYYY" | "Mon D, YYYY" | "MM/DD/YYYY" | "DD.MM.YYYY" | "YYYY-MM-DD";
+
+/** A text field for a day: the viewer takes a date in `dateFormat` and writes it that way. */
+export interface DateFormField extends FormFieldBase {
+  kind: "date";
+  /** Size of the text, in points; null lets the viewer fit it to the box. */
+  fontSize: number | null;
+  dateFormat: DateFormat;
+}
+
+export type FormField = TextFormField | CheckBoxFormField | RadioButtonFormField | DropdownFormField | DateFormField;
 
 /** The form fields of each page, in order. A page without an entry gets none. */
 export type FormFieldsByPageId = Readonly<Record<PageId, readonly FormField[]>>;

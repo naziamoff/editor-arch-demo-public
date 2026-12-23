@@ -22,7 +22,7 @@ function insertTextField(pageId: string, ordinal: number, name = ""): DocumentPr
   return {
     kind: "insert-mark-object",
     pageId,
-    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false, fontSize: null, hint: "", multiline: false, radioGroup: null, optionList: [] },
+    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false, fontSize: null, hint: "", multiline: false, radioGroup: null, optionList: [], dateFormat: null },
   };
 }
 
@@ -30,7 +30,7 @@ function insertRadio(pageId: string, ordinal: number, radioGroup: number, name =
   return {
     kind: "insert-mark-object",
     pageId,
-    mark: { type: "form-field", fieldKind: "radio", position: { x: 40, y: 60 }, width: 14, height: 14, ordinal, name, required, fontSize: null, hint: "", multiline: false, radioGroup, optionList: [] },
+    mark: { type: "form-field", fieldKind: "radio", position: { x: 40, y: 60 }, width: 14, height: 14, ordinal, name, required, fontSize: null, hint: "", multiline: false, radioGroup, optionList: [], dateFormat: null },
   };
 }
 
