@@ -46,3 +46,9 @@ export const pasteFormFieldChange: ChangeKind<InsertFormFieldPayload> = {
   type: "paste-form-field",
   toPrimitiveList: insertFormFieldChange.toPrimitiveList,
 };
+
+/** Delete from the panel's list of fields. */
+export const deleteFormFieldChange: ChangeKind<RemoveFormFieldPayload> = {
+  type: "delete-form-field",
+  toPrimitiveList: cutFormFieldChange.toPrimitiveList,
+};

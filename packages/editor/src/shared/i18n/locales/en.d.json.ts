@@ -189,6 +189,11 @@ declare const messages: {
       "fontSizeAuto": "Auto";
       "duplicate": "Duplicate";
     };
+    "list": {
+      "title": "Fields in this file";
+      "page": "Page {number, number}";
+      "delete": "Delete {name}";
+    };
   };
   "toolPanel": {
     "close": "Close";

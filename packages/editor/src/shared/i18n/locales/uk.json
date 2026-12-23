@@ -187,6 +187,11 @@
       "fontSize": "Розмір шрифту",
       "fontSizeAuto": "Авто",
       "duplicate": "Дублювати"
+    },
+    "list": {
+      "title": "Поля в цьому файлі",
+      "page": "Стор. {number, number}",
+      "delete": "Видалити «{name}»"
     }
   },
   "toolPanel": {

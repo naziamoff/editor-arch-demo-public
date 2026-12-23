@@ -3,6 +3,7 @@ import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-
 import type { FormFieldKind } from "@editor/document/model/primitive";
 import {
   cutFormFieldChange,
+  deleteFormFieldChange,
   duplicateFormFieldChange,
   pasteFormFieldChange,
   patchFormFieldChange,
@@ -54,4 +55,14 @@ export async function pasteFormField(
 ) {
   await commitChange(pasteFormFieldChange, payload);
   notifyHostAboutEvent(EDITOR_EVENTS.formField.pasted, { ...eventFields, fieldKind: payload.field.fieldKind });
+}
+
+/** The field goes from the list's row; the host hears it as any other deleted object. */
+export async function deleteFormField(
+  { commitChange, notifyHostAboutEvent }: ChangeFormFieldDeps,
+  payload: RemoveFormFieldPayload,
+  pageIndex: number,
+) {
+  await commitChange(deleteFormFieldChange, payload);
+  notifyHostAboutEvent(EDITOR_EVENTS.object.deleted, { pageIndex });
 }
