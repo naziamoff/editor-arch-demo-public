@@ -1,0 +1,90 @@
+@use "./styles/design-tokens" as tokens;
+@use "./styles/mixins";
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 232px;
+  padding: 10px;
+  box-sizing: border-box;
+  color: tokens.$editor-text-color;
+  font-family: tokens.$editor-ui-font;
+  font-size: 13px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+
+  // "грудень 2026 р." reads as a title with its first letter only.
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.turn {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--editor-radius-control);
+  color: tokens.$editor-text-secondary-color;
+
+  &:hover {
+    background: tokens.$editor-hover-color;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.weekday {
+  color: tokens.$editor-text-tertiary-color;
+  font-size: 11px;
+  line-height: 24px;
+  text-align: center;
+}
+
+.day {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  height: 28px;
+  border-radius: 50%;
+  color: tokens.$editor-text-color;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  &:hover {
+    background: tokens.$editor-hover-color;
+  }
+
+  &[data-outside="true"] {
+    color: tokens.$editor-text-tertiary-color;
+  }
+
+  &[data-today="true"] {
+    box-shadow: inset 0 0 0 1px tokens.$editor-border-color;
+    font-weight: 600;
+  }
+
+  &[aria-pressed="true"] {
+    background: tokens.$editor-primary-color;
+    color: tokens.$editor-primary-text-color;
+  }
+}

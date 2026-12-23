@@ -102,7 +102,7 @@ select.control {
 
   width: 100%;
   height: 100%;
-  padding: 0 4px;
+  padding: 0 1.6em 0 4px;
 
   .dateWrap[data-invalid="true"] & {
     box-shadow: inset 0 0 0 1px tokens.$editor-danger-color;
@@ -121,4 +121,39 @@ select.control {
   font-size: 8px;
   font-style: normal;
   white-space: nowrap;
+}
+
+// At the field's end, inside it: opens the calendar.
+.calendarButton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(1.6em, 40%);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: tokens.$editor-selection-color;
+  cursor: pointer;
+  pointer-events: auto;
+
+  svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+}
+
+.calendar {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 4px);
+  left: 0;
+  border-radius: 12px;
+  background: tokens.$editor-surface-color;
+  box-shadow: tokens.$editor-float-shadow;
+  transform-origin: 0 0;
+  pointer-events: auto;
 }

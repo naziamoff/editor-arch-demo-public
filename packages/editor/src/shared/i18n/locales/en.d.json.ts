@@ -255,6 +255,10 @@ declare const messages: {
     "choose": "Choose";
     "signHere": "Sign here";
     "dateError": "Write it as {format}";
+    "openCalendar": "Open the calendar";
+    "calendar": "Calendar";
+    "previousMonth": "Previous month";
+    "nextMonth": "Next month";
   };
 };
 
