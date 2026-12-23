@@ -1,15 +1,6 @@
 @use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
-$_tint-list: (
-  1: tokens.$editor-tool-tint-1-color,
-  2: tokens.$editor-tool-tint-2-color,
-  3: tokens.$editor-tool-tint-3-color,
-  4: tokens.$editor-tool-tint-4-color,
-  5: tokens.$editor-tool-tint-5-color,
-  6: tokens.$editor-tool-tint-6-color,
-);
-
 .body {
   display: flex;
   flex-direction: column;
@@ -78,24 +69,6 @@ $_tint-list: (
   &[data-lifted="true"] {
     opacity: 0.4;
     transform: none;
-  }
-}
-
-.icon {
-  display: inline-flex;
-  color: tokens.$editor-text-secondary-color;
-  font-size: 20px;
-
-  @each $tint, $color in $_tint-list {
-    &[data-tint="#{$tint}"] {
-      --_tint: #{$color};
-    }
-  }
-
-  // Phosphor draws the duotone shade as the path with an opacity attribute.
-  path[opacity] {
-    fill: var(--_tint, currentColor);
-    opacity: 0.6;
   }
 }
 

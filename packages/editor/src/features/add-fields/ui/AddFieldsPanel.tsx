@@ -3,7 +3,9 @@ import { useTranslations } from "use-intl";
 import type { FormFieldKind, PageId } from "@editor/document/model/primitive";
 import { useReadDocumentSnapshot } from "@/entities/document/ui/use-read-document-snapshot";
 import { useCurrentPageId } from "@/entities/viewport/ui/use-current-page-id";
-import { FORM_FIELD_KIND_LIST, type FormFieldKindEntry } from "../config/form-field-kind";
+import { FORM_FIELD_KIND_LIST } from "../config/form-field-kind";
+import { FormFieldList } from "./FormFieldList";
+import { KindIcon } from "./KindIcon";
 import { pagePointAt, pointOnPage } from "./page-point-at";
 import { usePasteFormField } from "./use-field-clipboard";
 import { useAddFieldsStore, useArmedKind } from "./use-add-fields-store";
@@ -33,16 +35,6 @@ interface Press {
   width: number;
   height: number;
   isLifted: boolean;
-}
-
-function KindIcon({ entry }: { entry: FormFieldKindEntry }) {
-  const { Icon, tint } = entry;
-
-  return (
-    <span className={styles.icon} data-tint={tint}>
-      <Icon weight="duotone" />
-    </span>
-  );
 }
 
 /**
@@ -209,6 +201,7 @@ export function AddFieldsPanel() {
           );
         })}
       </div>
+      <FormFieldList />
       {lift !== null && liftedEntry !== undefined && (
         <div
           className={styles.ghost}
