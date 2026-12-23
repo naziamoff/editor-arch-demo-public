@@ -15,6 +15,7 @@ import { duplicateFormField, patchFormField, type DuplicateFormFieldVia } from "
 import { copyFormField } from "../model/copy-form-field";
 import type { FormFieldPatch } from "../model/form-field-changes";
 import { isDuplicateShortcut } from "../model/is-duplicate-shortcut";
+import { useCopyFormField, usePasteFormField } from "./use-field-clipboard";
 import { useInsertFormField } from "./use-insert-form-field";
 
 /** As the tooltip shows it: ⌘ on Apple keyboards, Ctrl elsewhere. */
@@ -37,6 +38,11 @@ function FormFieldControls({ pageId, field }: { pageId: PageId; field: FormField
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const { insertAndSelect, nextOrdinalOf } = useInsertFormField();
+  // Inside the editor, so a paste finds this editor's pages.
+  const anchorRef = useRef<HTMLSpanElement>(null);
+
+  useCopyFormField(pageId, field);
+  usePasteFormField(anchorRef);
 
   const patch = (next: FormFieldPatch) =>
     fireAndForget(() => patchFormField({ commitChange: submitChange, notifyHostAboutEvent }, { pageId, objectId: field.id, patch: next }));
@@ -103,6 +109,7 @@ function FormFieldControls({ pageId, field }: { pageId: PageId; field: FormField
       />
       <ToolbarDivider />
       <ToolbarButton ariaLabel={t("duplicate")} icon={<CopyIcon />} shortcut={DUPLICATE_SHORTCUT} onClick={() => duplicate("button")} />
+      <span ref={anchorRef} hidden />
     </>
   );
 }

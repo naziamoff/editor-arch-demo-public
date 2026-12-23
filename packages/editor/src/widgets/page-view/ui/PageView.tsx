@@ -51,7 +51,7 @@ export function PageView({ pageLayerList, objectInteractionList, objectBarItemLi
   }, [pageIdList, scale, setCurrentPageId]);
 
   return (
-    <div ref={scrollerRef} className={styles.scroller}>
+    <div ref={scrollerRef} className={styles.scroller} data-page-scroller>
       {pageIdList.map((pageId) => (
         <Page
           key={pageId}
