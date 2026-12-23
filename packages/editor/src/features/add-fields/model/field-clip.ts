@@ -82,5 +82,6 @@ export function pastedFormField(field: FormFieldObject, position: Point, allObje
     hint: field.hint,
     multiline: field.multiline,
     radioGroup: field.radioGroup,
+    optionList: field.optionList,
   };
 }

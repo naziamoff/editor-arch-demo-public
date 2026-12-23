@@ -18,6 +18,7 @@ const radio = (id: string, x: number, y: number, radioGroup = 1): RadioButton =>
   hint: "",
   multiline: false,
   radioGroup,
+  optionList: [],
 });
 
 describe("groups", () => {

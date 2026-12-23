@@ -62,3 +62,43 @@
   font-size: 12px;
   line-height: 1.4;
 }
+
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// The box and its delete button on one line.
+.option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.addOption {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  height: 32px;
+  margin-top: 2px;
+  padding: 0 12px;
+  border: 1px solid tokens.$editor-border-color;
+  border-radius: var(--editor-radius-control);
+  background: transparent;
+  color: tokens.$editor-text-color;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background: tokens.$editor-well-color;
+  }
+
+  &:focus-visible {
+    outline: 2px solid tokens.$editor-accent-color;
+    outline-offset: 1px;
+  }
+}

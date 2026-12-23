@@ -19,6 +19,7 @@ describe("placeFormField", () => {
       hint: "",
       multiline: false,
       radioGroup: null,
+      optionList: [],
     });
   });
 
@@ -43,6 +44,7 @@ describe("nextOrdinal", () => {
     hint: "",
     multiline: false,
     radioGroup: null,
+    optionList: [],
   });
 
   it("is one past the highest number of its kind, so a deleted field's number is not given again while a later one stands", () => {

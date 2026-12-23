@@ -1,5 +1,5 @@
-import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { ArrowLeftIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "use-intl";
 import type { FormFieldObject, PageId } from "@editor/document/model/primitive";
 import { Switch } from "@editor/ui-kit/Switch";
@@ -16,10 +16,11 @@ import { radioGroupSummaryList } from "../model/radio-group";
 import { useRadioGroupActions } from "./use-radio-group-actions";
 import styles from "./FormFieldSettings.module.scss";
 
-const TITLE_KEY: Record<FormFieldObject["fieldKind"], "title.text" | "title.checkbox" | "title.radio"> = {
+const TITLE_KEY: Record<FormFieldObject["fieldKind"], `title.${FormFieldObject["fieldKind"]}`> = {
   text: "title.text",
   checkbox: "title.checkbox",
   radio: "title.radio",
+  dropdown: "title.dropdown",
 };
 
 /** The value of the group menu's last item, which moves the button to a group of its own. */
@@ -55,6 +56,127 @@ function RadioGroupSetting({ pageId, field }: { pageId: PageId; field: FormField
       </select>
       <span className={styles.note}>{ownCount < 2 ? t("loneNote") : t("groupNote")}</span>
     </label>
+  );
+}
+
+interface OptionListSettingProps {
+  optionList: readonly string[];
+  onChange: (optionList: string[]) => void;
+}
+
+/**
+ * The options of a dropdown, one box each, in order. An option is kept when its box is left, as one change; Enter
+ * goes to the next box, or from the last one adds an option. A new option starts empty, with the caret in it.
+ */
+function OptionListSetting({ optionList, onChange }: OptionListSettingProps) {
+  const t = useTranslations("addFields.settings");
+  const [draft, setDraft] = useState<{ index: number; value: string } | null>(null);
+  // Leaving a box keeps its option, and a click on Delete or Enter may come before the field shows that change:
+  // each step starts from the list last sent, and a draft is kept only once.
+  const latestListRef = useRef(optionList);
+  const draftRef = useRef(draft);
+  const listRef = useRef<HTMLDivElement>(null);
+  // The option whose box takes the caret once it is drawn.
+  const [focusIndex, setFocusIndex] = useState<number | null>(null);
+
+  latestListRef.current = optionList;
+  draftRef.current = draft;
+
+  useEffect(() => {
+    if (focusIndex === null) return;
+
+    listRef.current?.querySelectorAll("input")[focusIndex]?.focus();
+    setFocusIndex(null);
+  }, [focusIndex, optionList.length]);
+
+  const send = (next: string[]) => {
+    latestListRef.current = next;
+    onChange(next);
+  };
+
+  /** The list with the draft in its place; the draft is gone after. */
+  const takeDraft = (): string[] => {
+    const current = draftRef.current;
+    const list = [...latestListRef.current];
+
+    draftRef.current = null;
+    setDraft(null);
+    if (current !== null && current.index < list.length) list[current.index] = current.value.trim();
+
+    return list;
+  };
+
+  const commit = () => {
+    const list = takeDraft();
+
+    if (list.some((option, index) => option !== latestListRef.current[index])) send(list);
+  };
+
+  const add = () => {
+    const list = takeDraft();
+
+    send([...list, ""]);
+    setFocusIndex(list.length);
+  };
+
+  const remove = (index: number) => send(takeDraft().filter((_, other) => other !== index));
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>, index: number) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (index === latestListRef.current.length - 1) {
+        add();
+      } else {
+        commit();
+        setFocusIndex(index + 1);
+      }
+    } else if (event.key === "Escape") {
+      event.stopPropagation();
+      draftRef.current = null;
+      setDraft(null);
+    }
+  };
+
+  return (
+    <div className={styles.setting} role="group" aria-label={t("options")}>
+      <span className={styles.label}>{t("options")}</span>
+      <div className={styles.optionList} ref={listRef}>
+        {optionList.map((option, index) => {
+          const placeholder = t("optionPlaceholder", { number: index + 1 });
+
+          return (
+            // Options may repeat while they are written, so the place is what tells them apart.
+            <span key={index} className={styles.option}>
+              <input
+                className={styles.input}
+                type="text"
+                spellCheck={false}
+                autoComplete="off"
+                aria-label={placeholder}
+                placeholder={placeholder}
+                value={draft?.index === index ? draft.value : option}
+                onChange={(event) => {
+                  draftRef.current = { index, value: event.target.value };
+                  setDraft(draftRef.current);
+                }}
+                onBlur={commit}
+                onKeyDown={(event) => handleKeyDown(event, index)}
+              />
+              <ToolbarButton
+                ariaLabel={t("deleteOption", { option: option === "" ? placeholder : option })}
+                icon={<TrashIcon />}
+                tone="danger"
+                onClick={() => remove(index)}
+              />
+            </span>
+          );
+        })}
+      </div>
+      <button type="button" className={styles.addOption} onClick={add}>
+        <PlusIcon aria-hidden />
+        {t("addOption")}
+      </button>
+    </div>
   );
 }
 
@@ -105,7 +227,7 @@ function TextSetting({ label, value, placeholder, onCommit }: TextSettingProps) 
 
 /**
  * The selected field's settings, in place of the list of fields: its name and hint, several lines for text, the
- * group of a radio button, and Required, which a radio button shares with its group. The arrow goes back to the list, dropping the selection. Each setting is one undo step.
+ * group of a radio button, the options of a dropdown, and Required, which a radio button shares with its group. The arrow goes back to the list, dropping the selection. Each setting is one undo step.
  */
 export function FormFieldSettings({ pageId, field }: { pageId: PageId; field: FormFieldObject }) {
   const t = useTranslations("addFields.settings");
@@ -131,6 +253,7 @@ export function FormFieldSettings({ pageId, field }: { pageId: PageId; field: Fo
         <TextSetting label={t("hint")} value={field.hint} placeholder={t("hintPlaceholder")} onCommit={(hint) => patch({ hint })} />
       )}
       {field.fieldKind === "radio" && <RadioGroupSetting pageId={pageId} field={field} />}
+      {field.fieldKind === "dropdown" && <OptionListSetting optionList={field.optionList} onChange={(optionList) => patch({ optionList })} />}
       {field.fieldKind === "text" && (
         <Switch label={t("multiline")} isOn={field.multiline} onChange={(multiline) => patch({ multiline })} />
       )}

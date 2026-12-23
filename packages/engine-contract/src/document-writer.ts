@@ -115,7 +115,16 @@ export interface RadioButtonFormField extends FormFieldBase {
   option: string;
 }
 
-export type FormField = TextFormField | CheckBoxFormField | RadioButtonFormField;
+/** A list the reader picks one option from. */
+export interface DropdownFormField extends FormFieldBase {
+  kind: "dropdown";
+  /** Size of the picked option's text, in points; null lets the viewer fit it to the box. */
+  fontSize: number | null;
+  /** The options in order: none empty, none twice. */
+  optionList: readonly string[];
+}
+
+export type FormField = TextFormField | CheckBoxFormField | RadioButtonFormField | DropdownFormField;
 
 /** The form fields of each page, in order. A page without an entry gets none. */
 export type FormFieldsByPageId = Readonly<Record<PageId, readonly FormField[]>>;

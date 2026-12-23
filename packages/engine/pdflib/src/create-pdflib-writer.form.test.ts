@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PDFDocument, PDFHexString, PDFName, PDFTextField } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import type { CheckBoxFormField, RadioButtonFormField, TextFormField } from "@editor/engine-contract/document-writer";
+import type { CheckBoxFormField, DropdownFormField, RadioButtonFormField, TextFormField } from "@editor/engine-contract/document-writer";
 import { openPdflibWriter } from "./create-pdflib-writer";
 
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
@@ -87,6 +87,19 @@ describe("form fields on export", () => {
     expect(group.getSelected()).toBeUndefined();
     expect(group.isRequired()).toBe(true);
     expect(form.getFields()).toHaveLength(1);
+  });
+
+  it("make a dropdown a dropdown of the form, with its options and nothing picked", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    const country: DropdownFormField = { kind: "dropdown", name: "Country", x: 60, y: 640, width: 150, height: 21, required: false, hint: "Where you live", fontSize: null, optionList: ["Denmark", "Norway"] };
+    const sized: DropdownFormField = { ...country, name: "Sized", fontSize: 11 };
+    const { form } = await readForm(await writer.save({}, { "page-1": [country, sized] }));
+    const dropdown = form.getDropdown("Country");
+
+    expect(dropdown.getOptions()).toEqual(["Denmark", "Norway"]);
+    expect(dropdown.getSelected()).toEqual([]);
+    expect(dropdown.acroField.getDefaultAppearance()).toMatch(/\/\S+ 0 Tf/);
+    expect(form.getDropdown("Sized").acroField.getDefaultAppearance()).toMatch(/ 11 Tf/);
   });
 
   it("leave the live document without a form, so the next export starts clean", async () => {

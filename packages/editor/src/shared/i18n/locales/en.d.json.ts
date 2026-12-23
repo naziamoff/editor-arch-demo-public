@@ -173,6 +173,7 @@ declare const messages: {
       "text": "Text";
       "checkbox": "Checkbox";
       "radio": "Radio";
+      "dropdown": "Dropdown";
     };
     "defaultName": "{kind} {ordinal, number}";
   };
@@ -186,6 +187,7 @@ declare const messages: {
       "text": "Click to add a text field";
       "checkbox": "Click to add a checkbox";
       "radio": "Click to add a radio button";
+      "dropdown": "Click to add a dropdown";
     };
     "bar": {
       "required": "Required";
@@ -203,6 +205,7 @@ declare const messages: {
         "text": "Text field";
         "checkbox": "Checkbox";
         "radio": "Radio button";
+        "dropdown": "Dropdown";
       };
       "back": "All fields";
       "name": "Name";
@@ -216,6 +219,10 @@ declare const messages: {
       "newGroup": "New group";
       "groupNote": "Only one button of a group can be chosen.";
       "loneNote": "One button alone can’t be a choice. Add another with the plus on the page.";
+      "options": "Options";
+      "optionPlaceholder": "Option {number, number}";
+      "addOption": "Add option";
+      "deleteOption": "Delete {option}";
     };
     "groupFrame": {
       "addOption": "Add an option to {group}";

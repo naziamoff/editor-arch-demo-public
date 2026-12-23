@@ -5,6 +5,9 @@ import { defineCatalog, toEventNames, type EventMapOf } from "./define-catalog";
  * host subscribes to, so they describe what the user did, not which feature or widget did it.
  * To add an event: a line here, then `notifyHostAboutEvent(EDITOR_EVENTS.<subject>.<event>, payload)` where it happens.
  */
+/** The kinds of form field, as the formField events name them. */
+const FORM_FIELD_KIND_LIST = ["text", "checkbox", "radio", "dropdown"] as const;
+
 export const eventCatalog = defineCatalog({
   document: {
     opened: {
@@ -113,11 +116,11 @@ export const eventCatalog = defineCatalog({
   formField: {
     added: {
       when: "ядро прийняло нове поле форми з панелі «Додати поля»; via — як його поставили: перетягнули картку, клацнули картку й сторінку, чи Enter на картці (поле стає посеред поточної сторінки)",
-      payload: { pageIndex: "number", fieldKind: ["text", "checkbox", "radio"], via: ["drag", "click", "keyboard"] },
+      payload: { pageIndex: "number", fieldKind: FORM_FIELD_KIND_LIST, via: ["drag", "click", "keyboard"] },
     },
     changed: {
-      when: "ядро прийняло зміну поля з його панелі чи налаштувань: обов'язкове чи ні, розмір шрифту, назва, підказка, кілька рядків, група перемикача",
-      payload: { property: ["required", "fontSize", "name", "hint", "multiline", "radioGroup"] },
+      when: "ядро прийняло зміну поля з його панелі чи налаштувань: обов'язкове чи ні, розмір шрифту, назва, підказка, кілька рядків, група перемикача, варіанти випадного списку",
+      payload: { property: ["required", "fontSize", "name", "hint", "multiline", "radioGroup", "optionList"] },
     },
     optionAdded: {
       when: "ядро прийняло нову кнопку групи перемикачів, додану плюсом біля групи",
@@ -129,15 +132,15 @@ export const eventCatalog = defineCatalog({
     },
     duplicated: {
       when: "ядро прийняло копію поля, поставлену під ним (чи над ним, коли знизу немає місця); via — кнопкою панелі чи ⌘D / Ctrl+D",
-      payload: { pageIndex: "number", fieldKind: ["text", "checkbox", "radio"], via: ["button", "shortcut"] },
+      payload: { pageIndex: "number", fieldKind: FORM_FIELD_KIND_LIST, via: ["button", "shortcut"] },
     },
     cut: {
       when: "ядро прийняло вирізання поля (⌘X / Ctrl+X чи «Вирізати» в меню браузера): поле в буфері, на сторінці його вже немає",
-      payload: { pageIndex: "number", fieldKind: ["text", "checkbox", "radio"] },
+      payload: { pageIndex: "number", fieldKind: FORM_FIELD_KIND_LIST },
     },
     pasted: {
       when: "ядро прийняло поле, вставлене з буфера: на його місце, коли воно на екрані, інакше посеред видимої частини поточної сторінки",
-      payload: { pageIndex: "number", fieldKind: ["text", "checkbox", "radio"] },
+      payload: { pageIndex: "number", fieldKind: FORM_FIELD_KIND_LIST },
     },
   },
   history: {

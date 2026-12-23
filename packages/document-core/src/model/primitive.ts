@@ -138,7 +138,7 @@ export interface SignatureObject extends MarkTurn {
 export type SignatureFields = Omit<SignatureObject, "id" | "type">;
 
 /** What a form field asks for. Fixed once the field is placed. */
-export type FormFieldKind = "text" | "checkbox" | "radio";
+export type FormFieldKind = "text" | "checkbox" | "radio" | "dropdown";
 
 /**
  * A place to fill in: on export it becomes a field of the PDF's own form, so any viewer lets its reader fill it in.
@@ -169,6 +169,8 @@ export interface FormFieldObject extends MarkTurn {
    * field of the form, its buttons its options. Null for the other kinds.
    */
   radioGroup: number | null;
+  /** What the reader picks from in a dropdown, in order; empty for the other kinds. An option may still be empty while it is being written. */
+  optionList: readonly string[];
 }
 
 export type FormFieldFields = Omit<FormFieldObject, "id" | "type">;

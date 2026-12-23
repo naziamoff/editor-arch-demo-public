@@ -172,6 +172,13 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
         return [{ kind: "radio", ...base, name: radioGroupName(field.radioGroup ?? 0), option: base.name, hint: "" }];
       }
 
+      if (field.fieldKind === "dropdown") {
+        // An option still being written is not one yet, and a second of the same text would be the same option.
+        const optionList = [...new Set(field.optionList.map((option) => option.trim()).filter((option) => option !== ""))];
+
+        return [{ kind: "dropdown", ...base, fontSize: field.fontSize, optionList }];
+      }
+
       return [{ kind: "text", ...base, fontSize: field.fontSize, multiline: field.multiline }];
     },
   },
