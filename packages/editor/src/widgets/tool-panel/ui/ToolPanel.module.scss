@@ -1,0 +1,34 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+
+// Sunk into the workspace, like the page column: what lies on it (cards, rows) are chips raised from it.
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 296px;
+  border-left: 1px solid tokens.$editor-border-color;
+  background: tokens.$editor-workspace-color;
+  box-shadow: inset 0 2px 6px rgb(20 22 40 / 5%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--editor-space-2);
+  padding: var(--editor-space-3) var(--editor-space-3) var(--editor-space-2) var(--editor-space-4);
+}
+
+.title {
+  margin: 0;
+  color: tokens.$editor-text-color;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--editor-space-4) var(--editor-space-4);
+  overflow: auto;
+}

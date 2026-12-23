@@ -17,13 +17,15 @@ import { useKeepFunctionalAvailable } from "@/widgets/functional-rail/ui/use-kee
 import { PageView } from "@/widgets/page-view/ui/PageView";
 import { PagesToggle } from "@/widgets/thumbnails/ui/PagesToggle";
 import { Thumbnails } from "@/widgets/thumbnails/ui/Thumbnails";
+import { ToolPanel } from "@/widgets/tool-panel/ui/ToolPanel";
 import { Toolbar } from "@/widgets/toolbar/ui/Toolbar";
 import { desktopFeatureList } from "../lib/feature-list";
 import { desktopNavigation } from "../lib/navigation";
 import styles from "./DesktopSurface.module.scss";
 
 /**
- * Three columns: the rail of tool blocks, the page thumbnails, the workspace. Pages float over a dotted canvas. Above them: the pages toggle on the left, the tools in the middle
+ * Three columns: the rail of tool blocks, the page thumbnails, the workspace; a fourth at the right while the
+ * active tool has a panel. Pages float over a dotted canvas. Above them: the pages toggle on the left, the tools in the middle
  * (their options bar hangs under them), history and selection actions on the right; zoom sits at the bottom.
  */
 export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
@@ -84,6 +86,7 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
           )}
         </div>
       </main>
+      <ToolPanel functionalList={functionalList} />
     </div>
   );
 }

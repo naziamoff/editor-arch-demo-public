@@ -1,3 +1,4 @@
+import { addFieldsFeature } from "@/features/add-fields/ui/add-fields-feature";
 import { addTextFeature } from "@/features/add-text/ui/add-text-feature";
 import { deleteObjectFeature } from "@/features/delete-object/ui/delete-object-feature";
 import { drawFeature } from "@/features/draw/ui/draw-feature";
@@ -30,5 +31,6 @@ export const desktopFeatureList = [
   signSignatureFeature,
   signInitialsFeature,
   signDateFeature,
+  addFieldsFeature,
   zoomFeature,
 ] as const satisfies readonly FeatureDefinition[];

@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import type { PageObject } from "@editor/document/model/primitive";
+import { nextOrdinal, placeFormField } from "./place-form-field";
+
+const page = { width: 612, height: 792 };
+const size = { width: 150, height: 21 };
+
+describe("placeFormField", () => {
+  it("centres the field on the point", () => {
+    expect(placeFormField("text", size, { x: 300, y: 400 }, page, 1)).toEqual({
+      fieldKind: "text",
+      position: { x: 225, y: 390 },
+      width: 150,
+      height: 21,
+      ordinal: 1,
+      name: "",
+      required: false,
+    });
+  });
+
+  it("keeps the field inside the page, a little off its edges", () => {
+    expect(placeFormField("text", size, { x: 10, y: 5 }, page, 1).position).toEqual({ x: 6, y: 6 });
+    expect(placeFormField("text", size, { x: 610, y: 790 }, page, 1).position).toEqual({ x: 456, y: 765 });
+  });
+});
+
+describe("nextOrdinal", () => {
+  const field = (ordinal: number): PageObject => ({
+    id: `form-field-${ordinal}`,
+    type: "form-field",
+    fieldKind: "text",
+    position: { x: 0, y: 0 },
+    width: 10,
+    height: 10,
+    ordinal,
+    name: "",
+    required: false,
+  });
+
+  it("is one past the highest number of its kind, so a deleted field's number is not given again while a later one stands", () => {
+    expect(nextOrdinal([], "text")).toBe(1);
+    expect(nextOrdinal([field(1), field(3)], "text")).toBe(4);
+  });
+
+  it("counts form fields only", () => {
+    expect(nextOrdinal([{ id: "h", type: "highlight", position: { x: 0, y: 0 }, width: 1, height: 1, color: "#ff0" }], "text")).toBe(1);
+  });
+});

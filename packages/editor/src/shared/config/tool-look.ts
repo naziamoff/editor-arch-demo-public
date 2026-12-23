@@ -2,6 +2,7 @@ import {
   CalendarBlankIcon,
   HighlighterIcon,
   PencilSimpleIcon,
+  PlusSquareIcon,
   SignatureIcon,
   TextAaIcon,
   TextTIcon,
@@ -89,4 +90,12 @@ export const SIGN_DATE_LOOK: ToolLook = {
   Icon: CalendarBlankIcon,
   tint: 4,
   shortcutKey: "D",
+};
+
+export const ADD_FIELDS_LOOK: ToolLook = {
+  labelKey: "addFields.toolLabel",
+  descriptionKey: "addFields.toolDescription",
+  Icon: PlusSquareIcon,
+  tint: 2,
+  shortcutKey: "A",
 };
