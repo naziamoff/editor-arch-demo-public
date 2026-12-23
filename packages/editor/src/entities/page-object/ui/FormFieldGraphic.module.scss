@@ -53,6 +53,13 @@
   margin-right: 6px;
 }
 
+.signIcon {
+  flex: none;
+  width: min(18px, 60%);
+  height: min(18px, 60%);
+  margin-right: 6px;
+}
+
 // In the corner, so it shows whatever the field's height and font size.
 .requiredMark {
   position: absolute;

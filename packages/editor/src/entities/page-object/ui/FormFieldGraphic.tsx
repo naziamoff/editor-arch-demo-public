@@ -1,4 +1,4 @@
-import { CalendarBlankIcon, CaretDownIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, CaretDownIcon, SignatureIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import type { FormFieldKind, FormFieldObject } from "@editor/document/model/primitive";
 import type { MessageKey } from "@/shared/i18n/messages";
@@ -10,6 +10,7 @@ const KIND_LABEL_KEY: Record<FormFieldKind, MessageKey<"formField">> = {
   radio: "kind.radio",
   dropdown: "kind.dropdown",
   date: "kind.date",
+  signature: "kind.signature",
 };
 
 /** With Auto size the label stays readable in a low field and never outgrows a tall one, in page units. */
@@ -35,6 +36,8 @@ export function FormFieldGraphic({ field }: { field: FormFieldObject }) {
 
   return (
     <span className={styles.field} data-field-kind={field.fieldKind} title={isBox ? label : undefined}>
+      {/* A signature field leads with the pen, as the place to sign. */}
+      {field.fieldKind === "signature" && <SignatureIcon className={styles.signIcon} aria-hidden />}
       {/* A checkbox or a radio button is too small for its name: the panel's list and the tooltip carry it. */}
       {!isBox && (
         <span className={styles.label} style={{ fontSize }}>

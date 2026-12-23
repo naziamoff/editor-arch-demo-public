@@ -175,6 +175,7 @@ declare const messages: {
       "radio": "Radio";
       "dropdown": "Dropdown";
       "date": "Date";
+      "signature": "Signature";
     };
     "defaultName": "{kind} {ordinal, number}";
   };
@@ -190,6 +191,7 @@ declare const messages: {
       "radio": "Click to add a radio button";
       "dropdown": "Click to add a dropdown";
       "date": "Click to add a date field";
+      "signature": "Click to add a signature field";
     };
     "bar": {
       "required": "Required";
@@ -209,6 +211,7 @@ declare const messages: {
         "radio": "Radio button";
         "dropdown": "Dropdown";
         "date": "Date field";
+        "signature": "Signature field";
       };
       "back": "All fields";
       "name": "Name";

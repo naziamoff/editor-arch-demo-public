@@ -76,6 +76,12 @@ describe("form fields", () => {
     expect(markFormFields(checkBox)).toEqual([{ kind: "checkbox", name: "Checkbox 2", x: 60, y: 555, width: 14, height: 14, required: true, hint: "" }]);
   });
 
+  it("give a signature field as a place to sign, without a text size or lines", () => {
+    const signature: FormFieldObject = { ...textField, fieldKind: "signature", fontSize: 12, multiline: true, hint: "Sign here" };
+
+    expect(markFormFields(signature)).toEqual([{ kind: "signature", name: "Signature 3", x: 60, y: 555, width: 228, height: 21, required: true, hint: "Sign here" }]);
+  });
+
   it("give a dropdown its options, without the empty ones and the repeats", () => {
     const dropdown: FormFieldObject = { ...textField, fieldKind: "dropdown", fontSize: 11, optionList: [" Denmark ", "", "Norway", "Denmark"] };
 

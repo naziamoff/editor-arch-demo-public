@@ -11,6 +11,10 @@ import {
   StandardFontEmbedder,
   StandardFonts,
   concatTransformationMatrix,
+  rectangle,
+  setLineWidth,
+  setStrokingRgbColor,
+  stroke,
   popGraphicsState,
   pushGraphicsState,
   rgb,
@@ -756,6 +760,44 @@ function makeDateField(textField: PDFTextField, format: DateFormat): void {
   );
 }
 
+/**
+ * Adds a signature field, which pdf-lib can read but not make: one dictionary that is both the field and its widget,
+ * with the thin grey frame drawn as its appearance, since a viewer draws nothing for an empty signature field.
+ */
+function addSignatureField(exportDoc: PDFDocument, exportPage: PdfLibPage, name: string, place: ReturnType<typeof widgetOptions>): PDFField {
+  const context = exportDoc.context;
+  const { borderColor, borderWidth } = place;
+  // The place is half a line inside the box, where pdf-lib draws the other kinds' frames; this widget takes the box.
+  const [x, y, width, height] = [place.x - borderWidth / 2, place.y - borderWidth / 2, place.width + borderWidth, place.height + borderWidth];
+  const appearance = context.formXObject(
+    [
+      setStrokingRgbColor(borderColor.red, borderColor.green, borderColor.blue),
+      setLineWidth(borderWidth),
+      rectangle(borderWidth / 2, borderWidth / 2, width - borderWidth, height - borderWidth),
+      stroke(),
+    ],
+    { BBox: [0, 0, width, height] },
+  );
+  const fieldRef = context.register(
+    context.obj({
+      FT: "Sig",
+      T: PDFHexString.fromText(name),
+      Type: "Annot",
+      Subtype: "Widget",
+      Rect: [x, y, x + width, y + height],
+      // Printed.
+      F: 4,
+      P: exportPage.ref,
+      AP: { N: context.register(appearance) },
+    }),
+  );
+
+  exportPage.node.addAnnot(fieldRef);
+  exportDoc.getForm().acroForm.addField(fieldRef);
+
+  return exportDoc.getForm().getSignature(name);
+}
+
 /** What the fields of one export share: the names taken in the form, and the radio groups made so far by name. */
 interface FormFieldContext {
   takenNameSet: Set<string>;
@@ -797,6 +839,12 @@ function addFormField(
 
     setCommonFlags(checkBox, field);
     checkBox.addToPage(exportPage, widgetOptions(view, field));
+
+    return null;
+  }
+
+  if (field.kind === "signature") {
+    setCommonFlags(addSignatureField(exportDoc, exportPage, name, widgetOptions(view, field)), field);
 
     return null;
   }
