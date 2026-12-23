@@ -54,6 +54,8 @@ const textField: FormFieldObject = {
   name: "",
   required: true,
   fontSize: null,
+  hint: "",
+  multiline: false,
 };
 
 describe("form fields", () => {
@@ -61,7 +63,7 @@ describe("form fields", () => {
     expect(markBounds(textField)).toEqual({ width: 228, height: 21 });
     expect(markPaint(textField)).toEqual([]);
     expect(markFormFields(textField)).toEqual([
-      { kind: "text", name: "Text 3", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: null },
+      { kind: "text", name: "Text 3", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: null, hint: "", multiline: false },
     ]);
   });
 

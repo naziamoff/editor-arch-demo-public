@@ -12,6 +12,8 @@ const field = {
   name: "",
   required: false,
   fontSize: null,
+  hint: "",
+  multiline: false,
 };
 
 it("patches the field as a form-field mark only", () => {

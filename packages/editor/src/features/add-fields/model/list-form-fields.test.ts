@@ -13,6 +13,8 @@ const field = (id: string): FormFieldObject => ({
   name: "",
   required: false,
   fontSize: null,
+  hint: "",
+  multiline: false,
 });
 
 const highlight: PageObject = { id: "h", type: "highlight", position: { x: 0, y: 0 }, width: 1, height: 1, color: "#ff0" };

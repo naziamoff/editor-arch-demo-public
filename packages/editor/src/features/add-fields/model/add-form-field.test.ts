@@ -12,6 +12,8 @@ const field = {
   name: "",
   required: false,
   fontSize: null,
+  hint: "",
+  multiline: false,
 };
 
 it("inserts the field as one mark", () => {

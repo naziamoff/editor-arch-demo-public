@@ -5,6 +5,8 @@ import { useReadDocumentSnapshot } from "@/entities/document/ui/use-read-documen
 import { useCurrentPageId } from "@/entities/viewport/ui/use-current-page-id";
 import { FORM_FIELD_KIND_LIST } from "../config/form-field-kind";
 import { FormFieldList } from "./FormFieldList";
+import { FormFieldSettings } from "./FormFieldSettings";
+import { useSelectedFormField } from "./use-selected-form-field";
 import { KindIcon } from "./KindIcon";
 import { pagePointAt, pointOnPage } from "./page-point-at";
 import { usePasteFormField } from "./use-field-clipboard";
@@ -53,6 +55,8 @@ export function AddFieldsPanel() {
   // The click the browser sends after a drag is not a click on the card.
   const wasDraggedRef = useRef(false);
   const [lift, setLift] = useState<Lift | null>(null);
+  // A selected field shows its settings in place of the list.
+  const selected = useSelectedFormField();
 
   // With the tool on, a copied field can come back even when nothing is selected.
   usePasteFormField(panelRef);
@@ -201,7 +205,7 @@ export function AddFieldsPanel() {
           );
         })}
       </div>
-      <FormFieldList />
+      {selected === null ? <FormFieldList /> : <FormFieldSettings key={selected.field.id} pageId={selected.pageId} field={selected.field} />}
       {lift !== null && liftedEntry !== undefined && (
         <div
           className={styles.ghost}

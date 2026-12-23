@@ -160,6 +160,10 @@ export interface FormFieldObject extends MarkTurn {
   required: boolean;
   /** Size of the text typed into it, in points; null is Auto: the viewer fits the text to the box. */
   fontSize: number | null;
+  /** What the viewer tells the reader about the field, e.g. as its tooltip; empty for none. */
+  hint: string;
+  /** The text may run over several lines; otherwise it stays on one. */
+  multiline: boolean;
 }
 
 export type FormFieldFields = Omit<FormFieldObject, "id" | "type">;
