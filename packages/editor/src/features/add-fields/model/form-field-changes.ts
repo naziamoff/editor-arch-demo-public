@@ -1,5 +1,5 @@
 import type { ChangeKind } from "@editor/document/model/change-kind";
-import type { FormFieldFields, FormFieldObject, ObjectId, PageId } from "@editor/document/model/primitive";
+import type { FormFieldFields, FormFieldObject, ObjectId, PageId, Point } from "@editor/document/model/primitive";
 
 export interface InsertFormFieldPayload {
   pageId: PageId;
@@ -18,7 +18,7 @@ export const duplicateFormFieldChange: ChangeKind<InsertFormFieldPayload> = {
 };
 
 /** What the field's bar and its settings change. Its kind, place and number stay. */
-export type FormFieldPatch = Partial<Pick<FormFieldObject, "required" | "fontSize" | "name" | "hint" | "multiline">>;
+export type FormFieldPatch = Partial<Pick<FormFieldObject, "required" | "fontSize" | "name" | "hint" | "multiline" | "radioGroup">>;
 
 export interface PatchFormFieldPayload {
   pageId: PageId;
@@ -51,4 +51,33 @@ export const pasteFormFieldChange: ChangeKind<InsertFormFieldPayload> = {
 export const deleteFormFieldChange: ChangeKind<RemoveFormFieldPayload> = {
   type: "delete-form-field",
   toPrimitiveList: cutFormFieldChange.toPrimitiveList,
+};
+
+/** The plus by a radio group: a new button of the group, put next to its last one. */
+export const addRadioOptionChange: ChangeKind<InsertFormFieldPayload> = {
+  type: "add-radio-option",
+  toPrimitiveList: insertFormFieldChange.toPrimitiveList,
+};
+
+export interface MoveRadioGroupPayload {
+  pageId: PageId;
+  moveList: readonly { objectId: ObjectId; position: Point }[];
+}
+
+/** A group's frame dragged: every button of the group on the page moves, as one change. */
+export const moveRadioGroupChange: ChangeKind<MoveRadioGroupPayload> = {
+  type: "move-radio-group",
+  toPrimitiveList: ({ pageId, moveList }) => moveList.map(({ objectId, position }) => ({ kind: "move-object", pageId, objectId, position })),
+};
+
+export interface SetRadioGroupRequiredPayload {
+  buttonList: readonly { pageId: PageId; objectId: ObjectId }[];
+  required: boolean;
+}
+
+/** Required belongs to the whole group: every button of it, on every page, as one change. */
+export const setRadioGroupRequiredChange: ChangeKind<SetRadioGroupRequiredPayload> = {
+  type: "set-radio-group-required",
+  toPrimitiveList: ({ buttonList, required }) =>
+    buttonList.map(({ pageId, objectId }) => ({ kind: "patch-mark-object", pageId, objectId, markType: "form-field", patch: { required } })),
 };

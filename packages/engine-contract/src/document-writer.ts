@@ -105,7 +105,17 @@ export interface CheckBoxFormField extends FormFieldBase {
   kind: "checkbox";
 }
 
-export type FormField = TextFormField | CheckBoxFormField;
+/**
+ * One button of a radio group. The group is the field: its buttons share `name`, `required` and `hint`, and may
+ * lie on different pages; the reader picks one of them.
+ */
+export interface RadioButtonFormField extends FormFieldBase {
+  kind: "radio";
+  /** What picking this button puts in the field: unique in its group. */
+  option: string;
+}
+
+export type FormField = TextFormField | CheckBoxFormField | RadioButtonFormField;
 
 /** The form fields of each page, in order. A page without an entry gets none. */
 export type FormFieldsByPageId = Readonly<Record<PageId, readonly FormField[]>>;

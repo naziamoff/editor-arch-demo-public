@@ -22,8 +22,9 @@
   font-weight: 500;
 }
 
-// A box to tick: no room for a name, and the corner star sits outside it.
-.field[data-field-kind="checkbox"] {
+// A box to tick or a button to pick: no room for a name, and the corner star sits outside it.
+.field[data-field-kind="checkbox"],
+.field[data-field-kind="radio"] {
   padding: 0;
   overflow: visible;
 
@@ -31,6 +32,10 @@
     top: -4px;
     right: -6px;
   }
+}
+
+.field[data-field-kind="radio"] {
+  border-radius: 50%;
 }
 
 .label {

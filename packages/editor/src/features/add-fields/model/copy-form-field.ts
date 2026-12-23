@@ -22,5 +22,6 @@ export function copyFormField(field: FormFieldObject, page: ObjectBounds, ordina
     fontSize: field.fontSize,
     hint: field.hint,
     multiline: field.multiline,
+    radioGroup: field.radioGroup,
   };
 }

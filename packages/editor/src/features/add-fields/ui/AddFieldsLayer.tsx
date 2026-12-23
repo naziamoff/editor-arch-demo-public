@@ -7,6 +7,7 @@ import { useScale } from "@/entities/viewport/ui/use-scale";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { FORM_FIELD_KIND_LIST } from "../config/form-field-kind";
 import { ADD_FIELDS_TOOL_ID } from "./add-fields-tool-id";
+import { RadioGroupFrames } from "./RadioGroupFrames";
 import { useAddFieldsStore, useArmedKind } from "./use-add-fields-store";
 import { usePlaceFormField } from "./use-place-form-field";
 import styles from "./AddFieldsLayer.module.scss";
@@ -15,10 +16,23 @@ import styles from "./AddFieldsLayer.module.scss";
 const TIP_GAP_PX = 6;
 
 /**
- * While a card of Add fields waits for the page: the field's box follows the pointer with a tip under it, and a
- * click puts the field there. Otherwise the layer is not there, so the fields on the page can be picked and moved.
+ * What Add fields draws over a page: the frames of its radio groups, and, while a card waits for the page, the
+ * field's box following the pointer.
  */
-export function AddFieldsLayer({ pageId, toPagePoint }: PageLayerProps) {
+export function AddFieldsLayer(props: PageLayerProps) {
+  return (
+    <>
+      <RadioGroupFrames {...props} />
+      <PlacingPreview {...props} />
+    </>
+  );
+}
+
+/**
+ * While a card of Add fields waits for the page: the field's box follows the pointer with a tip under it, and a
+ * click puts the field there. Otherwise it is not there, so the fields on the page can be picked and moved.
+ */
+function PlacingPreview({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(ADD_FIELDS_TOOL_ID);
   const armedKind = useArmedKind();
   const addFieldsStore = useAddFieldsStore();

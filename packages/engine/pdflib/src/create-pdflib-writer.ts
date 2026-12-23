@@ -16,6 +16,7 @@ import {
   setLineJoin,
   type PDFField,
   type PDFObject,
+  type PDFRadioGroup,
   type PDFPage as PdfLibPage,
   type PDFRef,
 } from "pdf-lib";
@@ -728,13 +729,35 @@ function setCommonFlags(pdfField: PDFField, field: FormField): void {
   if (field.hint.trim() !== "") pdfField.acroField.dict.set(PDFName.of("TU"), PDFHexString.fromText(field.hint.trim()));
 }
 
+/** What the fields of one export share: the names taken in the form, and the radio groups made so far by name. */
+interface FormFieldContext {
+  takenNameSet: Set<string>;
+  radioGroupByName: Map<string, PDFRadioGroup>;
+}
+
 /**
- * Adds one field to the export copy's form, with its widget on the page. The field's box is in view space. Gives
- * back a text field whose size is Auto, to be fixed up once the appearances are drawn.
+ * Adds one field to the export copy's form, with its widget on the page. The field's box is in view space. A radio
+ * button joins its group, made by the first of its buttons. Gives back a text field whose size is Auto, to be fixed
+ * up once the appearances are drawn.
  */
-function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: ViewBox, field: FormField, takenSet: Set<string>): PDFTextField | null {
+function addFormField(exportDoc: PDFDocument, exportPage: PdfLibPage, view: ViewBox, field: FormField, context: FormFieldContext): PDFTextField | null {
   const form = exportDoc.getForm();
-  const name = freeFieldName(field.name, takenSet);
+
+  if (field.kind === "radio") {
+    let radioGroup = context.radioGroupByName.get(field.name);
+
+    if (radioGroup === undefined) {
+      radioGroup = form.createRadioGroup(freeFieldName(field.name, context.takenNameSet));
+      setCommonFlags(radioGroup, field);
+      context.radioGroupByName.set(field.name, radioGroup);
+    }
+
+    radioGroup.addOptionToPage(field.option, exportPage, widgetOptions(view, field));
+
+    return null;
+  }
+
+  const name = freeFieldName(field.name, context.takenNameSet);
 
   if (field.kind === "checkbox") {
     const checkBox = form.createCheckBox(name);
@@ -768,7 +791,10 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFie
   const exportPageList = exportDoc.getPages();
   const hasFormFields = Object.values(formFields).some((fieldList) => fieldList.length > 0);
   // Read only when there are fields to add: getForm() gives a file without a form an empty one.
-  const takenNameSet = new Set(hasFormFields ? exportDoc.getForm().getFields().map((field) => field.getName()) : []);
+  const context: FormFieldContext = {
+    takenNameSet: new Set(hasFormFields ? exportDoc.getForm().getFields().map((field) => field.getName()) : []),
+    radioGroupByName: new Map(),
+  };
   const autoSizeFieldList: PDFTextField[] = [];
 
   for (const [pageIndex, page] of state.pageByIndex.entries()) {
@@ -782,7 +808,7 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFie
       paintCommand(exportPage, page.view, command);
     }
     for (const field of formFields[page.pageId] ?? []) {
-      const autoSizeField = addFormField(exportDoc, exportPage, page.view, field, takenNameSet);
+      const autoSizeField = addFormField(exportDoc, exportPage, page.view, field, context);
 
       if (autoSizeField !== null) autoSizeFieldList.push(autoSizeField);
     }

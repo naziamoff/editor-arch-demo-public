@@ -14,6 +14,7 @@ const field = {
   fontSize: null,
   hint: "",
   multiline: false,
+  radioGroup: null,
 };
 
 it("inserts the field as one mark", () => {

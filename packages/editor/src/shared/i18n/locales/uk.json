@@ -170,7 +170,8 @@
   "formField": {
     "kind": {
       "text": "Текст",
-      "checkbox": "Прапорець"
+      "checkbox": "Прапорець",
+      "radio": "Перемикач"
     },
     "defaultName": "{kind} {ordinal, number}"
   },
@@ -182,7 +183,8 @@
     "kindCardLabel": "Додати поле «{kind}»",
     "cursorTip": {
       "text": "Клацніть, щоб додати текстове поле",
-      "checkbox": "Клацніть, щоб додати прапорець"
+      "checkbox": "Клацніть, щоб додати прапорець",
+      "radio": "Клацніть, щоб додати перемикач"
     },
     "bar": {
       "required": "Обов'язкове",
@@ -198,14 +200,25 @@
     "settings": {
       "title": {
         "text": "Текстове поле",
-        "checkbox": "Прапорець"
+        "checkbox": "Прапорець",
+        "radio": "Перемикач"
       },
       "back": "Усі поля",
       "name": "Назва",
       "hint": "Підказка",
       "hintPlaceholder": "Що тут написати",
       "multiline": "Кілька рядків",
-      "required": "Обов'язкове"
+      "required": "Обов'язкове",
+      "group": "Група",
+      "groupName": "Група {number, number}",
+      "groupButtons": "{count, plural, one {# кнопка} few {# кнопки} many {# кнопок} other {# кнопки}}",
+      "newGroup": "Нова група",
+      "groupNote": "Вибрати можна лише одну кнопку групи.",
+      "loneNote": "Одна кнопка — ще не вибір. Додайте другу плюсом на сторінці."
+    },
+    "groupFrame": {
+      "addOption": "Додати кнопку до групи «{group}»",
+      "move": "Перетягніть, щоб перемістити групу «{group}»"
     }
   },
   "toolPanel": {

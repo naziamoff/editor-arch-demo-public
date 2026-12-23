@@ -3,7 +3,7 @@ import { isClosedShape, shapeBounds, shapePathData } from "@editor/geometry/shap
 import { boxCenter, normalizeDegrees } from "@editor/geometry/rotation";
 import { signaturePathSet } from "@editor/geometry/signature-path";
 import type { FormField, PaintCommand, Rgb } from "@editor/engine-contract/document-writer";
-import { formFieldName } from "./form-field-name";
+import { formFieldName, radioGroupName } from "./form-field-name";
 import type { MarkObject, MarkType, ObjectBounds, ObjectFrame, PageObjectOfType, Point } from "./primitive";
 
 /** How a highlight shows through: the text under it stays readable. */
@@ -166,10 +166,13 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
         hint: field.hint,
       };
 
-      // A checkbox has no text, so no size or lines for it.
-      return field.fieldKind === "checkbox"
-        ? [{ kind: "checkbox", ...base }]
-        : [{ kind: "text", ...base, fontSize: field.fontSize, multiline: field.multiline }];
+      // A checkbox has no text, so no size or lines for it. A radio button is an option of its group's field.
+      if (field.fieldKind === "checkbox") return [{ kind: "checkbox", ...base }];
+      if (field.fieldKind === "radio") {
+        return [{ kind: "radio", ...base, name: radioGroupName(field.radioGroup ?? 0), option: base.name, hint: "" }];
+      }
+
+      return [{ kind: "text", ...base, fontSize: field.fontSize, multiline: field.multiline }];
     },
   },
 };
