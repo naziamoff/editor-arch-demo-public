@@ -138,7 +138,12 @@ export interface DateFormField extends FormFieldBase {
   dateFormat: DateFormat;
 }
 
-export type FormField = TextFormField | CheckBoxFormField | RadioButtonFormField | DropdownFormField | DateFormField;
+/** A place to sign: a viewer with signing lets the reader put a digital signature in it. */
+export interface SignatureFormField extends FormFieldBase {
+  kind: "signature";
+}
+
+export type FormField = TextFormField | CheckBoxFormField | RadioButtonFormField | DropdownFormField | DateFormField | SignatureFormField;
 
 /** The form fields of each page, in order. A page without an entry gets none. */
 export type FormFieldsByPageId = Readonly<Record<PageId, readonly FormField[]>>;

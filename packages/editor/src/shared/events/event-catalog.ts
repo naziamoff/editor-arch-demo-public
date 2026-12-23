@@ -6,7 +6,7 @@ import { defineCatalog, toEventNames, type EventMapOf } from "./define-catalog";
  * To add an event: a line here, then `notifyHostAboutEvent(EDITOR_EVENTS.<subject>.<event>, payload)` where it happens.
  */
 /** The kinds of form field, as the formField events name them. */
-const FORM_FIELD_KIND_LIST = ["text", "checkbox", "radio", "dropdown", "date"] as const;
+const FORM_FIELD_KIND_LIST = ["text", "checkbox", "radio", "dropdown", "date", "signature"] as const;
 
 export const eventCatalog = defineCatalog({
   document: {

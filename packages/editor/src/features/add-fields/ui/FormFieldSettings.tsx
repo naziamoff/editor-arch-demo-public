@@ -23,6 +23,7 @@ const TITLE_KEY: Record<FormFieldObject["fieldKind"], `title.${FormFieldObject["
   radio: "title.radio",
   dropdown: "title.dropdown",
   date: "title.date",
+  signature: "title.signature",
 };
 
 /** The value of the group menu's last item, which moves the button to a group of its own. */
@@ -276,8 +277,8 @@ export function FormFieldSettings({ pageId, field }: { pageId: PageId; field: Fo
         <h3 className={styles.title}>{t(TITLE_KEY[field.fieldKind])}</h3>
       </header>
       <TextSetting label={t("name")} value={field.name} placeholder={defaultName} onCommit={(name) => patch({ name })} />
-      {/* A radio button's tooltip would be its group's, which one button cannot speak for. */}
-      {field.fieldKind !== "radio" && (
+      {/* A radio button's tooltip would be its group's, which one button cannot speak for; a signature's place says it all. */}
+      {field.fieldKind !== "radio" && field.fieldKind !== "signature" && (
         <TextSetting label={t("hint")} value={field.hint} placeholder={t("hintPlaceholder")} onCommit={(hint) => patch({ hint })} />
       )}
       {field.fieldKind === "radio" && <RadioGroupSetting pageId={pageId} field={field} />}

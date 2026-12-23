@@ -140,7 +140,7 @@ export interface SignatureObject extends MarkTurn {
 export type SignatureFields = Omit<SignatureObject, "id" | "type">;
 
 /** What a form field asks for. Fixed once the field is placed. */
-export type FormFieldKind = "text" | "checkbox" | "radio" | "dropdown" | "date";
+export type FormFieldKind = "text" | "checkbox" | "radio" | "dropdown" | "date" | "signature";
 
 /**
  * A place to fill in: on export it becomes a field of the PDF's own form, so any viewer lets its reader fill it in.

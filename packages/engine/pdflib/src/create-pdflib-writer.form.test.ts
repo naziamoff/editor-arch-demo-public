@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString, PDFTextField } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFSignature, PDFString, PDFTextField } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import type { CheckBoxFormField, DateFormField, DropdownFormField, RadioButtonFormField, TextFormField } from "@editor/engine-contract/document-writer";
+import type { CheckBoxFormField, DateFormField, DropdownFormField, RadioButtonFormField, SignatureFormField, TextFormField } from "@editor/engine-contract/document-writer";
 import { openPdflibWriter } from "./create-pdflib-writer";
 
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../../apps/host/public/sample.pdf", import.meta.url));
@@ -112,6 +112,22 @@ describe("form fields on export", () => {
     expect(scriptOf("F")).toBe('AFDate_FormatEx("dd.mm.yyyy");');
     expect(scriptOf("K")).toBe('AFDate_KeystrokeEx("dd.mm.yyyy");');
     expect(form.getTextField("Due").acroField.getDefaultAppearance()).toMatch(/\/\S+ 0 Tf/);
+  });
+
+  it("make a signature field a place to sign, framed and on its page", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    const sign: SignatureFormField = { kind: "signature", name: "Client signature", x: 300, y: 600, width: 150, height: 33, required: true, hint: "" };
+    const saved = await writer.save({}, { "page-2": [sign] });
+    const { document, form } = await readForm(saved);
+    const field = form.getField("Client signature");
+    const [widget] = field.acroField.getWidgets();
+    const crop = document.getPages()[1]?.getCropBox() ?? { x: 0, y: 0, width: 0, height: 0 };
+
+    expect(field).toBeInstanceOf(PDFSignature);
+    expect(field.isRequired()).toBe(true);
+    expect(widget?.getRectangle()).toEqual({ x: crop.x + 300, y: crop.y + crop.height - 600 - 33, width: 150, height: 33 });
+    expect(widget?.getNormalAppearance()).toBeDefined();
+    expect(document.getPages()[1]?.node.Annots()?.size()).toBe(1);
   });
 
   it("leave the live document without a form, so the next export starts clean", async () => {

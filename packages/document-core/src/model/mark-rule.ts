@@ -166,8 +166,9 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
         hint: field.hint,
       };
 
-      // A checkbox has no text, so no size or lines for it. A radio button is an option of its group's field.
+      // A checkbox and a signature have no text, so no size or lines for them. A radio button is an option of its group's field.
       if (field.fieldKind === "checkbox") return [{ kind: "checkbox", ...base }];
+      if (field.fieldKind === "signature") return [{ kind: "signature", ...base }];
       if (field.fieldKind === "radio") {
         return [{ kind: "radio", ...base, name: radioGroupName(field.radioGroup ?? 0), option: base.name, hint: "" }];
       }
