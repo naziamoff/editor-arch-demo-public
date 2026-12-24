@@ -10,8 +10,8 @@
   width: 148px;
   padding: var(--editor-space-4);
   overflow: auto;
-  border-right: 1px solid tokens.$editor-border-color;
-  background: tokens.$editor-surface-color;
+
+  @include mixins.workspace-well;
 }
 
 .thumbnail {

@@ -28,9 +28,7 @@ $_functional-color-map: (
   flex-direction: column;
   align-items: center;
   width: 60px;
-  padding-top: var(--editor-space-3);
-  border-right: 1px solid tokens.$editor-border-color;
-  background: tokens.$editor-chrome-color;
+  // Lies on the editor's white frame.
 
   // The mark takes the active block's color.
   @include _functional-colors(data-active-functional);
@@ -39,7 +37,7 @@ $_functional-color-map: (
 // The active block: a 48 square in its colour that slides to the active item.
 .mark {
   position: absolute;
-  top: calc(var(--editor-space-3) + 4px);
+  top: 4px;
   left: 50%;
   width: 48px;
   height: 48px;
