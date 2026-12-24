@@ -176,6 +176,7 @@ const MARK_RULE_BY_TYPE: { readonly [T in MarkType]: MarkRule<PageObjectOfType<T
         height: field.height,
         required: field.required,
         hint: field.hint,
+        ...(field.rotation === undefined ? {} : { rotation: field.rotation }),
       };
 
       // A checkbox and a signature have no text, so no size or lines for them. A radio button is an option of its group's field.

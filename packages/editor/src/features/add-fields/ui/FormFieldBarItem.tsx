@@ -56,7 +56,7 @@ function FormFieldControls({ pageId, field }: { pageId: PageId; field: FormField
 
     if (page === undefined) return;
 
-    const copy = copyFormField(field, page, nextOrdinalOf(field.fieldKind));
+    const copy = copyFormField(field, page, nextOrdinalOf(field.fieldKind), page.turn);
 
     insertAndSelect(pageId, () =>
       duplicateFormField(

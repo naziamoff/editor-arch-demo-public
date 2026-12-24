@@ -66,3 +66,12 @@ describe("nextOptionPlace", () => {
     expect(nextOptionPlace([last], [last], page)).toEqual({ x: 82, y: 770, width: 14, height: 14 });
   });
 });
+
+describe("the next button on a turned page", () => {
+  it("goes under the last one as the page is shown", () => {
+    const upright = { ...radio("r1", 100, 100), rotation: 270 };
+
+    // A page turned 90° shows its x going down the screen.
+    expect(nextOptionPlace([upright], [upright], page, 90)).toEqual({ x: 122, y: 100, width: 14, height: 14 });
+  });
+});

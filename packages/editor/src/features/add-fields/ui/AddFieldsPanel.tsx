@@ -61,12 +61,7 @@ export function AddFieldsPanel() {
   // With the tool on, a copied field can come back even when nothing is selected.
   usePasteFormField(panelRef);
 
-  // Fields cannot stand upright on a turned page yet, so a turned page takes no new field.
-  const pageShapeOf = (pageId: PageId) => {
-    const page = readSnapshot().pageById[pageId];
-
-    return page === undefined || page.turn !== 0 ? undefined : page;
-  };
+  const pageShapeOf = (pageId: PageId) => readSnapshot().pageById[pageId];
 
   // Turning the tool off forgets the card that waited for the page.
   useEffect(() => () => addFieldsStore.getState().disarm(), [addFieldsStore]);

@@ -248,3 +248,10 @@ describe("mark rotation", () => {
     expect(resizeMark(rotateMark(blueBox, 15), { position: { x: 0, y: 0 }, width: 10, height: 10 }).rotation).toBe(15);
   });
 });
+
+describe("turned form fields", () => {
+  it("give the form their turn with their box, and no turn when upright", () => {
+    expect(markFormFields({ ...textField, rotation: 270 })[0]).toMatchObject({ x: 60, y: 555, width: 228, height: 21, rotation: 270 });
+    expect(markFormFields(textField)[0]).not.toHaveProperty("rotation");
+  });
+});

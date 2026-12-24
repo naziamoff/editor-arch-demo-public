@@ -1,4 +1,6 @@
-import type { FormFieldObject, ObjectBounds, PageObject, Point } from "@editor/document/model/primitive";
+import type { FormFieldObject, ObjectBounds, PageObject, PageTurn, Point } from "@editor/document/model/primitive";
+import { footprintOf, pageBoxOf } from "@/shared/lib/page-turn";
+import { shownFootprintOf, shownPageOf } from "./shown-frame";
 
 /** The air between a group's buttons and its frame, in page units. */
 export const GROUP_FRAME_PADDING = 8;
@@ -25,8 +27,9 @@ export function isRadioButton(pageObject: PageObject): pageObject is RadioButton
   return pageObject.type === "form-field" && pageObject.fieldKind === "radio" && pageObject.radioGroup !== null;
 }
 
+/** The box the field takes on the page, turned with it. */
 function boxOf(field: FormFieldObject): Box {
-  return { x: field.position.x, y: field.position.y, width: field.width, height: field.height };
+  return footprintOf(field);
 }
 
 /** The number for a new group: one past the highest any radio button of the file has. */
@@ -61,10 +64,32 @@ export function groupFrame(mateList: readonly RadioButton[], extra?: Box): Box {
 }
 
 /**
- * Where the group's next button goes: under its last one, as far as the last two are apart (or a button and a gap),
- * past any field in the way; with no room left under it, to its right in the same row, then to its left.
+ * Where the group's next button goes, as the box it takes on the page: under its last one, as far as the last two are
+ * apart (or a button and a gap), past any field in the way; with no room left under it, to its right in the same row,
+ * then to its left. Under, right and left are as the page is shown, turned by `turn`.
  */
-export function nextOptionPlace(mateList: readonly RadioButton[], pageObjectList: readonly PageObject[], page: ObjectBounds): Box {
+export function nextOptionPlace(
+  mateList: readonly RadioButton[],
+  pageObjectList: readonly PageObject[],
+  page: ObjectBounds,
+  turn: PageTurn = 0,
+): Box {
+  if (turn === 0) return nextShownOptionPlace(mateList, pageObjectList, page);
+
+  // Worked out on the page as shown, with every field where it shows, then brought back.
+  const toShown = <F extends FormFieldObject>(field: F): F => {
+    const shown = shownFootprintOf(field, page, turn);
+    const { rotation: _rotation, ...rest } = field;
+
+    return { ...rest, position: { x: shown.x, y: shown.y }, width: shown.width, height: shown.height } as F;
+  };
+  const shownMateList = mateList.map(toShown).sort((a, b) => a.position.y - b.position.y || a.position.x - b.position.x);
+  const shownObjectList = pageObjectList.map((pageObject) => (pageObject.type === "form-field" ? toShown(pageObject) : pageObject));
+
+  return pageBoxOf(nextShownOptionPlace(shownMateList, shownObjectList, shownPageOf(page, turn)), page, turn);
+}
+
+function nextShownOptionPlace(mateList: readonly RadioButton[], pageObjectList: readonly PageObject[], page: ObjectBounds): Box {
   const last = mateList[mateList.length - 1];
 
   if (last === undefined) throw new Error("a group has at least one button");

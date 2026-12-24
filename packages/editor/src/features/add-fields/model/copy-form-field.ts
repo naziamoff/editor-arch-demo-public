@@ -1,19 +1,25 @@
-import type { FormFieldFields, FormFieldObject, ObjectBounds } from "@editor/document/model/primitive";
+import type { FormFieldFields, FormFieldObject, ObjectBounds, PageTurn } from "@editor/document/model/primitive";
+import { positionForShownAt, shownFootprintOf, shownPageOf } from "./shown-frame";
 
 /** Between a field and its copy, in page units. */
 export const COPY_GAP = 8;
 
 /**
  * A copy of `field` with the next number of its kind: right under it, or right above it when there is no room
- * below on the page. It keeps the name, size and settings; the export tells two equal names apart ("Company 2").
+ * below on the page. It keeps the name, size, turn and settings; the export tells two equal names apart ("Company 2").
+ * Under and above are as the page is shown, turned by `turn`.
  */
-export function copyFormField(field: FormFieldObject, page: ObjectBounds, ordinal: number): FormFieldFields {
-  const below = field.position.y + field.height + COPY_GAP;
-  const fitsBelow = below + field.height <= page.height;
+export function copyFormField(field: FormFieldObject, page: ObjectBounds, ordinal: number, turn: PageTurn = 0): FormFieldFields {
+  const shown = shownFootprintOf(field, page, turn);
+  const shownPage = shownPageOf(page, turn);
+  const below = shown.y + shown.height + COPY_GAP;
+  const fitsBelow = below + shown.height <= shownPage.height;
+  const shownAt = { x: shown.x, y: fitsBelow ? below : Math.max(0, shown.y - shown.height - COPY_GAP) };
 
   return {
     fieldKind: field.fieldKind,
-    position: { x: field.position.x, y: fitsBelow ? below : Math.max(0, field.position.y - field.height - COPY_GAP) },
+    position: positionForShownAt(shownAt, field, page, turn),
+    ...(field.rotation === undefined ? {} : { rotation: field.rotation }),
     width: field.width,
     height: field.height,
     ordinal,

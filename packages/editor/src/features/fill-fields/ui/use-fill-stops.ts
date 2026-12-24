@@ -7,5 +7,5 @@ export function useFillStops(): FillStop[] {
   const pageIdList = useDocumentValue((snapshot) => snapshot.pageIdList);
   const pageById = useDocumentValue((snapshot) => snapshot.pageById);
 
-  return useMemo(() => fillStopList(pageIdList, (pageId) => pageById[pageId]?.objectList ?? []), [pageIdList, pageById]);
+  return useMemo(() => fillStopList(pageIdList, (pageId) => pageById[pageId]?.objectList ?? [], (pageId) => pageById[pageId]), [pageIdList, pageById]);
 }

@@ -1,4 +1,6 @@
-import type { FormFieldFields, FormFieldObject, ObjectBounds, PageId, PageObject, Point } from "@editor/document/model/primitive";
+import type { FormFieldFields, FormFieldObject, ObjectBounds, PageId, PageObject, PageTurn, Point } from "@editor/document/model/primitive";
+import { footprintOf, shownBoxOf } from "@/shared/lib/page-turn";
+import { positionForShownAt, shownPageOf } from "./shown-frame";
 
 /** The clipboard type a copied field goes under; its value is the clip's id, the field itself stays in the editor. */
 export const FIELD_CLIP_TYPE = "application/x-proteus-form-field";
@@ -33,16 +35,23 @@ function isCentreInside(box: PageRect, rect: PageRect): boolean {
 
 /** Whether a paste goes back to the field's own page: only while its place there is on screen. */
 export function isPlaceInView(field: FormFieldObject, visible: PageRect | null): boolean {
-  return visible !== null && isCentreInside({ ...field.position, width: field.width, height: field.height }, visible);
+  return visible !== null && isCentreInside(footprintOf(field), visible);
 }
 
 /**
  * Where a pasted field lands on its page: at the copied field's place while that is on screen, in the middle of the
  * part on screen otherwise. A field already there pushes it a field's height and a gap down (up at the page's foot),
- * so pasting again makes a column. Kept on the page, on whole page units.
+ * so pasting again makes a column. Down and up are as the page is shown, turned by `turn`. Kept on the page, on
+ * whole page units.
  */
-export function pastePosition(field: FormFieldObject, visible: PageRect | null, takenList: readonly Point[], page: ObjectBounds): Point {
-  const box = { ...field.position, width: field.width, height: field.height };
+export function pastePosition(
+  field: FormFieldObject,
+  visible: PageRect | null,
+  takenList: readonly Point[],
+  page: ObjectBounds,
+  turn: PageTurn = 0,
+): Point {
+  const box = footprintOf(field);
   let { x, y } = box;
 
   if (visible !== null && !isCentreInside(box, visible)) {
@@ -50,15 +59,23 @@ export function pastePosition(field: FormFieldObject, visible: PageRect | null, 
     y = visible.y + (visible.height - box.height) / 2;
   }
 
-  const step = box.height + PASTE_GAP;
-  const stepY = y + box.height + step <= page.height ? step : -step;
-  const isTaken = () => takenList.some((taken) => Math.abs(taken.x - x) < 2 && Math.abs(taken.y - y) < 2);
+  const shown = shownBoxOf({ x, y, width: box.width, height: box.height }, page, turn);
+  const shownPage = shownPageOf(page, turn);
+  const positionAt = (shownX: number, shownY: number) => positionForShownAt({ x: shownX, y: shownY }, field, page, turn);
+  const step = shown.height + PASTE_GAP;
+  const stepY = shown.y + shown.height + step <= shownPage.height ? step : -step;
+  let shownY = shown.y;
+  const isTaken = () => {
+    const at = positionAt(shown.x, shownY);
 
-  for (let count = 0; count < MAX_PASTE_STEP_COUNT && isTaken(); count += 1) y += stepY;
+    return takenList.some((taken) => Math.abs(taken.x - at.x) < 2 && Math.abs(taken.y - at.y) < 2);
+  };
 
-  const keep = (value: number, room: number) => Math.round(Math.max(0, Math.min(room, value)));
+  for (let count = 0; count < MAX_PASTE_STEP_COUNT && isTaken(); count += 1) shownY += stepY;
 
-  return { x: keep(x, page.width - box.width), y: keep(y, page.height - box.height) };
+  const keep = (value: number, room: number) => Math.max(0, Math.min(room, value));
+
+  return positionAt(keep(shown.x, shownPage.width - shown.width), keep(shownY, shownPage.height - shown.height));
 }
 
 /**
@@ -73,6 +90,7 @@ export function pastedFormField(field: FormFieldObject, position: Point, allObje
   return {
     fieldKind: field.fieldKind,
     position,
+    ...(field.rotation === undefined ? {} : { rotation: field.rotation }),
     width: field.width,
     height: field.height,
     ordinal: isOrdinalTaken ? nextOrdinal : field.ordinal,

@@ -70,3 +70,17 @@ describe("nextOrdinal", () => {
     expect(nextOrdinal([{ id: "h", type: "highlight", position: { x: 0, y: 0 }, width: 1, height: 1, color: "#ff0" }], "text")).toBe(1);
   });
 });
+
+describe("placeFormField on a turned page", () => {
+  it("turns the field back so it stands upright, centred on the point, the box it takes kept inside the page", () => {
+    const placed = placeFormField("text", size, { x: 300, y: 400 }, page, 1, null, 90);
+
+    expect(placed).toMatchObject({ position: { x: 226, y: 390 }, width: 150, height: 21, rotation: 270 });
+    // Near the page's top edge: the box it takes is 150 tall there, so it moves down to fit.
+    expect(placeFormField("text", size, { x: 300, y: 10 }, page, 1, null, 90).position).toEqual({ x: 226, y: 71 });
+  });
+
+  it("leaves the turn out on an unturned page", () => {
+    expect(placeFormField("text", size, { x: 300, y: 400 }, page, 1)).not.toHaveProperty("rotation");
+  });
+});
