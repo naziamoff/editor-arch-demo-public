@@ -239,6 +239,56 @@ describe("what the writer is asked", () => {
   });
 });
 
+describe("password", () => {
+  const setPassword = (password: string | null): DocumentPrimitive[] => [{ kind: "set-password", password }];
+
+  it("opens with none, and locks the export with the one set, as one step of the history", async () => {
+    const { session, writer } = openSession();
+
+    await session.exportBytes();
+    await session.submitChange(applyList, setPassword("open sesame"));
+    await session.exportBytes();
+
+    expect(writer.savedPasswordList).toEqual([null, "open sesame"]);
+    expect(session.getSnapshot()).toMatchObject({ asksForPassword: true, canUndo: true });
+  });
+
+  it("changes and takes it off as steps of their own, and undo puts back the one before", async () => {
+    const { session, writer } = openSession();
+
+    await session.submitChange(applyList, setPassword("first"));
+    await session.submitChange(applyList, setPassword("second"));
+    await session.submitChange(applyList, setPassword(null));
+    expect(session.getSnapshot().asksForPassword).toBe(false);
+
+    await session.undo();
+    await session.exportBytes();
+
+    expect(writer.savedPasswordList).toEqual(["second"]);
+    expect(session.getSnapshot().asksForPassword).toBe(true);
+  });
+
+  it("refuses an empty password and keeps the one the file has", async () => {
+    const { session, writer } = openSession();
+
+    await session.submitChange(applyList, setPassword("first"));
+    await expect(session.submitChange(applyList, setPassword(""))).rejects.toMatchObject({ fault: { code: "empty-password" } });
+    await session.exportBytes();
+
+    expect(writer.savedPasswordList).toEqual(["first"]);
+  });
+
+  it("leaves the pages as they were: no page is rebuilt and none of their subscribers hears of it", async () => {
+    const { session, writer } = openSession([["Title"]]);
+    const pageBefore = session.getSnapshot().pageById["page-1"];
+
+    await session.submitChange(applyList, setPassword("open sesame"));
+
+    expect(writer.renderedPageIdList).toEqual([]);
+    expect(session.getSnapshot().pageById["page-1"]).toBe(pageBefore);
+  });
+});
+
 describe("when the writer refuses", () => {
   const refuseCyrillic: FakeWriterOptions = {
     refuse: (_pageId, textList) => textList.some((text) => /\p{Script=Cyrillic}/u.test(text.text)),

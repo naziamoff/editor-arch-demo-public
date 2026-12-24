@@ -41,6 +41,8 @@ export interface DocumentState {
    * only putting its id back in `pageIdList`, with nothing for the writer to rebuild.
    */
   pageById: Readonly<Record<PageId, PageState>>;
+  /** What the exported file asks for to open; null opens it for anyone. */
+  password: string | null;
 }
 
 /** Gives a new object its id. Not part of the state, so ids are never reused, even after undo. */
@@ -65,7 +67,7 @@ export function createInitialState(source: PdfSource): DocumentState {
     };
   }
 
-  return { pageIdList: source.pageList.map((page) => page.id), pageById };
+  return { pageIdList: source.pageList.map((page) => page.id), pageById, password: null };
 }
 
 /** What the writer is asked to show for the page's text. */
@@ -137,6 +139,12 @@ function applyPagePrimitive(state: DocumentState, primitive: PagePrimitive): Doc
 
 /** The state after one primitive. Pure: the given state is left as it was. */
 export function applyPrimitive(state: DocumentState, primitive: DocumentPrimitive, newObjectId: NewObjectId): DocumentState {
+  if (primitive.kind === "set-password") {
+    if (primitive.password === "") throw new DocumentError("empty-password", { message: "a password cannot be empty" });
+
+    return { ...state, password: primitive.password };
+  }
+
   return isPagePrimitive(primitive) ? applyPagePrimitive(state, primitive) : applyObjectPrimitive(state, primitive, newObjectId);
 }
 

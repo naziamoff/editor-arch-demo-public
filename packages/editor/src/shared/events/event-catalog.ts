@@ -92,7 +92,7 @@ export const eventCatalog = defineCatalog({
   functional: {
     switched: {
       when: "користувач перейшов до іншого блоку інструментів (панеллю навігації чи перемикачем на mobile)",
-      payload: { from: ["edit", "sign", "fields", "organize"], to: ["edit", "sign", "fields", "organize"] },
+      payload: { from: ["edit", "sign", "fields", "organize", "protect"], to: ["edit", "sign", "fields", "organize", "protect"] },
     },
   },
   pages: {
@@ -175,6 +175,16 @@ export const eventCatalog = defineCatalog({
     pasted: {
       when: "ядро прийняло поле, вставлене з буфера: на його місце, коли воно на екрані, інакше посеред видимої частини поточної сторінки",
       payload: { pageIndex: "number", fieldKind: FORM_FIELD_KIND_LIST },
+    },
+  },
+  password: {
+    set: {
+      when: "ядро прийняло пароль на відкриття файлу з інструмента «Пароль»; isChange — файл уже мав пароль, і його замінено новим",
+      payload: { isChange: "boolean" },
+    },
+    removed: {
+      when: "ядро прийняло зняття пароля: файл знову відкривається без нього",
+      payload: {},
     },
   },
   history: {

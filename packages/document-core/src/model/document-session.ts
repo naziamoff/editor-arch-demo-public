@@ -31,6 +31,8 @@ export interface DocumentSnapshot {
   pageIdList: PageId[];
   /** Pages by id. May also hold pages removed from the document: read the document's pages from `pageIdList`. */
   pageById: Record<PageId, PageSnapshot>;
+  /** The exported file asks for a password to open. The password itself stays in the core. */
+  asksForPassword: boolean;
   canUndo: boolean;
   canRedo: boolean;
   revision: number;
@@ -163,7 +165,7 @@ function computeNextState<TPayload>(
 }
 
 /**
- * The core keeps the document (pages, text, marks) as immutable state, and the history as the states before each
+ * The core keeps the document (pages, text, marks, the password) as immutable state, and the history as the states before each
  * change. A change, an undo and a redo are all the same move: to another state. The writer only rebuilds the pages
  * whose text differs; marks reach it as paint and form fields on export.
  */
@@ -183,6 +185,7 @@ export function createDocumentSession({
   let snapshot: DocumentSnapshot = {
     pageIdList: [...state.pageIdList],
     pageById: Object.fromEntries(state.pageIdList.map((pageId) => [pageId, readPage(writer, pageStateOf(state, pageId), 0)])),
+    asksForPassword: state.password !== null,
     canUndo: false,
     canRedo: false,
     revision: 0,
@@ -204,6 +207,7 @@ export function createDocumentSession({
       // The same list while the order holds, so whoever reads only the page list does not redraw on every change.
       pageIdList: previous.pageIdList === state.pageIdList ? snapshot.pageIdList : [...state.pageIdList],
       pageById,
+      asksForPassword: state.password !== null,
       canUndo: undoStack.length > 0,
       canRedo: redoStack.length > 0,
       revision: snapshot.revision + 1,
@@ -300,7 +304,7 @@ export function createDocumentSession({
         undoStack.push(current);
       });
     },
-    exportBytes: () => writer.save(paintOf(state), formFieldsOf(state), exportPageListOf(state)),
+    exportBytes: () => writer.save(paintOf(state), formFieldsOf(state), exportPageListOf(state), state.password),
     measureInsertTextWidth: (pageId, text, fontSize) =>
       writer.measureText(pageId, { sourceIndex: null, text, fontSize, position: { x: 0, y: 0 } }).width,
     subscribe: (listener) => {

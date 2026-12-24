@@ -288,6 +288,15 @@ export interface RotatePagePrimitive {
   turn: PageTurn;
 }
 
+/**
+ * Puts a password on the file, a new one in place of the one it has, or takes it off with null: the exported file
+ * then asks for it to open. Of the whole document, so no page. The core refuses an empty password.
+ */
+export interface SetPasswordPrimitive {
+  kind: "set-password";
+  password: string | null;
+}
+
 /** Takes a page out of the document, with everything on it. The core refuses to take the last one. */
 export interface RemovePagePrimitive {
   kind: "remove-page";
@@ -318,4 +327,4 @@ export type ObjectPrimitive =
  * How a feature describes a change: each primitive turns the document's state into the next one. There are no
  * inverses: undo goes back to the state before the change.
  */
-export type DocumentPrimitive = ObjectPrimitive | PagePrimitive;
+export type DocumentPrimitive = ObjectPrimitive | PagePrimitive | SetPasswordPrimitive;

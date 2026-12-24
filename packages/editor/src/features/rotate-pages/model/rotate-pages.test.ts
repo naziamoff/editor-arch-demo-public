@@ -10,7 +10,7 @@ function snapshotWith(turnById: Record<string, PageTurn>): DocumentSnapshot {
     Object.entries(turnById).map(([id, turn]) => [id, { id, width: 100, height: 100, turn } as PageSnapshot]),
   );
 
-  return { pageIdList: Object.keys(turnById), pageById, canUndo: false, canRedo: false, revision: 0 };
+  return { pageIdList: Object.keys(turnById), pageById, asksForPassword: false, canUndo: false, canRedo: false, revision: 0 };
 }
 
 it("turns each page a quarter turn on from its own turn, in one change, and tells the host how many", async () => {
