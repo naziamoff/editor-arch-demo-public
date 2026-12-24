@@ -90,6 +90,16 @@ describe("form fields", () => {
     expect(markFormFields({ ...textField, fieldKind: "checkbox", checked: true })[0]).toMatchObject({ kind: "checkbox", checked: true });
     expect(markFormFields({ ...textField, fieldKind: "dropdown", optionList: ["A", "B"], value: "B" })[0]).toMatchObject({ value: "B" });
     expect(markFormFields({ ...textField, fieldKind: "dropdown", optionList: ["A"], value: "B" })[0]).toMatchObject({ value: "" });
+    expect(markFormFields({ ...textField, fieldKind: "dropdown", optionList: ["A", "B"], value: " B " })[0]).toMatchObject({ value: "B" });
+  });
+
+  it("give a date field its format, month first when none was picked", () => {
+    const date: FormFieldObject = { ...textField, fieldKind: "date", fontSize: 10, value: "03/14/2026" };
+
+    expect(markFormFields(date)).toEqual([
+      { kind: "date", name: "Date 3", x: 60, y: 555, width: 228, height: 21, required: true, fontSize: 10, hint: "", dateFormat: "MM/DD/YYYY", value: "03/14/2026" },
+    ]);
+    expect(markFormFields({ ...date, dateFormat: "DD.MM.YYYY" })[0]).toMatchObject({ dateFormat: "DD.MM.YYYY" });
   });
 
   it("paint a signed signature field's signature in its box, and give the form nothing for it", () => {
@@ -129,6 +139,24 @@ describe("toRgb", () => {
     expect(toRgb("rgb(0, 255, 0)")).toEqual({ r: 0, g: 1, b: 0 });
     expect(toRgb("yellow")).toEqual({ r: 1, g: 1, b: 0 });
   });
+
+  it("reads each channel of rgb() and rgba() on its own, spaces or none", () => {
+    const blue = { r: 51 / 255, g: 102 / 255, b: 204 / 255 };
+
+    expect(toRgb("rgb(51, 102, 204)")).toEqual(blue);
+    expect(toRgb("rgb(51,102,204)")).toEqual(blue);
+    expect(toRgb("rgba( 51 , 102 , 204 , 0.5)")).toEqual(blue);
+    expect(toRgb("  #3366cc ")).toEqual(blue);
+  });
+
+  it("paints yellow for a colour that only looks like one", () => {
+    const yellow = { r: 1, g: 1, b: 0 };
+
+    expect(toRgb("#3366cc80")).toEqual(yellow);
+    expect(toRgb("x#3366cc")).toEqual(yellow);
+    expect(toRgb("not rgb(51, 102, 204)")).toEqual(yellow);
+    expect(toRgb("rgb(51, 102)")).toEqual(yellow);
+  });
 });
 
 describe("mark paint", () => {
@@ -144,7 +172,7 @@ describe("mark paint", () => {
     expect(paint).toMatchObject({
       kind: "path",
       pathData: expect.stringMatching(/^M40 60/),
-      stroke: { width: 2, opacity: 1, lineCap: "round" },
+      stroke: { width: 2, opacity: 1, lineCap: "round", lineJoin: "miter" },
       fill: null,
       blendMode: "normal",
     });
@@ -156,7 +184,11 @@ describe("mark paint", () => {
   });
 
   it("strokes a drawing with round joins as a smoothed curve, a highlighter wide, see-through and multiplied", () => {
-    expect(markPaint(greenInk)[0]).toMatchObject({ pathData: expect.stringContaining("C"), stroke: { lineJoin: "round", width: 3 } });
+    expect(markPaint(greenInk)[0]).toMatchObject({
+      kind: "path",
+      pathData: expect.stringContaining("C"),
+      stroke: { lineCap: "round", lineJoin: "round", width: 3 },
+    });
     expect(markPaint({ ...greenInk, brush: "highlighter" })[0]).toMatchObject({
       stroke: { width: 15, opacity: 0.4 },
       blendMode: "multiply",
@@ -218,6 +250,12 @@ describe("mark resize", () => {
     const line: ShapeObject = { ...blueBox, shapeKind: "line", start: { x: 0, y: 0 }, end: { x: 100, y: 0 } };
 
     expect(resizeMark(line, { position: { x: 0, y: 0 }, width: 50, height: 30 })).toMatchObject({ start: { x: 0, y: 0 }, end: { x: 50, y: 0 } });
+  });
+
+  it("keeps an upright line upright", () => {
+    const line: ShapeObject = { ...blueBox, shapeKind: "line", start: { x: 0, y: 0 }, end: { x: 0, y: 100 } };
+
+    expect(resizeMark(line, { position: { x: 0, y: 0 }, width: 50, height: 30 })).toMatchObject({ start: { x: 0, y: 0 }, end: { x: 0, y: 30 } });
   });
 
   it("scales a stroke's points and keeps its thickness", () => {

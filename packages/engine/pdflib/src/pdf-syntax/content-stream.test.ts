@@ -43,6 +43,23 @@ describe("tokenise", () => {
     expect(latin1(showTextBytes(tj!))).toBe("a(b)c\\dA\n");
   });
 
+  it("decodes every escape a literal string can hold", () => {
+    const text = (source: string) => latin1(showTextBytes(tokenise(bytes(`${source} Tj`))[0]!));
+
+    expect(text("(\\t\\b\\f\\r\\n)")).toBe("\t\b\f\r\n");
+    // A backslash before a line break joins the lines, whichever break it is.
+    expect(text("(ab\\\ncd)")).toBe("abcd");
+    expect(text("(ab\\\r\ncd)")).toBe("abcd");
+    expect(text("(ab\\\rcd)")).toBe("abcd");
+    // Octal takes one to three digits and stops at the first that is not one.
+    expect(text("(\\7)")).toBe("\x07");
+    expect(text("(\\0053)")).toBe("\x053");
+    expect(text("(\\18)")).toBe("\x018");
+    expect(text("(\\101\\60)")).toBe("A0");
+    // Any other escaped character stands for itself.
+    expect(text("(\\q)")).toBe("q");
+  });
+
   it("handles balanced parentheses inside a literal string", () => {
     const [tj] = tokenise(bytes("(outer (inner) tail) Tj"));
     expect(latin1(showTextBytes(tj!))).toBe("outer (inner) tail");
@@ -55,6 +72,14 @@ describe("tokenise", () => {
     expect(showTextBytes(odd!)[0]).toBe(0x40);
   });
 
+  it("reads hex digits in either case, and skips what is not one", () => {
+    const text = (source: string) => latin1(showTextBytes(tokenise(bytes(`${source} Tj`))[0]!));
+
+    expect(text("<48656c6C6f>")).toBe("Hello");
+    expect(text("<48 65\n6C 6C 6F>")).toBe("Hello");
+    expect(text("<4 8 6 9>")).toBe("Hi");
+  });
+
   it("collects every string in a TJ array", () => {
     const [tj] = tokenise(bytes("[(Hel) -120 (lo) 25 ( wor) (ld)] TJ"));
     expect(latin1(showTextBytes(tj!))).toBe("Hello world");
@@ -63,6 +88,47 @@ describe("tokenise", () => {
   it("skips comments", () => {
     const out = tokenise(bytes("% a comment (with parens)\n(text) Tj"));
     expect(out.map((i) => i.operator)).toEqual(["Tj"]);
+    expect(tokenise(bytes("% ends at a carriage return\r(text) Tj")).map((i) => i.operator)).toEqual(["Tj"]);
+  });
+
+  it("spans an instruction from its first operand to its operator", () => {
+    const source = bytes("BT /F1 12 Tf ET");
+    const tf = tokenise(source).find((i) => i.operator === "Tf");
+
+    expect(latin1(source.subarray(tf?.start ?? 0, tf?.end ?? 0))).toBe("/F1 12 Tf");
+  });
+
+  it("reads numbers in every form PDF writes them, and nothing else as one", () => {
+    const [td] = tokenise(bytes("-.5 +3 4. 0.25 Td"));
+
+    expect(td?.operands.map((t) => t.number)).toEqual([-0.5, 3, 4, 0.25]);
+    expect(tokenise(bytes("1.2.3 a1")).map((i) => i.operator)).toEqual(["1.2.3", "a1"]);
+  });
+
+  it("takes true, false and null as operands, not operators", () => {
+    const [instruction] = tokenise(bytes("true false null /X op"));
+
+    expect(instruction?.operator).toBe("op");
+    expect(instruction?.operands.map((t) => t.name)).toEqual(["true", "false", "null", "X"]);
+  });
+
+  it("reads a dictionary operand whole, a '>>' inside its strings included", () => {
+    const source = bytes("/Span <</Alt (a >> b) /MCID 0>> BDC (x) Tj EMC");
+    const out = tokenise(source);
+    const dict = out[0]?.operands[1];
+
+    expect(out.map((i) => i.operator)).toEqual(["BDC", "Tj", "EMC"]);
+    expect(dict?.kind).toBe("dict");
+    expect(dict?.items?.map((t) => t.name ?? t.number)).toEqual(["Alt", undefined, "MCID", 0]);
+    expect(latin1(source.subarray(dict?.start ?? 0, dict?.end ?? 0))).toBe("<</Alt (a >> b) /MCID 0>>");
+    expect(latin1(showTextBytes(out[1]!))).toBe("x");
+  });
+
+  it("reads an array inside an array, and stops one cut short at the end", () => {
+    const [instruction] = tokenise(bytes("[(a) [1 2] ] op"));
+
+    expect(instruction?.operands[0]?.items?.map((t) => t.kind)).toEqual(["string", "array"]);
+    expect(tokenise(bytes("[(a) 1"))).toEqual([]);
   });
 
   // An inline image's binary payload will contain bytes that look like
@@ -73,6 +139,28 @@ describe("tokenise", () => {
     const out = tokenise(bytes(`q BI /W 2 /H 2 ID ${payload} EI Q (after) Tj`));
     expect(out.map((i) => i.operator)).toEqual(["q", "BI", "Q", "Tj"]);
     expect(latin1(showTextBytes(out[3]!))).toBe("after");
+  });
+
+  it("ends an inline image only at an EI that stands alone", () => {
+    // "xEI" has no space before it and "EIQ" runs on into a word: neither ends the image.
+    const out = tokenise(bytes("BI /W 2 ID xEI EIQ cd EI Q (after) Tj"));
+
+    expect(out.map((i) => i.operator)).toEqual(["BI", "Q", "Tj"]);
+    expect(latin1(showTextBytes(out[2]!))).toBe("after");
+  });
+
+  it("starts an inline image's data only at an ID that stands alone", () => {
+    const out = tokenise(bytes("BI /IDs 1 ID x EI Q"));
+
+    expect(out.map((i) => i.operator)).toEqual(["BI", "Q"]);
+  });
+
+  it("ends an inline image with the stream when no EI follows, or right at the end", () => {
+    const cut = bytes("q BI /W 2 ID abc");
+    const atEnd = bytes("BI ID x EI");
+
+    expect(tokenise(cut).map((i) => [i.operator, i.end])).toEqual([["q", 1], ["BI", cut.length]]);
+    expect(tokenise(atEnd).map((i) => [i.operator, i.start, i.end])).toEqual([["BI", 0, atEnd.length]]);
   });
 
   it("does not loop on a stray closing bracket", () => {
@@ -91,6 +179,7 @@ describe("nameKey", () => {
     expect(nameKey("Logo\u00e9")).toBe("Logo#E9");
     expect(nameKey("A#41")).toBe("A#2341");
     expect(nameKey("a/b(c)")).toBe("a#2Fb#28c#29");
+    expect(nameKey("~\u007f!")).toBe("~#7F!");
   });
 
   it("gives back what the tokeniser read, and the key pdf-lib holds for it", () => {

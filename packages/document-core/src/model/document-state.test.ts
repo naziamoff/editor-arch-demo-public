@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { fakePdfSource } from "../testing/fake-writer";
-import { applyPrimitive, createInitialState, toPageTextList, type NewObjectId } from "./document-state";
-import type { ShapeObject } from "./primitive";
+import { DocumentError, type DocumentFaultCode } from "./document-error";
+import { applyPrimitive, createInitialState, toPageTextList, type DocumentState, type NewObjectId } from "./document-state";
+import type { DocumentPrimitive, ShapeObject } from "./primitive";
 
 const blueBoxShape: Omit<ShapeObject, "id"> = {
   type: "shape",
@@ -14,6 +15,19 @@ const blueBoxShape: Omit<ShapeObject, "id"> = {
   strokeWidth: 2,
   cornerRadius: 4,
 };
+
+/** The code the core refuses the primitive with, or null when it takes it. */
+function refusalOf(state: DocumentState, primitive: DocumentPrimitive): DocumentFaultCode | null {
+  try {
+    applyPrimitive(state, primitive, counter());
+
+    return null;
+  } catch (error) {
+    if (error instanceof DocumentError) return error.fault.code as DocumentFaultCode;
+
+    throw error;
+  }
+}
 
 function counter(): NewObjectId {
   let number = 1;
@@ -149,12 +163,113 @@ describe("document state", () => {
   });
 
   it("leaves the turn out of upright text", () => {
+    const source = fakePdfSource([["Title"]]);
+    const run = source.pageList[0]?.textRunList[0];
+
+    if (run !== undefined) run.rotation = 0;
+
     const state = applyPrimitive(
-      createInitialState(fakePdfSource([["Title"]])),
+      createInitialState(source),
       { kind: "insert-text-object", pageId: "page-1", position: { x: 1, y: 2 }, text: "Added", fontSize: 14, rotation: 0 },
       counter(),
     );
 
     expect(state.pageById["page-1"]?.textList.map((text) => "rotation" in text)).toEqual([false, false]);
+  });
+
+  it("moves and removes the one object named, text or mark, and leaves the others where they were", () => {
+    const newObjectId = counter();
+    let state = createInitialState(fakePdfSource([["Title", "Body"]]));
+
+    state = applyPrimitive(state, { kind: "insert-mark-object", pageId: "page-1", mark: blueBoxShape }, newObjectId);
+    state = applyPrimitive(state, { kind: "insert-mark-object", pageId: "page-1", mark: { ...blueBoxShape, strokeColor: "#ff0000" } }, newObjectId);
+    state = applyPrimitive(state, { kind: "move-object", pageId: "page-1", objectId: "pdf-text-1-0", position: { x: 7, y: 8 } }, newObjectId);
+    state = applyPrimitive(state, { kind: "remove-object", pageId: "page-1", objectId: "shape-1" }, newObjectId);
+
+    expect(state.pageById["page-1"]?.textList.map(({ text, position }) => ({ text, position }))).toEqual([
+      { text: "Title", position: { x: 7, y: 8 } },
+      { text: "Body", position: { x: 40, y: 60 } },
+    ]);
+    expect(state.pageById["page-1"]?.markList).toEqual([{ ...blueBoxShape, id: "shape-2", strokeColor: "#ff0000" }]);
+
+    state = applyPrimitive(state, { kind: "remove-object", pageId: "page-1", objectId: "pdf-text-1-1" }, newObjectId);
+
+    expect(state.pageById["page-1"]?.textList.map((text) => text.text)).toEqual(["Title"]);
+  });
+
+  it("keeps an added text's turn within one turn, and none at a whole turn", () => {
+    const insert = (rotation: number) =>
+      applyPrimitive(
+        createInitialState(fakePdfSource([[]])),
+        { kind: "insert-text-object", pageId: "page-1", position: { x: 1, y: 2 }, text: "Added", fontSize: 14, rotation },
+        counter(),
+      ).pageById["page-1"]?.textList[0];
+
+    expect(insert(450)).toMatchObject({ id: "text-1", rotation: 90 });
+    expect(insert(360)).not.toHaveProperty("rotation");
+  });
+
+  it("opens without a password when the file's is empty", () => {
+    expect(createInitialState(fakePdfSource([[]])).password).toBeNull();
+    expect(createInitialState(fakePdfSource([[]]), "").password).toBeNull();
+    expect(createInitialState(fakePdfSource([[]]), "secret").password).toBe("secret");
+  });
+
+  it("refuses with a code that says why", () => {
+    let state = createInitialState(fakePdfSource([["Title"], []]));
+
+    state = applyPrimitive(state, { kind: "insert-mark-object", pageId: "page-1", mark: blueBoxShape }, counter());
+
+    expect(refusalOf(state, { kind: "rotate-page", pageId: "page-9", turn: 90 })).toBe("unknown-page");
+    expect(refusalOf(state, { kind: "move-object", pageId: "page-1", objectId: "text-9", position: { x: 0, y: 0 } })).toBe("unknown-object");
+    expect(refusalOf(state, { kind: "remove-object", pageId: "page-1", objectId: "text-9" })).toBe("unknown-object");
+    expect(refusalOf(state, { kind: "edit-text-object", pageId: "page-1", objectId: "shape-1", text: "x" })).toBe("unknown-object");
+    expect(refusalOf(state, { kind: "patch-mark-object", pageId: "page-1", objectId: "pdf-text-1-0", markType: "shape", patch: {} })).toBe(
+      "unknown-object",
+    );
+    expect(refusalOf(state, { kind: "patch-mark-object", pageId: "page-1", objectId: "shape-1", markType: "ink", patch: {} })).toBe(
+      "object-type-mismatch",
+    );
+    expect(refusalOf(state, { kind: "set-password", password: "" })).toBe("empty-password");
+    expect(refusalOf(state, { kind: "order-pages", pageIdList: ["page-1", "page-1"] })).toBe("page-order-mismatch");
+    expect(refusalOf(state, { kind: "order-pages", pageIdList: ["page-2"] })).toBe("page-order-mismatch");
+    expect(refusalOf(state, { kind: "order-pages", pageIdList: ["page-1", "page-2", "page-2"] })).toBe("page-order-mismatch");
+    expect(refusalOf(state, { kind: "order-pages", pageIdList: ["page-2", "page-1", "page-3"] })).toBe("page-order-mismatch");
+    expect(refusalOf(state, { kind: "order-pages", pageIdList: ["page-2", "page-1"] })).toBeNull();
+
+    const onePage = applyPrimitive(state, { kind: "remove-page", pageId: "page-2" }, counter());
+
+    // The removed page's state stays for undo, but it is no longer the document's.
+    expect(refusalOf(onePage, { kind: "rotate-page", pageId: "page-2", turn: 90 })).toBe("unknown-page");
+    expect(refusalOf(onePage, { kind: "remove-page", pageId: "page-2" })).toBe("unknown-page");
+    expect(refusalOf(onePage, { kind: "remove-page", pageId: "page-1" })).toBe("last-page");
+  });
+
+  it("tells the host how many pages a mismatched order had, and which mark types a patch mixed up", () => {
+    const state = applyPrimitive(
+      createInitialState(fakePdfSource([[], [], []])),
+      { kind: "insert-mark-object", pageId: "page-1", mark: blueBoxShape },
+      counter(),
+    );
+    const faultOf = (primitive: DocumentPrimitive) => {
+      try {
+        applyPrimitive(state, primitive, counter());
+      } catch (error) {
+        return error instanceof DocumentError ? error.fault : error;
+      }
+
+      return null;
+    };
+
+    expect(faultOf({ kind: "order-pages", pageIdList: ["page-1"] })).toEqual({
+      layer: "document",
+      code: "page-order-mismatch",
+      facts: { pageCount: 3, orderedPageCount: 1 },
+    });
+    expect(faultOf({ kind: "patch-mark-object", pageId: "page-1", objectId: "shape-1", markType: "ink", patch: {} })).toEqual({
+      layer: "document",
+      code: "object-type-mismatch",
+      facts: { markType: "shape", expectedMarkType: "ink" },
+    });
   });
 });
