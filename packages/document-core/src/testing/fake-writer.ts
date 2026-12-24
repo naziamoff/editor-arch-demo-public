@@ -18,6 +18,8 @@ export interface FakeWriter extends DocumentWriter {
   savedFormFieldsList: FormFieldsByPageId[];
   /** The pages each `save` was asked to keep, in call order; undefined when it was not given any. */
   savedPageListList: (readonly ExportPage[] | undefined)[];
+  /** The password each `save` was asked to lock the file with, in call order. */
+  savedPasswordList: (string | null)[];
 }
 
 export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter {
@@ -26,6 +28,7 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
   const savedPaintList: PaintByPageId[] = [];
   const savedFormFieldsList: FormFieldsByPageId[] = [];
   const savedPageListList: (readonly ExportPage[] | undefined)[] = [];
+  const savedPasswordList: (string | null)[] = [];
   // Mirrors the real writer: a new array each time a page is rewritten, the same one otherwise.
   let bytes = new Uint8Array();
 
@@ -35,6 +38,7 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
     savedPaintList,
     savedFormFieldsList,
     savedPageListList,
+    savedPasswordList,
     getBytes: () => bytes,
     renderPageText: async (pageId, textList) => {
       if (refuse?.(pageId, textList) === true) {
@@ -51,10 +55,11 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
       width: text.length * fontSize * 0.55,
       height: Math.max(1, Math.round(fontSize * 1.2)),
     }),
-    save: async (paint, formFields, pageList) => {
+    save: async (paint, formFields, pageList, password) => {
       savedPaintList.push(paint);
       savedFormFieldsList.push(formFields);
       savedPageListList.push(pageList);
+      savedPasswordList.push(password ?? null);
 
       return new Uint8Array();
     },

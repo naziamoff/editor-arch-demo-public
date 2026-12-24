@@ -7,11 +7,12 @@ import { fillFieldsFeature } from "@/features/fill-fields/ui/fill-fields-feature
 import { highlightAreaFeature } from "@/features/highlight/highlight-area/ui/highlight-area-feature";
 import { highlightTextFeature } from "@/features/highlight/highlight-text/ui/highlight-text-feature";
 import { rotatePagesFeature } from "@/features/rotate-pages/ui/rotate-pages-feature";
+import { passwordFeature } from "@/features/password/ui/password-feature";
 import { shapesFeature } from "@/features/shapes/ui/shapes-feature";
 import { signDateFeature } from "@/features/sign-date/ui/sign-date-feature";
 import { signInitialsFeature } from "@/features/sign-initials/ui/sign-initials-feature";
 import { signSignatureFeature } from "@/features/sign-signature/ui/sign-signature-feature";
-import { EDIT_FUNCTIONAL, FIELDS_FUNCTIONAL, ORGANIZE_FUNCTIONAL, SIGN_FUNCTIONAL } from "@/shared/config/functional";
+import { EDIT_FUNCTIONAL, FIELDS_FUNCTIONAL, ORGANIZE_FUNCTIONAL, PROTECT_FUNCTIONAL, SIGN_FUNCTIONAL } from "@/shared/config/functional";
 import type { FunctionalEntry } from "@/shared/config/navigation";
 import {
   ADD_FIELDS_LOOK,
@@ -20,6 +21,7 @@ import {
   DRAW_LOOK,
   FILL_FIELDS_LOOK,
   HIGHLIGHT_LOOK,
+  PASSWORD_LOOK,
   SHAPES_LOOK,
   SIGN_DATE_LOOK,
   SIGN_INITIALS_LOOK,
@@ -65,5 +67,9 @@ export const desktopNavigation: readonly FunctionalEntry[] = [
     functional: ORGANIZE_FUNCTIONAL,
     toolList: [],
     pageActionList: [rotatePagesFeature, deletePagesFeature],
+  },
+  {
+    functional: PROTECT_FUNCTIONAL,
+    toolList: [{ kind: "tool", feature: passwordFeature, look: PASSWORD_LOOK }],
   },
 ];

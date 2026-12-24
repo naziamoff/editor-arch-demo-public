@@ -1,6 +1,7 @@
 import {
   CalendarBlankIcon,
   HighlighterIcon,
+  LockSimpleIcon,
   NotePencilIcon,
   ScanIcon,
   PencilSimpleIcon,
@@ -115,4 +116,12 @@ export const ADD_FIELDS_LOOK: ToolLook = {
   Icon: PlusSquareIcon,
   tint: 2,
   shortcutKey: "A",
+};
+
+export const PASSWORD_LOOK: ToolLook = {
+  labelKey: "password.toolLabel",
+  descriptionKey: "password.toolDescription",
+  Icon: LockSimpleIcon,
+  tint: 3,
+  shortcutKey: "P",
 };

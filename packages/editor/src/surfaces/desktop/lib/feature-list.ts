@@ -10,6 +10,7 @@ import { highlightAreaFeature } from "@/features/highlight/highlight-area/ui/hig
 import { highlightTextFeature } from "@/features/highlight/highlight-text/ui/highlight-text-feature";
 import { historyFeature } from "@/features/history/ui/history-feature";
 import { moveObjectFeature } from "@/features/move-object/ui/move-object-feature";
+import { passwordFeature } from "@/features/password/ui/password-feature";
 import { resizeObjectFeature } from "@/features/resize-object/ui/resize-object-feature";
 import { rotateObjectFeature } from "@/features/rotate-object/ui/rotate-object-feature";
 import { rotatePagesFeature } from "@/features/rotate-pages/ui/rotate-pages-feature";
@@ -29,6 +30,7 @@ export const desktopFeatureList = [
   addFieldsFeature,
   fillFieldsFeature,
   detectFieldsFeature,
+  passwordFeature,
   highlightTextFeature,
   highlightAreaFeature,
   editTextFeature,

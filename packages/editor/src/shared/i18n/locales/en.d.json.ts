@@ -115,6 +115,12 @@ declare const messages: {
       "label": "Organize";
       "description": "Turn, delete and reorder pages";
     };
+    "protect": {
+      "label": "Protect";
+      "description": "Set a password to open the file";
+      "hintTitle": "Protect the file here";
+      "hint": "Set a password: the PDF you save opens only with it.";
+    };
   };
   "signDate": {
     "toolLabel": "Date";
@@ -263,6 +269,21 @@ declare const messages: {
     "calendar": "Calendar";
     "previousMonth": "Previous month";
     "nextMonth": "Next month";
+  };
+  "password": {
+    "toolLabel": "Password";
+    "toolDescription": "Ask for a password to open the file";
+    "options": "Password options";
+    "passwordLabel": "Password";
+    "newPasswordLabel": "New password";
+    "show": "Show password";
+    "hide": "Hide password";
+    "set": "Set password";
+    "change": "Change password";
+    "cancel": "Cancel";
+    "remove": "Remove password";
+    "note": "Anyone who opens the file will need it. It can’t be recovered if forgotten.";
+    "state": "The file asks for a password to open";
   };
   "detectFields": {
     "toolLabel": "Detect fields";
