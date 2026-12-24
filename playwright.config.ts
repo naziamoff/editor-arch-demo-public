@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 5178;
 const BASE_URL = `http://localhost:${PORT}`;
 
+// `pnpm e2e` starts Playwright with `--no-experimental-strip-types`: Node 22.18+ strips types itself, and Playwright
+// 1.51 then leaves .ts files to it, which knows neither the workspace aliases nor all of the syntax.
 export default defineConfig({
   testDir: "e2e",
   globalSetup: "./e2e/global-setup.ts",
