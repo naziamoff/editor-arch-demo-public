@@ -88,9 +88,6 @@ declare const messages: {
   "pageView": {
     "renderCount": "renders: {count, number}";
   };
-  "thumbnails": {
-    "objectCount": "objects: {count, number}";
-  };
   "functional": {
     "railLabel": "Tool blocks";
     "switchLabel": "Tool block";

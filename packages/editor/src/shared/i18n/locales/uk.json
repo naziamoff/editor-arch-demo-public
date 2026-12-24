@@ -87,9 +87,6 @@
   "pageView": {
     "renderCount": "рендерів: {count, number}"
   },
-  "thumbnails": {
-    "objectCount": "об'єктів: {count, number}"
-  },
   "functional": {
     "railLabel": "Блоки інструментів",
     "switchLabel": "Блок інструментів",
