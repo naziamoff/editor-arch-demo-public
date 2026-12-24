@@ -53,7 +53,8 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
   const activeFunctionalId = useActiveFunctionalId();
   const switchFunctional = useSwitchFunctional();
   const t = useTranslations();
-  const activePageActionList = functionalList.find((entry) => entry.functional.id === activeFunctionalId)?.pageActionList;
+  const activeEntry = functionalList.find((entry) => entry.functional.id === activeFunctionalId);
+  const activePageActionList = activeEntry?.pageActionList;
   const pageActionList = useMemo(
     () => (activePageActionList === undefined ? null : toPageActionList(activePageActionList)),
     [activePageActionList],
@@ -69,7 +70,11 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
       {isPagesOpen && !isPageBlock && <Thumbnails />}
       <main className={styles.stage}>
         {isPageBlock ? (
-          <PageGrid pageActionList={pageActionList} onOpenPage={openPageInEdit} />
+          <PageGrid
+            pageActionList={pageActionList}
+            usePageMove={activeEntry?.pageMove?.usePageMove ?? null}
+            onOpenPage={openPageInEdit}
+          />
         ) : (
           <PageView
             pageLayerList={pageLayerList}

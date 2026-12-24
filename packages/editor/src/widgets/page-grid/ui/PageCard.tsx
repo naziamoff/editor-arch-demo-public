@@ -19,6 +19,12 @@ interface PageCardProps {
   pageId: PageId;
   pageNumber: number;
   isSelected: boolean;
+  /** Whether it can be dragged, or moved with ⌥ and an arrow. */
+  isMovable: boolean;
+  /** Carried along with the page in hand: it stays as a trace until the drop. */
+  isCarried: boolean;
+  /** On the page in hand, how many pages it carries; null when it is alone or not in hand. */
+  carryCount: number | null;
   /** Whether the card shows its own actions on hover: not while several pages are selected. */
   hasActions: boolean;
   pageActionList: readonly PageActionEntry[];
@@ -41,6 +47,9 @@ export const PageCard = memo(function PageCard({
   pageId,
   pageNumber,
   isSelected,
+  isMovable,
+  isCarried,
+  carryCount,
   hasActions,
   pageActionList,
   onPick,
@@ -66,15 +75,16 @@ export const PageCard = memo(function PageCard({
   const markList = page.objectList.filter((pageObject) => pageObject.type !== "text");
 
   return (
-    <div className={styles.item} data-page-card-id={pageId}>
+    <div className={styles.item} data-page-card-id={pageId} data-carried={isCarried}>
       <div className={styles.cell} style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}>
-        <div className={styles.frame} data-selected={isSelected} style={turnedSize(scaledSize, page.turn)}>
+        <div className={styles.frame} data-page-frame data-selected={isSelected} style={turnedSize(scaledSize, page.turn)}>
           <button
             type="button"
             className={styles.thumb}
+            data-page-button
             aria-label={t("page", { number: pageNumber })}
             aria-pressed={isSelected}
-            aria-description={t("pageDescription")}
+            aria-description={isMovable ? `${t("pageDescription")} ${t("moveDescription")}` : t("pageDescription")}
             onClick={(event) => onPick(pageId, pickModeOf(event))}
             onDoubleClick={() => onOpen(pageId)}
             onKeyDown={(event) => onKeyDown(event, pageId)}
@@ -95,6 +105,11 @@ export const PageCard = memo(function PageCard({
               onPick(pageId, "toggle");
             }}
           />
+          {carryCount !== null && (
+            <span className={styles.carryCount} aria-hidden>
+              {carryCount}
+            </span>
+          )}
           {hasActions && pageActionList.length > 0 && (
             <div className={styles.actions} role="toolbar" aria-label={t("actions", { number: pageNumber })}>
               {pageActionList.map(({ id, PageAction }) => (

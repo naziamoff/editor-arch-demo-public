@@ -324,6 +324,7 @@
     "label": "Сторінки",
     "page": "Сторінка {number, number}",
     "pageDescription": "Двічі клацніть, щоб відкрити в редагуванні",
+    "moveDescription": "Перетягніть її або натисніть Alt зі стрілкою, щоб перенести.",
     "select": "Вибрати сторінку {number, number}",
     "actions": "Дії зі сторінкою {number, number}",
     "barLabel": "Дії зі сторінками",

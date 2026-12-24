@@ -9,6 +9,7 @@
 }
 
 .grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fill, 184px);
   justify-content: center;
@@ -22,6 +23,91 @@
   flex-direction: column;
   align-items: center;
   gap: var(--editor-space-2);
+  transition: opacity tokens.$editor-motion-press-duration tokens.$editor-motion-ease-out;
+
+  // Carried with the page in hand: a trace of where it was until the drop.
+  &[data-carried="true"] {
+    opacity: 0.4;
+  }
+
+  // The page in hand: above the others, raised, following the pointer (its transform is written by the drag).
+  &[data-lifted] {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+// While dragging, the cards on either side of the line move apart; the page in hand follows the pointer as is.
+.grid[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+
+  .item:not([data-lifted]) {
+    transition:
+      translate 250ms tokens.$editor-motion-ease-in-out,
+      opacity tokens.$editor-motion-press-duration tokens.$editor-motion-ease-out;
+  }
+
+  // Not while a page is in hand, even under the pointer.
+  .frame .actions,
+  .frame .check:not([aria-checked="true"]) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid[data-dragging] .item:not([data-lifted]) {
+    transition: none;
+  }
+}
+
+// Where the page in hand was: a faint sheet, until the drop.
+.trace {
+  position: absolute;
+  display: none;
+  border: 1px dashed tokens.$editor-text-secondary-color;
+  border-radius: 3px;
+  background: tokens.$editor-paper-color;
+  opacity: 0.4;
+  pointer-events: none;
+
+  &[data-shown] {
+    display: block;
+  }
+}
+
+// Where the pages would go, over the page in hand too. Its place is written by the drag; it shows at once, without easing.
+.line {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: -1.5px;
+  display: none;
+  width: 3px;
+  height: 240px;
+  border-radius: 2px;
+  background: tokens.$editor-selection-color;
+  pointer-events: none;
+
+  &[data-shown] {
+    display: block;
+  }
+}
+
+.carryCount {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--editor-space-2) * -1);
+  right: calc(var(--editor-space-2) * -1);
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: tokens.$editor-selection-color;
+  color: tokens.$editor-surface-color;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
 }
 
 // The page sits at the bottom of its box, so the numbers of a row stand on one line whatever the pages' shapes.
@@ -35,7 +121,13 @@
   position: relative;
   border-radius: 3px;
   box-shadow: tokens.$editor-page-shadow;
-  transition: outline-color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
+  transition:
+    outline-color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease,
+    box-shadow tokens.$editor-motion-press-duration tokens.$editor-motion-ease-out;
+
+  [data-lifted] & {
+    box-shadow: tokens.$editor-float-shadow;
+  }
   outline: 2px solid transparent;
   outline-offset: 3px;
 

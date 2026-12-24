@@ -4,7 +4,7 @@ import type { PageId } from "@editor/document/model/primitive";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { useReadCurrentPageId } from "@/entities/viewport/ui/use-read-current-page-id";
 import { useViewportActions } from "@/entities/viewport/ui/use-viewport-actions";
-import type { PageActionEntry } from "@/shared/config/feature-definition";
+import type { MovePages, PageActionEntry, UsePageMove } from "@/shared/config/feature-definition";
 import { isTextEntryTag } from "@/shared/lib/is-text-entry-tag";
 import { nextFocusIndex } from "../lib/grid-focus";
 import {
@@ -18,14 +18,28 @@ import {
 } from "../lib/page-selection";
 import { PageCard } from "./PageCard";
 import { PagesBar } from "./PagesBar";
+import { usePageDrag } from "./use-page-drag";
 import styles from "./PageGrid.module.scss";
 
 interface PageGridProps {
   /** What can be done to the selected pages, in the bar's order. */
   pageActionList: readonly PageActionEntry[];
+  /** Lets the pages be dragged, or moved with ⌥ and an arrow, to a new place; null keeps them where they are. */
+  usePageMove: UsePageMove | null;
   /** Called on a double click, after the page became the current one: the surface goes back to editing. */
   onOpenPage(): void;
 }
+
+function useNoPageMove(): MovePages | null {
+  return null;
+}
+
+const MOVE_STEP_BY_KEY: Partial<Record<string, "back" | "forward" | "up" | "down">> = {
+  ArrowLeft: "back",
+  ArrowRight: "forward",
+  ArrowUp: "up",
+  ArrowDown: "down",
+};
 
 /** How many cards stand in the first row: what ↑ and ↓ step over. */
 function columnCountOf(grid: HTMLElement | null): number {
@@ -40,12 +54,18 @@ function columnCountOf(grid: HTMLElement | null): number {
  * the selection is the grid's own, and on leaving the first selected page becomes the current one, so editing goes
  * on from there.
  */
-export function PageGrid({ pageActionList, onOpenPage }: PageGridProps) {
+export function PageGrid({ pageActionList, usePageMove, onOpenPage }: PageGridProps) {
+  // The hook is the host's choice made at mount, so the grid calls one or the other for its whole life.
+  const useMove: () => MovePages | null = usePageMove ?? useNoPageMove;
+  const movePages = useMove();
   const order = useDocumentValue((snapshot) => snapshot.pageIdList);
   const readCurrentPageId = useReadCurrentPageId();
   const { setCurrentPageId } = useViewportActions();
   const t = useTranslations("pageGrid");
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const traceRef = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<PageSelection>(() => {
     const currentPageId = readCurrentPageId();
 
@@ -65,6 +85,18 @@ export function PageGrid({ pageActionList, onOpenPage }: PageGridProps) {
     },
     [setCurrentPageId],
   );
+
+  const drag = usePageDrag({
+    scrollerRef,
+    gridRef,
+    lineRef,
+    traceRef,
+    order,
+    selectedPageIdList,
+    movePages,
+    onSelectOnly: useCallback((pageId: PageId) => setSelection(selectOnly(pageId)), []),
+  });
+  const { moveByStep } = drag;
 
   const pick = useCallback((pageId: PageId, mode: PickMode) => {
     setSelection((current) => pickPage(current, pageId, orderRef.current, mode));
@@ -88,6 +120,21 @@ export function PageGrid({ pageActionList, onOpenPage }: PageGridProps) {
         return;
       }
 
+      const moveStep = MOVE_STEP_BY_KEY[event.key];
+
+      if (event.altKey && moveStep !== undefined) {
+        event.preventDefault();
+
+        if (moveByStep === null) return;
+
+        const columnCount = columnCountOf(gridRef.current);
+        const step = { back: -1, forward: 1, up: -columnCount, down: columnCount }[moveStep];
+
+        moveByStep(pageId, step);
+
+        return;
+      }
+
       const index = orderRef.current.indexOf(pageId);
       const next = nextFocusIndex(index, event.key, columnCountOf(gridRef.current), orderRef.current.length);
       const nextPageId = next === null ? undefined : orderRef.current[next];
@@ -95,9 +142,9 @@ export function PageGrid({ pageActionList, onOpenPage }: PageGridProps) {
       if (nextPageId === undefined) return;
 
       event.preventDefault();
-      gridRef.current?.querySelector<HTMLElement>(`[data-page-card-id="${CSS.escape(nextPageId)}"] button[aria-pressed]`)?.focus();
+      gridRef.current?.querySelector<HTMLElement>(`[data-page-card-id="${CSS.escape(nextPageId)}"] [data-page-button]`)?.focus();
     },
-    [pick],
+    [pick, moveByStep],
   );
 
   // ⌘A and Esc act on the grid wherever the focus is, but not inside a field.
@@ -126,14 +173,25 @@ export function PageGrid({ pageActionList, onOpenPage }: PageGridProps) {
 
   return (
     <>
-      <div className={styles.scroller} data-page-grid onClick={clearOnEmptyPlace}>
-        <div ref={gridRef} className={styles.grid} role="group" aria-label={t("label")} onClick={clearOnEmptyPlace}>
+      <div ref={scrollerRef} className={styles.scroller} data-page-grid onClick={clearOnEmptyPlace}>
+        <div
+          ref={gridRef}
+          className={styles.grid}
+          role="group"
+          aria-label={t("label")}
+          onClick={clearOnEmptyPlace}
+          onClickCapture={drag.onClickCapture}
+          onPointerDown={drag.onPointerDown}
+        >
           {order.map((pageId, pageIndex) => (
             <PageCard
               key={pageId}
               pageId={pageId}
               pageNumber={pageIndex + 1}
               isSelected={selectedPageIdList.includes(pageId)}
+              isMovable={movePages !== null}
+              isCarried={drag.carry !== null && drag.carry.grabbedPageId !== pageId && drag.carry.pageIdList.includes(pageId)}
+              carryCount={drag.carry?.grabbedPageId === pageId && drag.carry.pageIdList.length > 1 ? drag.carry.pageIdList.length : null}
               hasActions={selectedPageIdList.length <= 1}
               pageActionList={pageActionList}
               onPick={pick}
@@ -141,6 +199,8 @@ export function PageGrid({ pageActionList, onOpenPage }: PageGridProps) {
               onKeyDown={handleCardKeyDown}
             />
           ))}
+          <div ref={traceRef} className={styles.trace} aria-hidden />
+          <div ref={lineRef} className={styles.line} aria-hidden />
         </div>
       </div>
       <PagesBar

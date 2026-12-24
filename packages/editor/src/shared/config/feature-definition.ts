@@ -68,6 +68,11 @@ export interface FeatureDefinition {
    * page's card, acting on that page. Only the bar's takes keyboard shortcuts.
    */
   PageAction?: ComponentType<PageActionProps>;
+  /**
+   * Moves whole pages to a new place in the document: the page grid calls it when pages are dragged or moved with
+   * the keyboard. The grid owns the gesture and its motion; the feature owns the change.
+   */
+  usePageMove?: UsePageMove;
 }
 
 export interface ToolBehaviour {
@@ -91,6 +96,14 @@ export interface PageActionProps {
   /** "bar": a labelled button over the grid, with its shortcut. "card": an icon on one page's card. */
   placement: "bar" | "card";
 }
+
+/**
+ * Puts the pages together before `beforePageId`, or at the end when it is null. Resolves once the core took the new
+ * order (or there was nothing to change), rejects when it refused.
+ */
+export type MovePages = (pageIdList: readonly PageId[], beforePageId: PageId | null) => Promise<void>;
+
+export type UsePageMove = () => MovePages;
 
 export interface PageActionEntry {
   id: string;

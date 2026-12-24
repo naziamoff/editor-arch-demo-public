@@ -325,6 +325,7 @@ declare const messages: {
     "label": "Pages";
     "page": "Page {number, number}";
     "pageDescription": "Double-click to open it in Edit";
+    "moveDescription": "Drag it, or press Alt with an arrow, to move it.";
     "select": "Select page {number, number}";
     "actions": "Page {number, number} actions";
     "barLabel": "Page actions";
