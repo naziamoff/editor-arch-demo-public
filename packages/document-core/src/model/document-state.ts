@@ -48,8 +48,8 @@ export interface DocumentState {
 /** Gives a new object its id. Not part of the state, so ids are never reused, even after undo. */
 export type NewObjectId = (type: PageObjectType) => ObjectId;
 
-/** The document as the file has it: every page with its own text, no marks. */
-export function createInitialState(source: PdfSource): DocumentState {
+/** The document as the file has it: every page with its own text, no marks, and the password it opened with. */
+export function createInitialState(source: PdfSource, password?: string): DocumentState {
   const pageById: Record<PageId, PageState> = {};
 
   for (const [pageIndex, page] of source.pageList.entries()) {
@@ -67,7 +67,8 @@ export function createInitialState(source: PdfSource): DocumentState {
     };
   }
 
-  return { pageIdList: source.pageList.map((page) => page.id), pageById, password: null };
+  // An empty password opens a file without asking, so there is nothing to ask for again.
+  return { pageIdList: source.pageList.map((page) => page.id), pageById, password: password === undefined || password === "" ? null : password };
 }
 
 /** What the writer is asked to show for the page's text. */

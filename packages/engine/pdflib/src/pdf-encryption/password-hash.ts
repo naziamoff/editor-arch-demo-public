@@ -29,10 +29,17 @@ const HASH_BY_REMAINDER = ["SHA-256", "SHA-384", "SHA-512"] as const;
 /**
  * The hash of revision 6 (ISO 32000-2, algorithm 2.B): SHA-256 of the password and salt, then at least 64 rounds of
  * AES-128 and a SHA-2 picked by the round's own output. `userKey` is the 48 bytes of /U when the owner's password is
- * hashed, empty otherwise.
+ * hashed, empty otherwise. Revision 5, an Adobe extension the standard dropped, stops at the SHA-256.
  */
-export async function hashPassword(password: Uint8Array, salt: Uint8Array, userKey: Uint8Array = new Uint8Array()): Promise<Uint8Array> {
+export async function hashPassword(
+  password: Uint8Array,
+  salt: Uint8Array,
+  userKey: Uint8Array = new Uint8Array(),
+  revision: 5 | 6 = 6,
+): Promise<Uint8Array> {
   let key = await digest("SHA-256", concat(password, salt, userKey));
+
+  if (revision === 5) return key;
 
   for (let round = 0; ; round += 1) {
     const block = concat(password, key, userKey);

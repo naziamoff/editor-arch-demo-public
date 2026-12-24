@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
 import { EditorApp } from "@editor/editor/app/ui/EditorApp";
+import { PasswordGate, type UnlockResult } from "@editor/editor/app/ui/PasswordGate";
 import type { RenderPage } from "@editor/editor/entities/document/ui/RendererProvider";
 import { toEventCatalogEntryList } from "@editor/editor/shared/events/define-catalog";
 import { EDITOR_EVENTS, eventCatalog, type NotifyHostAboutEvent } from "@editor/editor/shared/events/event-catalog";
@@ -10,6 +11,7 @@ import { createPdfjsReader } from "@editor/engine-pdfjs/create-pdfjs-reader";
 import type { EngineDegradation } from "@editor/engine-contract/engine-degradation";
 import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
 import { loadBundledFont } from "@editor/engine-pdflib/fonts/load-bundled-font";
+import { decryptWithPassword, mayBeLocked } from "@editor/engine-pdflib/pdf-encryption/decrypt-pdf";
 import { createEventsChannel } from "./events/create-events-channel";
 import type { EditorEventCatalogEntry, EditorInstance, EditorOptions } from "./contract/editor";
 import { createErrorReporter } from "./error-reporting/create-error-reporter";
@@ -32,6 +34,20 @@ async function fileToBytes(file: File): Promise<Uint8Array> {
   const buffer = await file.arrayBuffer();
 
   return new Uint8Array(buffer);
+}
+
+function faultCodeOf(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null || !("fault" in error)) return undefined;
+
+  const { fault } = error as { fault: { code?: unknown } };
+
+  return typeof fault.code === "string" ? fault.code : undefined;
+}
+
+/** A file's bytes, opened: decrypted when it was locked, with the password that opened it. */
+interface UnlockedFile {
+  bytes: Uint8Array;
+  password?: string;
 }
 
 export function mountEditor(container: HTMLElement, options: EditorOptions): EditorInstance {
@@ -64,7 +80,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
   let isDestroyed = false;
   let isFirstPageShown = false;
   // Which step of opening the file is running, for a failure whose root says nothing of ours.
-  let loadStep: "file.read" | "reader.open" | "reader.source" | "writer.open" | "session.create" = "file.read";
+  let loadStep: "file.read" | "file.unlock" | "reader.open" | "reader.source" | "writer.open" | "session.create" = "file.read";
 
   // The texts load alongside the file, so they rarely add to the wait. Without them the editor goes on in the source
   // language, dates included, rather than in two languages at once.
@@ -77,8 +93,64 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     },
   );
 
+  /**
+   * The file as the editor works on it. A locked one is decrypted first, so the reader and the writer see a plain
+   * file: with an empty password when it opens without asking (locked by its owner only), or else with the password
+   * the user types behind the gate, which the document then keeps.
+   */
+  const unlockFile = async (bytes: Uint8Array): Promise<UnlockedFile> => {
+    if (!mayBeLocked(bytes)) return { bytes };
+
+    loadStep = "file.unlock";
+
+    try {
+      return { bytes: await decryptWithPassword(bytes, "") };
+    } catch (error) {
+      if (faultCodeOf(error) !== "password-incorrect") throw error;
+    }
+
+    const { locale, messages } = await i18nPromise;
+    let failedAttemptCount = 0;
+
+    return new Promise<UnlockedFile>((resolve, reject) => {
+      const tryPassword = async (password: string): Promise<UnlockResult> => {
+        try {
+          const unlocked = await decryptWithPassword(bytes, password);
+
+          notifyHostAboutEvent(EDITOR_EVENTS.document.unlocked, { failedAttemptCount });
+          resolve({ bytes: unlocked, password });
+
+          return "unlocked";
+        } catch (error) {
+          if (faultCodeOf(error) === "password-incorrect") {
+            failedAttemptCount += 1;
+
+            return "incorrect";
+          }
+
+          reject(error);
+          throw error;
+        }
+      };
+
+      if (isDestroyed) return;
+
+      root.render(
+        <PasswordGate
+          fileName={options.file.name}
+          byteLength={options.file.size}
+          locale={locale}
+          messages={messages}
+          onUnlock={tryPassword}
+          reportError={reportError}
+          reportWarning={reporter.reportWarning}
+        />,
+      );
+    });
+  };
+
   const bootstrapPromise = (async () => {
-    const bytes = await fileToBytes(options.file);
+    const { bytes, password } = await unlockFile(await fileToBytes(options.file));
 
     loadStep = "reader.open";
     const reader = await createPdfjsReader(bytes);
@@ -98,6 +170,7 @@ export function mountEditor(container: HTMLElement, options: EditorOptions): Edi
     const session = createDocumentSession({
       writer,
       source,
+      ...(password === undefined ? {} : { openedWithPassword: password }),
       onBytesChange: (nextBytes) => reader.refresh(nextBytes),
       onRollbackFailed: (error) => reportError(error, { operation: "document.recover" }),
     });

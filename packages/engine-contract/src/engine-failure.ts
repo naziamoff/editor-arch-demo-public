@@ -20,7 +20,12 @@ export type EngineFailureReason =
   | "font-unavailable"
   /** The bytes are not a PDF the engine can parse. */
   | "invalid-pdf"
+  /** The file is locked with a password: it opens only once one is given. */
   | "password-required"
+  /** The password given does not open the file. */
+  | "password-incorrect"
+  /** The file is locked in a way the engine cannot open: a security handler other than the standard one. */
+  | "encryption-unsupported"
   /** A bug in the engine rather than a property of the document. */
   | "internal";
 

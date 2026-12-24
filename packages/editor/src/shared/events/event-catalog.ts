@@ -18,6 +18,10 @@ export const eventCatalog = defineCatalog({
       when: "перша сторінка вперше намальована на canvas",
       payload: { msSinceMount: "number" },
     },
+    unlocked: {
+      when: "файл із паролем відкрито паролем, введеним на екрані входу; failedAttemptCount — скільки неправильних паролів введено перед тим",
+      payload: { failedAttemptCount: "number" },
+    },
     exported: {
       when: "хост отримав файл з exportDocument",
       payload: { pageCount: "number" },

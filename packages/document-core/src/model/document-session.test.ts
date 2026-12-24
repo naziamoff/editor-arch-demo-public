@@ -268,6 +268,16 @@ describe("password", () => {
     expect(session.getSnapshot().asksForPassword).toBe(true);
   });
 
+  it("starts with the password the file opened with, so the export is locked again", async () => {
+    const writer = createFakeWriter();
+    const session = createDocumentSession({ writer, source: fakePdfSource(), openedWithPassword: "from the file" });
+
+    await session.exportBytes();
+
+    expect(writer.savedPasswordList).toEqual(["from the file"]);
+    expect(session.getSnapshot()).toMatchObject({ asksForPassword: true, canUndo: false });
+  });
+
   it("refuses an empty password and keeps the one the file has", async () => {
     const { session, writer } = openSession();
 
