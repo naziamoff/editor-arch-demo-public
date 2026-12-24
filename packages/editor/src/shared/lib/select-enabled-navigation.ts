@@ -16,8 +16,8 @@ function selectTool(entry: NavigationToolEntry, enabledFeatureMap: EnabledFeatur
 }
 
 /**
- * The navigation as the host left it: tools and page actions whose feature is off go, a tool group keeps the modes
- * still on, and a block left with neither goes from the rail.
+ * The navigation as the host left it: tools, page actions and page moves whose feature is off go, a tool group keeps
+ * the modes still on, and a block left with nothing goes from the rail.
  */
 export function selectEnabledNavigation(
   functionalList: readonly FunctionalEntry[],
@@ -33,7 +33,10 @@ export function selectEnabledNavigation(
     if (entry.pageActionList === undefined) return toolList.length === 0 ? [] : [{ ...entry, toolList }];
 
     const pageActionList = entry.pageActionList.filter((feature) => isFeatureEnabled(feature, enabledFeatureMap));
+    const pageMove = entry.pageMove !== undefined && isFeatureEnabled(entry.pageMove, enabledFeatureMap) ? entry.pageMove : undefined;
 
-    return toolList.length === 0 && pageActionList.length === 0 ? [] : [{ ...entry, toolList, pageActionList }];
+    if (toolList.length === 0 && pageActionList.length === 0 && pageMove === undefined) return [];
+
+    return [{ ...entry, toolList, pageActionList, pageMove }];
   });
 }

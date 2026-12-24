@@ -108,6 +108,10 @@ export const eventCatalog = defineCatalog({
       when: "ядро прийняло видалення сторінок в Organize; pageCount — скільки сторінок видалено",
       payload: { pageCount: "number" },
     },
+    moved: {
+      when: "ядро прийняло новий порядок сторінок після перетягування чи ⌥ зі стрілкою в Organize; pageCount — скільки сторінок перенесено",
+      payload: { pageCount: "number" },
+    },
   },
   signDate: {
     committed: {

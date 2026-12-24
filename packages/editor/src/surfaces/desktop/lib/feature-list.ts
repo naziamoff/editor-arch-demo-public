@@ -2,6 +2,7 @@ import { addFieldsFeature } from "@/features/add-fields/ui/add-fields-feature";
 import { addTextFeature } from "@/features/add-text/ui/add-text-feature";
 import { deleteObjectFeature } from "@/features/delete-object/ui/delete-object-feature";
 import { deletePagesFeature } from "@/features/delete-pages/ui/delete-pages-feature";
+import { movePagesFeature } from "@/features/move-pages/ui/move-pages-feature";
 import { detectFieldsFeature } from "@/features/detect-fields/ui/detect-fields-feature";
 import { drawFeature } from "@/features/draw/ui/draw-feature";
 import { editTextFeature } from "@/features/edit-text/ui/edit-text-feature";
@@ -44,5 +45,6 @@ export const desktopFeatureList = [
   // Rotate before Delete in a page's bar and on its card.
   rotatePagesFeature,
   deletePagesFeature,
+  movePagesFeature,
   zoomFeature,
 ] as const satisfies readonly FeatureDefinition[];

@@ -36,6 +36,9 @@ export type NavigationToolEntry = ToolEntry | ToolGroupEntry;
 /** A feature that acts on whole pages. */
 export type PageActionFeature = FeatureDefinition & { PageAction: NonNullable<FeatureDefinition["PageAction"]> };
 
+/** A feature that moves whole pages. */
+export type PageMoveFeature = FeatureDefinition & { usePageMove: NonNullable<FeatureDefinition["usePageMove"]> };
+
 /** A block of tools: an item in the rail, and the tools the toolbar shows while it is active. */
 export interface FunctionalEntry {
   functional: FunctionalDefinition;
@@ -45,4 +48,6 @@ export interface FunctionalEntry {
    * grid, and these actions, in order, act on the selected ones.
    */
   pageActionList?: readonly PageActionFeature[];
+  /** In a page block: lets the pages be dragged, or moved with the keyboard, to a new place. */
+  pageMove?: PageMoveFeature;
 }

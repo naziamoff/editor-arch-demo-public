@@ -6,6 +6,7 @@ import { drawFeature } from "@/features/draw/ui/draw-feature";
 import { fillFieldsFeature } from "@/features/fill-fields/ui/fill-fields-feature";
 import { highlightAreaFeature } from "@/features/highlight/highlight-area/ui/highlight-area-feature";
 import { highlightTextFeature } from "@/features/highlight/highlight-text/ui/highlight-text-feature";
+import { movePagesFeature } from "@/features/move-pages/ui/move-pages-feature";
 import { rotatePagesFeature } from "@/features/rotate-pages/ui/rotate-pages-feature";
 import { passwordFeature } from "@/features/password/ui/password-feature";
 import { shapesFeature } from "@/features/shapes/ui/shapes-feature";
@@ -67,6 +68,7 @@ export const desktopNavigation: readonly FunctionalEntry[] = [
     functional: ORGANIZE_FUNCTIONAL,
     toolList: [],
     pageActionList: [rotatePagesFeature, deletePagesFeature],
+    pageMove: movePagesFeature,
   },
   {
     functional: PROTECT_FUNCTIONAL,
