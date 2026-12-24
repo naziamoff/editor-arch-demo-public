@@ -2,10 +2,11 @@ import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type MouseEv
 import { useTranslations } from "use-intl";
 import type { ObjectBounds } from "@editor/document/model/primitive";
 import { AutoWidthInput } from "@editor/ui-kit/AutoWidthInput";
-import { useCommitChange } from "@/entities/document/ui/use-commit-change";
+import { useSubmitChangeAndWaitForPaint } from "@/entities/document/ui/use-submit-change-and-wait-for-paint";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { useMeasureInsertText } from "@/entities/document/ui/use-measure-insert-text";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { usePendingList } from "@/entities/document/ui/use-pending-list";
 import { useActivatedObject } from "@/entities/selection/ui/use-activated-object";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
@@ -13,7 +14,6 @@ import { useToolActions } from "@/entities/tool/ui/use-tool-actions";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { EDITOR_EVENTS } from "@/shared/events/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
-import { usePendingList } from "@/shared/hooks/use-pending-list";
 import { availableLineWidth, wrapTextToLines } from "@/shared/lib/wrap-text-to-lines";
 import { TextCover } from "@/shared/ui/TextCover";
 import { commitNewText, commitOwnTextEdit } from "../model/commit-text";
@@ -43,7 +43,7 @@ interface CommittingText {
 export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isActive = useIsToolActive(ADD_TEXT_TOOL_ID);
   const { activateTool } = useToolActions();
-  const commitChange = useCommitChange();
+  const submitChangeAndWaitForPaint = useSubmitChangeAndWaitForPaint();
   const measureInsertText = useMeasureInsertText();
   const [committingList, holdUntilPainted] = usePendingList<CommittingText>();
   const { selectObject, activateObject } = useSelectionActions();
@@ -123,7 +123,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     if (currentDraft !== null && payload !== null) {
       holdUntilPainted(
         { position: currentDraft.position, fontSize: currentDraft.fontSize, text: currentDraft.text, originalBounds: null },
-        commitNewText({ commitChange, notifyHostAboutEvent }, payload, pageIndex),
+        commitNewText({ submitChange: submitChangeAndWaitForPaint, notifyHostAboutEvent }, payload, pageIndex),
       );
     }
 
@@ -147,7 +147,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     holdUntilPainted(
       { position: target.position, fontSize: target.fontSize, text: draftText, originalBounds: target.originalBounds },
       commitOwnTextEdit(
-        { commitChange, notifyHostAboutEvent },
+        { submitChange: submitChangeAndWaitForPaint, notifyHostAboutEvent },
         {
           pageId: target.pageId,
           objectId: target.objectId,

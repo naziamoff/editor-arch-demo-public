@@ -1,5 +1,5 @@
 import type { InkPatch } from "@editor/document/model/primitive";
-import type { CommitChange } from "@/entities/document/model/commit-change";
+import type { SubmitChange } from "@/entities/document/model/submit-change";
 import { EDITOR_EVENTS, type NotifyHostAboutEvent } from "@/shared/events/event-catalog";
 import {
   eraseInkChange,
@@ -10,33 +10,42 @@ import {
   type RestyleInkPayload,
 } from "./ink-changes";
 
-interface CommitInkDeps {
-  commitChange: CommitChange;
+interface CommitInkDeps<TDone> {
+  submitChange: SubmitChange<TDone>;
   notifyHostAboutEvent: NotifyHostAboutEvent;
 }
 
-export async function commitInk(
-  { commitChange, notifyHostAboutEvent }: CommitInkDeps,
+export async function commitInk<TDone>(
+  { submitChange, notifyHostAboutEvent }: CommitInkDeps<TDone>,
   payload: InsertInkPayload,
   pageIndex: number,
-) {
-  await commitChange(insertInkChange, payload);
+): Promise<TDone> {
+  const done = await submitChange(insertInkChange, payload);
   notifyHostAboutEvent(EDITOR_EVENTS.drawing.added, { pageIndex, brush: payload.ink.brush });
+
+  return done;
 }
 
-export async function eraseInk(
-  { commitChange, notifyHostAboutEvent }: CommitInkDeps,
+export async function eraseInk<TDone>(
+  { submitChange, notifyHostAboutEvent }: CommitInkDeps<TDone>,
   target: InkTarget,
   pageIndex: number,
-) {
-  await commitChange(eraseInkChange, target);
+): Promise<TDone> {
+  const done = await submitChange(eraseInkChange, target);
   notifyHostAboutEvent(EDITOR_EVENTS.drawing.erased, { pageIndex });
+
+  return done;
 }
 
-export async function restyleInk({ commitChange, notifyHostAboutEvent }: CommitInkDeps, payload: RestyleInkPayload) {
-  await commitChange(restyleInkChange, payload);
+export async function restyleInk<TDone>(
+  { submitChange, notifyHostAboutEvent }: CommitInkDeps<TDone>,
+  payload: RestyleInkPayload,
+): Promise<TDone> {
+  const done = await submitChange(restyleInkChange, payload);
 
   for (const property of Object.keys(payload.patch) as (keyof InkPatch)[]) {
     notifyHostAboutEvent(EDITOR_EVENTS.drawing.restyled, { property });
   }
+
+  return done;
 }
