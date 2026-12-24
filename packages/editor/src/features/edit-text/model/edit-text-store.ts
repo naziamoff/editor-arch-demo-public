@@ -6,6 +6,8 @@ export interface EditTextTarget {
   objectId: ObjectId;
   position: Point;
   fontSize: number;
+  /** Degrees clockwise about `position`, as the file sets the text. */
+  rotation: number;
   /** Box of the text as it is painted on the canvas, covered while editing. */
   originalBounds: ObjectBounds | null;
 }

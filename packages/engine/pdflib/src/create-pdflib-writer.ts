@@ -90,6 +90,8 @@ interface SourceRun {
   position: Point;
   width: number;
   height: number;
+  /** Degrees clockwise about `position`, as the reader saw it; 0 for upright text. */
+  rotation: number;
 }
 
 /** One piece of text a rebuild sets: a `PageText` with the file run it names looked up. */
@@ -99,6 +101,8 @@ interface TextEntry {
   text: string;
   fontSize: number;
   position: Point;
+  /** Degrees clockwise about `position`; 0 for upright text. */
+  rotation: number;
 }
 
 interface PageBase {
@@ -217,8 +221,28 @@ function overlayWidthOf(state: WriterState): WidthOf {
   return (text, fontSize) => overlayLayout(text, fontSize, measure).width;
 }
 
+/** Moved or turned away from where the file draws it: the file's operator can no longer show it. */
 function isMoved(entry: TextEntry): boolean {
-  return entry.source !== null && !samePoint(entry.position, entry.source.position);
+  return (
+    entry.source !== null &&
+    (!samePoint(entry.position, entry.source.position) || normalDegrees(entry.rotation) !== normalDegrees(entry.source.rotation))
+  );
+}
+
+function normalDegrees(degrees: number): number {
+  return ((Math.round(degrees) % 360) + 360) % 360;
+}
+
+/**
+ * The matrix that turns `degrees` clockwise as seen about a point in the PDF's user space, where y grows up and
+ * clockwise is a negative angle. Rounded, so a quarter turn writes 0 and not 6.1e-17, which a PDF number cannot spell.
+ */
+function turnMatrixAbout(degrees: number, x: number, y: number): [number, number, number, number, number, number] {
+  const radians = (-degrees * Math.PI) / 180;
+  const cos = Math.round(Math.cos(radians) * 1e6) / 1e6;
+  const sin = Math.round(Math.sin(radians) * 1e6) / 1e6;
+
+  return [cos, sin, -sin, cos, x - cos * x + sin * y, y - sin * x - cos * y];
 }
 
 /** Drawn by the overlay rather than by the file's own operators: added text, and file text moved elsewhere. */
@@ -355,8 +379,13 @@ function overlayOperators(state: WriterState, page: PageState, textList: TextEnt
     if (!isOverlay(entry) || entry.text.length === 0) continue;
 
     const left = entry.position.x + page.view.x;
-    const firstBaseline = page.view.y + page.view.height - entry.position.y - entry.fontSize;
+    const top = page.view.y + page.view.height - entry.position.y;
+    const firstBaseline = top - entry.fontSize;
     const lineHeight = entry.fontSize * LINE_HEIGHT_FACTOR;
+    const isTurned = normalDegrees(entry.rotation) !== 0;
+
+    // Text set sideways turns about its top-left corner as read, the point it was placed at.
+    if (isTurned) partList.push(latin1Bytes(`q ${turnMatrixAbout(entry.rotation, left, top).map(fmt).join(" ")} cm\n`));
 
     partList.push(latin1Bytes("BT 0 g\n"));
 
@@ -392,7 +421,7 @@ function overlayOperators(state: WriterState, page: PageState, textList: TextEnt
       }
     }
 
-    partList.push(latin1Bytes("ET\n"));
+    partList.push(latin1Bytes(isTurned ? "ET\nQ\n" : "ET\n"));
   }
 
   return { bytes: concatBytes(...partList), faceList };
@@ -568,6 +597,7 @@ function buildPageState(pdfLibPage: PdfLibPage, pageIndex: number, sourcePage: P
       position: run.position,
       width: run.width,
       height: run.height,
+      rotation: run.rotation ?? 0,
     })),
     ownedRefList: [],
   };
@@ -581,8 +611,8 @@ function pageOf(state: WriterState, pageId: PageId): PageState {
   return page;
 }
 
-function toEntry(page: PageState, { sourceIndex, text, fontSize, position }: PageText): TextEntry {
-  if (sourceIndex === null) return { source: null, text, fontSize, position };
+function toEntry(page: PageState, { sourceIndex, text, fontSize, position, rotation = 0 }: PageText): TextEntry {
+  if (sourceIndex === null) return { source: null, text, fontSize, position, rotation };
 
   const source = page.sourceRunList[sourceIndex];
 
@@ -590,7 +620,7 @@ function toEntry(page: PageState, { sourceIndex, text, fontSize, position }: Pag
     throw new EngineError("object-not-found", { message: `page ${page.pageId} has no text run ${sourceIndex}` });
   }
 
-  return { source, text, fontSize, position };
+  return { source, text, fontSize, position, rotation };
 }
 
 /** Text that differs from what the file shows: what a refusal names the scripts of. */
@@ -632,17 +662,10 @@ function paintCommand(exportPage: PdfLibPage, view: ViewBox, command: PaintComma
     return;
   }
 
-  const radians = (-rotation.angle * Math.PI) / 180;
-  // Rounded, so a quarter turn writes 0 and not 6.1e-17, which a PDF number cannot spell.
-  const cos = Math.round(Math.cos(radians) * 1e6) / 1e6;
-  const sin = Math.round(Math.sin(radians) * 1e6) / 1e6;
   const centerX = view.x + rotation.center.x;
   const centerY = view.y + view.height - rotation.center.y;
 
-  exportPage.pushOperators(
-    pushGraphicsState(),
-    concatTransformationMatrix(cos, sin, -sin, cos, centerX - cos * centerX + sin * centerY, centerY - sin * centerX - cos * centerY),
-  );
+  exportPage.pushOperators(pushGraphicsState(), concatTransformationMatrix(...turnMatrixAbout(rotation.angle, centerX, centerY)));
   paintUnturned(exportPage, view, command);
   exportPage.pushOperators(popGraphicsState());
 }

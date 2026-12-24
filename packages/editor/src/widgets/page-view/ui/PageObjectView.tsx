@@ -3,7 +3,7 @@ import type { PageObject } from "@editor/document/model/primitive";
 import { useObjectBounds } from "@/entities/document/ui/use-object-bounds";
 import { useIsObjectSelected } from "@/entities/selection/ui/use-is-object-selected";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
-import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
+import { rotationOf, turnPivotOf } from "@/entities/page-object/model/page-object-rotation";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import type { ObjectInteractionEntry } from "@/shared/config/feature-definition";
 import styles from "./PageView.module.scss";
@@ -46,8 +46,10 @@ export function PageObjectView({ pageId, pageObject, objectInteractionList }: Pa
   const shownObject = preview?.pageObject ?? pageObject;
   const { width, height } = preview?.frame ?? bounds ?? objectType.initialBounds(pageObject);
   const { x: left, y: top } = preview?.frame.position ?? pageObject.position;
-  // A turned object turns its box about the centre, after any shift an interaction shows; the overlay turns with it.
+  // A turned object turns its box about its pivot, after any shift an interaction shows; the overlay turns with it.
   const rotation = rotationOf(shownObject);
+  const pivot = turnPivotOf(shownObject, { width, height });
+  const transformOrigin = rotation === 0 ? undefined : `${pivot.x - left}px ${pivot.y - top}px`;
   const transformList = [
     ...interactionResultList.flatMap((result) => (result.transform === undefined ? [] : [result.transform])),
     ...(rotation === 0 ? [] : [`rotate(${rotation}deg)`]),
@@ -61,13 +63,13 @@ export function PageObjectView({ pageId, pageObject, objectInteractionList }: Pa
         data-object-id={pageObject.id}
         data-object-type={pageObject.type}
         data-selected={isSelected}
-        style={{ left, top, width, height, transform }}
+        style={{ left, top, width, height, transform, transformOrigin }}
         onMouseDown={onMouseDown}
       >
         {objectType.renderOnPage(shownObject)}
       </div>
       {overlayList.length > 0 && (
-        <div className={styles.objectOverlay} style={{ left, top, width, height, transform }}>
+        <div className={styles.objectOverlay} style={{ left, top, width, height, transform, transformOrigin }}>
           {overlayList}
         </div>
       )}

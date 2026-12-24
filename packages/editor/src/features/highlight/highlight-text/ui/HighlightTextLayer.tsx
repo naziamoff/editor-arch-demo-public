@@ -86,6 +86,7 @@ export function HighlightTextLayer({ pageId, toPagePoint }: PageLayerProps) {
             top: rect.position.y,
             width: rect.width,
             height: rect.height,
+            transform: rect.rotation === undefined ? undefined : `rotate(${rect.rotation}deg)`,
             backgroundColor: color,
           }}
         />

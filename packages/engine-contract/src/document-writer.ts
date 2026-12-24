@@ -17,6 +17,11 @@ export interface PageText {
   fontSize: number;
   /** Where the text's box starts. A file run given a place other than its own is redrawn there. */
   position: Point;
+  /**
+   * Degrees clockwise as seen, about `position`: the text runs that way from its start, like text put upright on a
+   * turned page. Left out for upright text. The box `measureText` gives is the unturned one, along and across the line.
+   */
+  rotation?: number;
 }
 
 /** 0–1 per channel. */

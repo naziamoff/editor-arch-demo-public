@@ -24,9 +24,16 @@ export interface PageInfo {
 export interface TextObject {
   id: ObjectId;
   type: "text";
+  /** The top-left corner of the text as read. */
   position: Point;
   text: string;
   fontSize: number;
+  /**
+   * Degrees clockwise as seen, about `position` (not about the box's centre, as a mark turns): the line runs that
+   * way from its start, so the text does not shift as it grows. Text put on a turned page is turned back by the
+   * page's turn and reads upright; text the file sets sideways keeps its own turn. Left out for upright text.
+   */
+  rotation?: number;
 }
 
 /** What every mark has besides its own fields. */
@@ -220,6 +227,8 @@ export interface InsertTextObjectPrimitive {
   position: Point;
   text: string;
   fontSize: number;
+  /** See `TextObject.rotation`; left out for upright text. */
+  rotation?: number;
 }
 
 export interface EditTextObjectPrimitive {

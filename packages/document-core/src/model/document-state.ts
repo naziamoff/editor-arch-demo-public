@@ -61,6 +61,7 @@ export function createInitialState(source: PdfSource, password?: string): Docume
         position: run.position,
         text: run.str,
         fontSize: run.fontSize,
+        ...(run.rotation === undefined || run.rotation === 0 ? {} : { rotation: run.rotation }),
         sourceIndex: ordinal,
       })),
       markList: [],
@@ -73,7 +74,13 @@ export function createInitialState(source: PdfSource, password?: string): Docume
 
 /** What the writer is asked to show for the page's text. */
 export function toPageTextList(page: PageState): PageText[] {
-  return page.textList.map(({ sourceIndex, text, fontSize, position }) => ({ sourceIndex, text, fontSize, position }));
+  return page.textList.map(({ sourceIndex, text, fontSize, position, rotation }) => ({
+    sourceIndex,
+    text,
+    fontSize,
+    position,
+    ...(rotation === undefined ? {} : { rotation }),
+  }));
 }
 
 function pageOf(state: DocumentState, pageId: PageId): PageState {
@@ -155,8 +162,16 @@ function applyObjectPrimitive(state: DocumentState, primitive: ObjectPrimitive, 
   return withPage(state, pageId, (page) => {
     switch (primitive.kind) {
       case "insert-text-object": {
-        const { position, text, fontSize } = primitive;
-        const added: DocumentText = { id: newObjectId("text"), type: "text", position, text, fontSize, sourceIndex: null };
+        const { position, text, fontSize, rotation } = primitive;
+        const added: DocumentText = {
+          id: newObjectId("text"),
+          type: "text",
+          position,
+          text,
+          fontSize,
+          ...(rotation === undefined || rotation % 360 === 0 ? {} : { rotation: ((rotation % 360) + 360) % 360 }),
+          sourceIndex: null,
+        };
 
         return { ...page, textList: [...page.textList, added] };
       }

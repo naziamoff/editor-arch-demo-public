@@ -4,6 +4,7 @@ import {
   pageBoxOf,
   pagePointOf,
   pageVectorOf,
+  pointAlongTurn,
   shownBoxOf,
   shownPointOf,
   turnedSize,
@@ -97,5 +98,13 @@ describe("points, moves and boxes between the page and the turned page as shown"
 
   it("turns what is put on a turned page back by the page's turn, so it stands upright", () => {
     expect(turnList.map(uprightRotationOf)).toEqual([0, 270, 180, 90]);
+  });
+});
+
+describe("pointAlongTurn", () => {
+  it("steps along the frame of something turned about its start", () => {
+    expect(pointAlongTurn({ x: 10, y: 20 }, { x: 0, y: 13 }, 0)).toEqual({ x: 10, y: 33 });
+    expect(pointAlongTurn({ x: 10, y: 20 }, { x: 0, y: 13 }, 90)).toEqual({ x: -3, y: 20 });
+    expect(pointAlongTurn({ x: 10, y: 20 }, { x: 0, y: 13 }, 270)).toEqual({ x: 23, y: 20 });
   });
 });

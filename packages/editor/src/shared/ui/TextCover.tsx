@@ -10,6 +10,8 @@ interface TextCoverProps {
   width: number;
   height: number;
   fontSize: number;
+  /** Degrees clockwise about `position`, as the text it hides is turned. */
+  rotation?: number;
 }
 
 /**
@@ -17,7 +19,7 @@ interface TextCoverProps {
  * shrink to the new text without the old glyphs showing around it. Flat surface colour: on a coloured page
  * background it shows as a patch.
  */
-export function TextCover({ position, width, height, fontSize }: TextCoverProps) {
+export function TextCover({ position, width, height, fontSize, rotation = 0 }: TextCoverProps) {
   return (
     <div
       aria-hidden
@@ -27,6 +29,8 @@ export function TextCover({ position, width, height, fontSize }: TextCoverProps)
         top: position.y - BLEED_PX,
         width: width + 2 * BLEED_PX,
         height: Math.max(height, fontSize * MIN_HEIGHT_EM) + 2 * BLEED_PX,
+        // About `position`, which sits one bleed in from the cover's corner.
+        ...(rotation === 0 ? {} : { transform: `rotate(${rotation}deg)`, transformOrigin: `${BLEED_PX}px ${BLEED_PX}px` }),
       }}
     />
   );

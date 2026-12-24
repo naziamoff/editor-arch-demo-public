@@ -1,5 +1,5 @@
 import type { ObjectBounds, PageObject, PageTurn } from "@editor/document/model/primitive";
-import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
+import { rotationOf, turnedCentreOf } from "@/entities/page-object/model/page-object-rotation";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import type { ObjectBarItemEntry } from "@/shared/config/feature-definition";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
@@ -25,11 +25,7 @@ function shownBox(pageObject: PageObject, bounds: ObjectBounds, pageSize: BoxSiz
   const cos = Math.abs(Math.cos(radians));
   const sin = Math.abs(Math.sin(radians));
   const height = bounds.width * sin + bounds.height * cos;
-  const center = shownPointOf(
-    { x: pageObject.position.x + bounds.width / 2, y: pageObject.position.y + bounds.height / 2 },
-    pageSize,
-    pageTurn,
-  );
+  const center = shownPointOf(turnedCentreOf(pageObject, bounds), pageSize, pageTurn);
 
   return { centerX: center.x, top: center.y - height / 2, height };
 }
