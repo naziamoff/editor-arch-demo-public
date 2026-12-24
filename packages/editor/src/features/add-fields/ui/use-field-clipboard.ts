@@ -96,7 +96,11 @@ export function usePasteFormField(anchor: RefObject<HTMLElement | null>) {
 
       const snapshot = readSnapshot();
       const scope = scopeOf(anchor);
-      const visibleOf = (pageId: PageId) => visiblePartOfPage(scope, pageId, snapshot.pageById[pageId]?.width ?? 0);
+      const visibleOf = (pageId: PageId) => {
+        const page = snapshot.pageById[pageId];
+
+        return page === undefined ? null : visiblePartOfPage(scope, pageId, page);
+      };
       const isOwnPageHere = snapshot.pageById[clip.pageId] !== undefined && isPlaceInView(clip.field, visibleOf(clip.pageId));
       const pageId = isOwnPageHere ? clip.pageId : currentPageId;
       const page = pageId === null ? undefined : snapshot.pageById[pageId];

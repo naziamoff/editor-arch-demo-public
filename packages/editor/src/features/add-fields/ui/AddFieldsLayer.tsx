@@ -1,6 +1,7 @@
 import { useState, type PointerEvent } from "react";
 import { useTranslations } from "use-intl";
 import type { Point } from "@editor/document/model/primitive";
+import { usePageTurn } from "@/entities/document/ui/use-page-turn";
 import { useReadDocumentSnapshot } from "@/entities/document/ui/use-read-document-snapshot";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
@@ -20,10 +21,13 @@ const TIP_GAP_PX = 6;
  * field's box following the pointer.
  */
 export function AddFieldsLayer(props: PageLayerProps) {
+  // Fields cannot stand upright on a turned page yet, so a turned page takes no new field.
+  const isTurned = usePageTurn(props.pageId) !== 0;
+
   return (
     <>
       <RadioGroupFrames {...props} />
-      <PlacingPreview {...props} />
+      {!isTurned && <PlacingPreview {...props} />}
     </>
   );
 }

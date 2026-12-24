@@ -6,6 +6,7 @@ import { useCommitChange } from "@/entities/document/ui/use-commit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { useMeasureInsertText } from "@/entities/document/ui/use-measure-insert-text";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { usePageTurn } from "@/entities/document/ui/use-page-turn";
 import { useActivatedObject } from "@/entities/selection/ui/use-activated-object";
 import { useSelectionActions } from "@/entities/selection/ui/use-selection-actions";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
@@ -48,6 +49,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const [committingList, holdUntilPainted] = usePendingList<CommittingText>();
   const { selectObject, activateObject } = useSelectionActions();
   const pageIndex = usePageIndex(pageId);
+  const isTurned = usePageTurn(pageId) !== 0;
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const t = useTranslations("addText");
   const [draft, setDraft] = useState<AddTextDraft | null>(null);
@@ -203,6 +205,10 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     event.preventDefault();
     commitDraft();
+
+    // Text cannot stand upright on a turned page yet, so a turned page takes no new text; its text is still edited.
+    if (isTurned) return;
+
     updateDraft(createDraft(toPagePoint(event)));
   };
 

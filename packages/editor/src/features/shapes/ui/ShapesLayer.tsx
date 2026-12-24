@@ -3,12 +3,14 @@ import { useTranslations } from "use-intl";
 import type { Point, ShapeKind } from "@editor/document/model/primitive";
 import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { usePageTurn } from "@/entities/document/ui/use-page-turn";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import type { MessageKey } from "@/shared/i18n/messages";
+import { uprightTransformOf } from "@/shared/lib/page-turn";
 import { ShapeGraphic } from "@/entities/page-object/ui/ShapeGraphic";
 import { buildShapeFields, clickEnds, constrainEnd } from "../model/build-shape";
 import { commitShape } from "../model/commit-shape";
@@ -41,6 +43,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const fireAndForget = useFireAndForget();
   const scale = useScale();
+  const turn = usePageTurn(pageId);
   const t = useTranslations("shapes");
   const [drag, setDrag] = useState<Drag | null>(null);
   const [hoverPoint, setHoverPoint] = useState<Point | null>(null);
@@ -72,7 +75,7 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     const finished = { ...drag, to: toPagePoint(event), isConstrained: event.shiftKey };
     const isClick = Math.hypot(finished.to.x - finished.from.x, finished.to.y - finished.from.y) * scale < CLICK_MAX_DISTANCE_PX;
-    const { from, to } = isClick ? clickEnds(settings.shapeKind, finished.from) : { from: finished.from, to: endOf(finished) };
+    const { from, to } = isClick ? clickEnds(settings.shapeKind, finished.from, turn) : { from: finished.from, to: endOf(finished) };
 
     setDrag(null);
     fireAndForget(
@@ -103,8 +106,8 @@ export function ShapesLayer({ pageId, toPagePoint }: PageLayerProps) {
       {hoverPoint !== null && drag === null && (
         <span
           className={styles.cursorTip}
-          // The tip stays at screen size whatever the zoom.
-          style={{ left: hoverPoint.x, top: hoverPoint.y, scale: `${1 / scale}` }}
+          // The tip stays at screen size whatever the zoom, and upright whatever the page's turn.
+          style={{ left: hoverPoint.x, top: hoverPoint.y, scale: `${1 / scale}`, transform: uprightTransformOf(turn, "translate(26px, 4px)") }}
         >
           {t(CURSOR_TIP_KEY[settings.shapeKind])}
         </span>

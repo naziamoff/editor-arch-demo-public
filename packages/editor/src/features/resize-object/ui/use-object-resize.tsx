@@ -3,12 +3,14 @@ import type { ObjectFrame } from "@editor/document/model/primitive";
 import { useCommitChange } from "@/entities/document/ui/use-commit-change";
 import { useObjectBounds } from "@/entities/document/ui/use-object-bounds";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { usePageTurn } from "@/entities/document/ui/use-page-turn";
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { resizePageObject } from "@/entities/page-object/model/resize-page-object";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
+import { pageVectorOf } from "@/shared/lib/page-turn";
 import { handleListFor, resizeTurnedFrame, type ResizeHandle } from "../model/resize-frame";
 import { resizeObject } from "../model/resize-object";
 import { ResizeHandles } from "./ResizeHandles";
@@ -26,6 +28,7 @@ export function useObjectResize({ pageId, pageObject, isSelected }: ObjectIntera
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const pageIndex = usePageIndex(pageId);
   const scale = useScale();
+  const turn = usePageTurn(pageId);
   const bounds = useObjectBounds(pageId, pageObject.id);
   // The box the object is shown in while a handle is dragged, and after the drop until the core has the new one.
   const [displayFrame, setDisplayFrame] = useState<ObjectFrame | null>(null);
@@ -57,7 +60,7 @@ export function useObjectResize({ pageId, pageObject, isSelected }: ObjectIntera
       resizeTurnedFrame(
         startFrame,
         handle,
-        { x: (moveEvent.clientX - startClientX) / scale, y: (moveEvent.clientY - startClientY) / scale },
+        pageVectorOf({ x: (moveEvent.clientX - startClientX) / scale, y: (moveEvent.clientY - startClientY) / scale }, turn),
         resizeMode === "keep-ratio" || moveEvent.shiftKey,
         rotation,
       );
@@ -92,7 +95,7 @@ export function useObjectResize({ pageId, pageObject, isSelected }: ObjectIntera
   return {
     preview: displayFrame === null ? undefined : { pageObject: resizePageObject(pageObject, displayFrame), frame: displayFrame },
     overlay: isSelected
-      ? <ResizeHandles handleList={handleListFor({ width: shownFrame.width * scale, height: shownFrame.height * scale }, resizeMode === "keep-ratio")} scale={scale} onHandleMouseDown={onHandleMouseDown} />
+      ? <ResizeHandles handleList={handleListFor({ width: shownFrame.width * scale, height: shownFrame.height * scale }, resizeMode === "keep-ratio")} scale={scale} isSideways={turn === 90 || turn === 270} onHandleMouseDown={onHandleMouseDown} />
       : undefined,
   };
 }

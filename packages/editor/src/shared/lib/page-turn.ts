@@ -1,4 +1,4 @@
-import type { PageTurn } from "@editor/document/model/primitive";
+import type { PageTurn, Point } from "@editor/document/model/primitive";
 
 export interface BoxSize {
   width: number;
@@ -30,4 +30,101 @@ export function turnTransform({ width, height }: BoxSize, turn: PageTurn): strin
 /** The turn after one more quarter turn clockwise. */
 export function nextQuarterTurn(turn: PageTurn): PageTurn {
   return ((turn + 90) % 360) as PageTurn;
+}
+
+/*
+ * A turned page is shown turned, but what lies on it stays in the page's own, unturned units. "Shown" points are in
+ * page units too, measured on the page as it is shown: from the top-left corner of its turned box, x right, y down.
+ * Turned clockwise by a quarter, the page's top-left corner goes to the shown top-right: (x, y) shows at (height − y, x).
+ */
+
+/** Where a point of the page shows on the turned page. */
+export function shownPointOf({ x, y }: Point, { width, height }: BoxSize, turn: PageTurn): Point {
+  switch (turn) {
+    case 0:
+      return { x, y };
+    case 90:
+      return { x: height - y, y: x };
+    case 180:
+      return { x: width - x, y: height - y };
+    case 270:
+      return { x: y, y: width - x };
+  }
+}
+
+/** The point of the page under a point of the turned page as shown: the reverse of `shownPointOf`. */
+export function pagePointOf({ x, y }: Point, { width, height }: BoxSize, turn: PageTurn): Point {
+  switch (turn) {
+    case 0:
+      return { x, y };
+    case 90:
+      return { x: y, y: height - x };
+    case 180:
+      return { x: width - x, y: height - y };
+    case 270:
+      return { x: width - y, y: x };
+  }
+}
+
+/** A move seen on the turned page, as a move on the page: a drag to the right of a page turned 90° goes up the page. */
+export function pageVectorOf({ x, y }: Point, turn: PageTurn): Point {
+  switch (turn) {
+    case 0:
+      return { x, y };
+    case 90:
+      return { x: y, y: -x };
+    case 180:
+      return { x: -x, y: -y };
+    case 270:
+      return { x: -y, y: x };
+  }
+}
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The box a box of the page takes on the turned page as shown. A quarter turn keeps boxes square to the page. */
+export function shownBoxOf(box: Box, pageSize: BoxSize, turn: PageTurn): Box {
+  const first = shownPointOf({ x: box.x, y: box.y }, pageSize, turn);
+  const second = shownPointOf({ x: box.x + box.width, y: box.y + box.height }, pageSize, turn);
+
+  return {
+    x: Math.min(first.x, second.x),
+    y: Math.min(first.y, second.y),
+    width: Math.abs(second.x - first.x),
+    height: Math.abs(second.y - first.y),
+  };
+}
+
+/** The box of the page under a box drawn on the turned page as shown: the reverse of `shownBoxOf`. */
+export function pageBoxOf(box: Box, pageSize: BoxSize, turn: PageTurn): Box {
+  const first = pagePointOf({ x: box.x, y: box.y }, pageSize, turn);
+  const second = pagePointOf({ x: box.x + box.width, y: box.y + box.height }, pageSize, turn);
+
+  return {
+    x: Math.min(first.x, second.x),
+    y: Math.min(first.y, second.y),
+    width: Math.abs(second.x - first.x),
+    height: Math.abs(second.y - first.y),
+  };
+}
+
+/**
+ * The turn, in degrees clockwise, that makes something put on the page stand upright as the page is shown: a
+ * signature put on a page turned 90° is turned 270° on the page, so the two turns cancel out.
+ */
+export function uprightRotationOf(turn: PageTurn): number {
+  return (360 - turn) % 360;
+}
+
+/**
+ * The CSS transform for something drawn on a turned page that must read upright on the screen, like a cursor tip:
+ * the page's turn undone about the element's origin, then `rest`, which is then along the screen's axes.
+ */
+export function uprightTransformOf(turn: PageTurn, rest: string): string {
+  return turn === 0 ? rest : `rotate(${-turn}deg) ${rest}`;
 }

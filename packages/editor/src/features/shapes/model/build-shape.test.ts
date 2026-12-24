@@ -37,3 +37,17 @@ it("never fills a line, even with a fill colour set", () => {
 
   expect(buildShapeFields(settings, origin, { x: 150, y: 150 }).fillColor).toBeNull();
 });
+
+it("gives a click on a turned page the shape the screen would show on an upright one", () => {
+  // Turned 90°: the box is 105 across and 68 down the screen, so 68 across and 105 down the page.
+  const box = clickEnds("rect", { x: 100, y: 100 }, 90);
+
+  expect(Math.abs(box.to.x - box.from.x)).toBe(68);
+  expect(Math.abs(box.to.y - box.from.y)).toBe(105);
+
+  // The line still rises to the right on the screen: its end is right of its start as the page is shown.
+  const line = clickEnds("line", { x: 100, y: 100 }, 180);
+
+  expect(line.to.x).toBeLessThan(line.from.x);
+  expect(line.to.y).toBeGreaterThan(line.from.y);
+});
