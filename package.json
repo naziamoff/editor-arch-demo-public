@@ -11,6 +11,7 @@
     "test": "vitest run",
     "property-tests": "node scripts/check-property-tests.mjs",
     "mutation": "stryker run",
+    "mutation:changed": "node scripts/mutation-changed.mjs",
     "boundaries": "depcruise apps packages --config .dependency-cruiser.cjs",
     "verify": "node scripts/generate-messages-types.mjs --check && pnpm property-tests && pnpm type-check && pnpm boundaries && pnpm test",
     "i18n:types": "node scripts/generate-messages-types.mjs"

@@ -1,0 +1,41 @@
+# Mutation testing on the modules a pull request changed. Reports only: the summary shows on the run's page and the
+# HTML report is attached to it. To make it block, add `--break 80` to the command.
+name: Mutation testing
+
+on:
+  pull_request:
+    paths:
+      - "packages/**/*.ts"
+      - "apps/**/*.ts"
+      - "stryker.config.mjs"
+      - "vitest.mutation.*"
+      - "scripts/mutation-changed.mjs"
+
+concurrency:
+  group: mutation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Mutate the changed modules
+        run: pnpm mutation:changed --base "origin/${{ github.base_ref }}" --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('reports/mutation/index.html') != ''
+        with:
+          name: mutation-report
+          path: reports/mutation/
