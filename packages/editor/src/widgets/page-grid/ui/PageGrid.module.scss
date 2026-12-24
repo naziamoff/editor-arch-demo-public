@@ -105,7 +105,7 @@
   background: tokens.$editor-selection-color;
   color: tokens.$editor-surface-color;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 22px;
   text-align: center;
 }
@@ -219,7 +219,7 @@
   border-radius: 999px;
   color: tokens.$editor-text-secondary-color;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 20px;
   text-align: center;
 
@@ -247,8 +247,8 @@
 .note {
   padding: 0 var(--editor-space-3);
   color: tokens.$editor-text-color;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
 }
 

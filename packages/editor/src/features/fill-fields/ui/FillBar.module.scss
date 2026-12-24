@@ -9,7 +9,7 @@
   min-width: 96px;
   max-width: 200px;
   color: tokens.$editor-text-secondary-color;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.25;
 }
 
@@ -17,8 +17,8 @@
   max-width: 100%;
   overflow: hidden;
   color: tokens.$editor-text-color;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -26,7 +26,7 @@
 .note {
   padding: 0 8px;
   color: tokens.$editor-text-secondary-color;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .notice {
@@ -35,7 +35,7 @@
   gap: 6px;
   padding: 0 6px;
   color: tokens.$editor-danger-color;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .link {
@@ -43,7 +43,7 @@
   @include mixins.focus-ring;
 
   color: tokens.$editor-text-color;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
 }
 
@@ -58,7 +58,7 @@
   background: tokens.$editor-primary-color;
   color: tokens.$editor-primary-text-color;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 
   &:hover {
     background: tokens.$editor-primary-hover-color;
