@@ -51,3 +51,12 @@ describe("copyFormField", () => {
     expect(copyFormField(field(760), page, 2).position).toEqual({ x: 60, y: 731 });
   });
 });
+
+describe("copyFormField on a turned page", () => {
+  it("puts the copy under the field as the page is shown, turned as the field is", () => {
+    // Upright on a page turned 90°: under it on the screen is towards the page's right.
+    const upright = { ...field(390), position: { x: 226, y: 390 }, rotation: 270 };
+
+    expect(copyFormField(upright, page, 2, 90)).toMatchObject({ position: { x: 255, y: 390 }, rotation: 270 });
+  });
+});

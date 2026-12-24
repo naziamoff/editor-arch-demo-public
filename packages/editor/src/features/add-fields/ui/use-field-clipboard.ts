@@ -9,6 +9,7 @@ import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import { isTextEntryTag } from "@/shared/lib/is-text-entry-tag";
 import { cutFormField, pasteFormField } from "../model/change-form-field";
 import { FIELD_CLIP_TYPE, isPlaceInView, pastePosition, pastedFormField } from "../model/field-clip";
+import { keepShownTurn } from "../model/shown-frame";
 import { useAddFieldsStore } from "./use-add-fields-store";
 import { useInsertFormField } from "./use-insert-form-field";
 import { visiblePartOfPage } from "./visible-part-of-page";
@@ -109,10 +110,12 @@ export function usePasteFormField(anchor: RefObject<HTMLElement | null>) {
 
       event.preventDefault();
 
+      // A field looks on the page it is pasted on as it looked where it was copied, whatever the two pages' turns.
+      const clipField = keepShownTurn(clip.field, snapshot.pageById[clip.pageId]?.turn ?? 0, page.turn);
       const takenList = page.objectList.filter((pageObject) => pageObject.type === "form-field").map((pageObject) => pageObject.position);
-      const position = pastePosition(clip.field, visibleOf(pageId), takenList, page);
+      const position = pastePosition(clipField, visibleOf(pageId), takenList, page, page.turn);
       const allObjectList = snapshot.pageIdList.flatMap((id) => snapshot.pageById[id]?.objectList ?? []);
-      const field = pastedFormField(clip.field, position, allObjectList, nextOrdinalOf(clip.field.fieldKind));
+      const field = pastedFormField(clipField, position, allObjectList, nextOrdinalOf(clipField.fieldKind));
 
       insertAndSelect(pageId, () =>
         pasteFormField(

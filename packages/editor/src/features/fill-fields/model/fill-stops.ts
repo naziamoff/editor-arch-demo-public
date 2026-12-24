@@ -1,4 +1,5 @@
-import type { FormFieldObject, PageId, PageObject } from "@editor/document/model/primitive";
+import type { FormFieldObject, PageId, PageObject, PageTurn } from "@editor/document/model/primitive";
+import { footprintOf, shownBoxOf } from "@/shared/lib/page-turn";
 
 /** A field and the page it is on. */
 export interface PlacedField {
@@ -16,20 +17,39 @@ export interface FillStop {
 /** Fields whose bottoms are closer than this, in page units, read as one line: left to right. */
 const LINE_TOLERANCE = 6;
 
+/** A page's size and turn, so the form reads as the page is shown. */
+export interface PageShape {
+  width: number;
+  height: number;
+  turn: PageTurn;
+}
+
 /**
- * The stops of the form in reading order: page by page, line by line, left to right. The buttons of a radio group
- * make one stop, where its first button stands.
+ * The stops of the form in reading order: page by page, line by line, left to right, as each page is shown. The
+ * buttons of a radio group make one stop, where its first button stands.
  */
-export function fillStopList(pageIdList: readonly PageId[], objectListOf: (pageId: PageId) => readonly PageObject[]): FillStop[] {
-  const bottomOf = (field: FormFieldObject) => field.position.y + field.height;
-  const readingOrder = (a: FormFieldObject, b: FormFieldObject) =>
-    Math.abs(bottomOf(a) - bottomOf(b)) < LINE_TOLERANCE ? a.position.x - b.position.x : bottomOf(a) - bottomOf(b);
-  const placedList = pageIdList.flatMap((pageId) =>
-    objectListOf(pageId)
+export function fillStopList(
+  pageIdList: readonly PageId[],
+  objectListOf: (pageId: PageId) => readonly PageObject[],
+  pageShapeOf: (pageId: PageId) => PageShape | undefined = () => undefined,
+): FillStop[] {
+  const placedList = pageIdList.flatMap((pageId) => {
+    const shape = pageShapeOf(pageId);
+    const shownBox = (field: FormFieldObject) =>
+      shape === undefined ? footprintOf(field) : shownBoxOf(footprintOf(field), shape, shape.turn);
+    const bottomOf = (field: FormFieldObject) => {
+      const box = shownBox(field);
+
+      return box.y + box.height;
+    };
+    const readingOrder = (a: FormFieldObject, b: FormFieldObject) =>
+      Math.abs(bottomOf(a) - bottomOf(b)) < LINE_TOLERANCE ? shownBox(a).x - shownBox(b).x : bottomOf(a) - bottomOf(b);
+
+    return objectListOf(pageId)
       .filter((pageObject): pageObject is FormFieldObject => pageObject.type === "form-field")
       .sort(readingOrder)
-      .map((field) => ({ pageId, field })),
-  );
+      .map((field) => ({ pageId, field }));
+  });
   const stopList: { key: string; fieldList: PlacedField[] }[] = [];
 
   for (const placed of placedList) {

@@ -37,6 +37,25 @@ describe("form fields on export", () => {
     expect(widget?.getRectangle()).toEqual({ x: crop.x + 60, y: crop.y + crop.height - 555 - 21, width: 228, height: 21 });
   });
 
+  it("stand turned as they were placed: the box they take on the page, and the turn in /MK /R", async () => {
+    const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
+    // Put upright on a page turned 90°: turned back 270° on the page, about the box's centre.
+    const upright: TextFormField = { ...companyField, rotation: 270 };
+    const signHere: SignatureFormField = { kind: "signature", name: "Sign", x: 60, y: 300, width: 150, height: 33, required: false, hint: "", rotation: 90 };
+    const { document, form } = await readForm(await writer.save({}, { "page-1": [upright, signHere] }));
+    const crop = document.getPages()[0]?.getCropBox() ?? { x: 0, y: 0, width: 0, height: 0 };
+    const rotationOf = (widget: { dict: PDFDict }) => widget.dict.lookupMaybe(PDFName.of("MK"), PDFDict)?.get(PDFName.of("R"))?.toString();
+    const [textWidget] = form.getField("Company").acroField.getWidgets();
+    const [signWidget] = form.getField("Sign").acroField.getWidgets();
+
+    // The sides swap about the centre (174, 565.5): 21 wide and 228 tall.
+    expect(textWidget?.getRectangle()).toEqual({ x: crop.x + 163.5, y: crop.y + crop.height - 451.5 - 228, width: 21, height: 228 });
+    // Anticlockwise, as the PDF counts it.
+    expect(rotationOf(textWidget as { dict: PDFDict })).toBe("90");
+    expect(signWidget?.getRectangle()).toEqual({ x: crop.x + 118.5, y: crop.y + crop.height - 241.5 - 150, width: 33, height: 150 });
+    expect(rotationOf(signWidget as { dict: PDFDict })).toBe("270");
+  });
+
   it("carry their font size, or leave it to the viewer when it is Auto", async () => {
     const writer = await openPdflibWriter({ bytes: loadSampleBytes() });
     const sizedField: TextFormField = { ...companyField, name: "Sized", fontSize: 14 };

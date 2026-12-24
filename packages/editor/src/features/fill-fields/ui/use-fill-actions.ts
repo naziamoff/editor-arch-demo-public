@@ -20,7 +20,7 @@ export function useFillActions() {
   const readStopList = (): FillStop[] => {
     const snapshot = readSnapshot();
 
-    return fillStopList(snapshot.pageIdList, (pageId) => snapshot.pageById[pageId]?.objectList ?? []);
+    return fillStopList(snapshot.pageIdList, (pageId) => snapshot.pageById[pageId]?.objectList ?? [], (pageId) => snapshot.pageById[pageId]);
   };
 
   const goToStop = (stop: FillStop | undefined) => {

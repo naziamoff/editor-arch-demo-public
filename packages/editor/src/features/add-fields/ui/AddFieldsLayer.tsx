@@ -6,6 +6,7 @@ import { useReadDocumentSnapshot } from "@/entities/document/ui/use-read-documen
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
+import { uprightRotationOf, uprightTransformOf } from "@/shared/lib/page-turn";
 import { FORM_FIELD_KIND_LIST } from "../config/form-field-kind";
 import { ADD_FIELDS_TOOL_ID } from "./add-fields-tool-id";
 import { RadioGroupFrames } from "./RadioGroupFrames";
@@ -21,13 +22,10 @@ const TIP_GAP_PX = 6;
  * field's box following the pointer.
  */
 export function AddFieldsLayer(props: PageLayerProps) {
-  // Fields cannot stand upright on a turned page yet, so a turned page takes no new field.
-  const isTurned = usePageTurn(props.pageId) !== 0;
-
   return (
     <>
       <RadioGroupFrames {...props} />
-      {!isTurned && <PlacingPreview {...props} />}
+      <PlacingPreview {...props} />
     </>
   );
 }
@@ -42,6 +40,7 @@ function PlacingPreview({ pageId, toPagePoint }: PageLayerProps) {
   const addFieldsStore = useAddFieldsStore();
   const placeFormField = usePlaceFormField();
   const readSnapshot = useReadDocumentSnapshot();
+  const turn = usePageTurn(pageId);
   const scale = useScale();
   const t = useTranslations("addFields");
   const [hoverPoint, setHoverPoint] = useState<Point | null>(null);
@@ -61,6 +60,9 @@ function PlacingPreview({ pageId, toPagePoint }: PageLayerProps) {
     addFieldsStore.getState().disarm();
     placeFormField(entry.kind, pageId, toPagePoint(event), "click");
   };
+
+  // On a turned page the field stands upright as shown, so the box turns back by the page's turn about its centre.
+  const rotation = uprightRotationOf(turn);
 
   const tipLeft = (point: Point) => {
     const pageWidth = readSnapshot().pageById[pageId]?.width ?? 0;
@@ -88,6 +90,7 @@ function PlacingPreview({ pageId, toPagePoint }: PageLayerProps) {
               top: hoverPoint.y - entry.height / 2,
               width: entry.width,
               height: entry.height,
+              transform: rotation === 0 ? undefined : `rotate(${rotation}deg)`,
             }}
           />
           <span
@@ -95,12 +98,20 @@ function PlacingPreview({ pageId, toPagePoint }: PageLayerProps) {
               if (element !== null && element.offsetWidth !== tipWidthPx) setTipWidthPx(element.offsetWidth);
             }}
             className={styles.cursorTip}
-            // The tip stays at screen size whatever the zoom.
-            style={{
-              left: tipLeft(hoverPoint),
-              top: hoverPoint.y + entry.height / 2 + TIP_GAP_PX / scale,
-              scale: `${1 / scale}`,
-            }}
+            // The tip stays at screen size whatever the zoom. On a turned page it stands upright under the box as
+            // shown, from the pointer: the page's turn undone, then down past the box and back by half its width.
+            style={
+              turn === 0
+                ? { left: tipLeft(hoverPoint), top: hoverPoint.y + entry.height / 2 + TIP_GAP_PX / scale, scale: `${1 / scale}` }
+                : {
+                    left: hoverPoint.x,
+                    top: hoverPoint.y,
+                    scale: `${1 / scale}`,
+                    transformOrigin: "0 0",
+                    // Upright on the screen, the box is as tall there as the field is.
+                    transform: uprightTransformOf(turn, `translate(-50%, ${(entry.height / 2) * scale + TIP_GAP_PX}px)`),
+                  }
+            }
           >
             {t(entry.cursorTipKey)}
           </span>

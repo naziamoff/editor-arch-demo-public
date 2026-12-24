@@ -23,7 +23,8 @@ export function usePlaceFormField() {
 
       if (page === undefined || entry === undefined) return;
 
-      const field = placeFormField(kind, entry, center, page, nextOrdinalOf(kind), kind === "radio" ? nextRadioGroupOf() : null);
+      const radioGroup = kind === "radio" ? nextRadioGroupOf() : null;
+      const field = placeFormField(kind, entry, center, page, nextOrdinalOf(kind), radioGroup, page.turn);
 
       insertAndSelect(pageId, () =>
         addFormField(

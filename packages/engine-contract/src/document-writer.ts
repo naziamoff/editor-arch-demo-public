@@ -95,6 +95,11 @@ interface FormFieldBase {
   required: boolean;
   /** The field's description for the reader, which viewers show as its tooltip; empty for none. */
   hint: string;
+  /**
+   * Quarter turns, in degrees clockwise as seen, of the field about its box's centre: a field put upright on a turned
+   * page. The box stays the unturned one, as a mark's does. Left out for an upright field.
+   */
+  rotation?: number;
 }
 
 export interface TextFormField extends FormFieldBase {

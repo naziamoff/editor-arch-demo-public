@@ -49,3 +49,14 @@ describe("a stop", () => {
     expect(focusFieldOf(group)?.field.id).toBe("b");
   });
 });
+
+describe("reading order on a turned page", () => {
+  it("goes down the page as it is shown", () => {
+    const objectList: PageObject[] = [testField("lower-on-page", { position: { x: 100, y: 400 } }), testField("higher-on-page", { position: { x: 300, y: 100 } })];
+    const shape = { width: 612, height: 792, turn: 90 as const };
+
+    // Turned 90°, the page's x runs down the screen: the field nearer its left edge comes first.
+    expect(fillStopList(["page-1"], () => objectList, () => shape).map((stop) => stop.key)).toEqual(["lower-on-page", "higher-on-page"]);
+    expect(fillStopList(["page-1"], () => objectList).map((stop) => stop.key)).toEqual(["higher-on-page", "lower-on-page"]);
+  });
+});

@@ -25,6 +25,7 @@ import {
   type PDFRadioGroup,
   type PDFPage as PdfLibPage,
   type PDFRef,
+  degrees,
 } from "pdf-lib";
 import type {
   DateFormat,
@@ -738,16 +739,40 @@ function leaveFontSizeToViewer(pdfField: PDFTextField | PDFDropdown): void {
   }
 }
 
+/**
+ * The box a field takes on the page, in the page's user space, and its turn as the PDF counts it: anticlockwise,
+ * in quarters (`/MK /R`). A field turned a quarter about its centre takes its box with the sides swapped.
+ */
+function fieldFootprint(view: ViewBox, field: FormField) {
+  const clockwise = ((Math.round((field.rotation ?? 0) / 90) * 90) % 360 + 360) % 360;
+  const isSideways = clockwise === 90 || clockwise === 270;
+  const width = isSideways ? field.height : field.width;
+  const height = isSideways ? field.width : field.height;
+  const left = field.x + (field.width - width) / 2;
+  const top = field.y + (field.height - height) / 2;
+
+  return { x: view.x + left, y: view.y + view.height - top - height, width, height, turn: (360 - clockwise) % 360 };
+}
+
 /** Where a field's widget goes, in the page's user space, with the field's thin grey frame and no fill. */
 function widgetOptions(view: ViewBox, field: FormField) {
   // pdf-lib centres the frame's line on the rectangle's edge: half a line in, so the widget fills the box exactly.
   const halfLine = FORM_FIELD_BORDER.width / 2;
+  const footprint = fieldFootprint(view, field);
+  // A turned widget is laid from the corner pdf-lib turns it about: the one that puts it on the footprint.
+  const cornerByTurn: Record<number, { x: number; y: number }> = {
+    0: { x: footprint.x + halfLine, y: footprint.y + halfLine },
+    90: { x: footprint.x + field.height - halfLine, y: footprint.y + halfLine },
+    180: { x: footprint.x + field.width - halfLine, y: footprint.y + field.height - halfLine },
+    270: { x: footprint.x + halfLine, y: footprint.y + field.width - halfLine },
+  };
+  const corner = cornerByTurn[footprint.turn] ?? { x: footprint.x + halfLine, y: footprint.y + halfLine };
 
   return {
-    x: view.x + field.x + halfLine,
-    y: view.y + view.height - field.y - field.height + halfLine,
+    ...corner,
     width: field.width - 2 * halfLine,
     height: field.height - 2 * halfLine,
+    rotate: degrees(footprint.turn),
     borderColor: FORM_FIELD_BORDER.color,
     borderWidth: FORM_FIELD_BORDER.width,
     // No fill: the page under the field stays visible, as it is in the editor.
@@ -790,11 +815,11 @@ function makeDateField(textField: PDFTextField, format: DateFormat): void {
  * Adds a signature field, which pdf-lib can read but not make: one dictionary that is both the field and its widget,
  * with the thin grey frame drawn as its appearance, since a viewer draws nothing for an empty signature field.
  */
-function addSignatureField(exportDoc: PDFDocument, exportPage: PdfLibPage, name: string, place: ReturnType<typeof widgetOptions>): PDFField {
+function addSignatureField(exportDoc: PDFDocument, exportPage: PdfLibPage, name: string, view: ViewBox, field: FormField): PDFField {
   const context = exportDoc.context;
-  const { borderColor, borderWidth } = place;
-  // The place is half a line inside the box, where pdf-lib draws the other kinds' frames; this widget takes the box.
-  const [x, y, width, height] = [place.x - borderWidth / 2, place.y - borderWidth / 2, place.width + borderWidth, place.height + borderWidth];
+  const { color: borderColor, width: borderWidth } = FORM_FIELD_BORDER;
+  // The widget takes the field's box as it lies on the page; a frame looks the same however the field is turned.
+  const { x, y, width, height, turn } = fieldFootprint(view, field);
   const appearance = context.formXObject(
     [
       setStrokingRgbColor(borderColor.red, borderColor.green, borderColor.blue),
@@ -815,6 +840,8 @@ function addSignatureField(exportDoc: PDFDocument, exportPage: PdfLibPage, name:
       F: 4,
       P: exportPage.ref,
       AP: { N: context.register(appearance) },
+      // Turned with the field, so a viewer's signing box stands as the field does.
+      ...(turn === 0 ? {} : { MK: { R: turn } }),
     }),
   );
 
@@ -872,7 +899,7 @@ function addFormField(
   }
 
   if (field.kind === "signature") {
-    setCommonFlags(addSignatureField(exportDoc, exportPage, name, widgetOptions(view, field)), field);
+    setCommonFlags(addSignatureField(exportDoc, exportPage, name, view, field), field);
 
     return null;
   }

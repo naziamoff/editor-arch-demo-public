@@ -11,6 +11,7 @@ import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
+import { turnedSize } from "@/shared/lib/page-turn";
 import { addRadioOption, moveRadioGroup } from "../model/change-form-field";
 import { copyFormField } from "../model/copy-form-field";
 import { groupFrame, groupsOnPage, nextOptionPlace, type Box, type RadioButton } from "../model/radio-group";
@@ -63,7 +64,9 @@ export function RadioGroupFrames({ pageId, toPagePoint }: PageLayerProps) {
 
     if (last === undefined) return;
 
-    const option = { ...copyFormField(last, page, nextOrdinalOf("radio")), position: { x: place.x, y: place.y }, name: "" };
+    // The place is the box the button takes; a turned button's own box has the same centre.
+    const position = { x: Math.round(place.x + (place.width - last.width) / 2), y: Math.round(place.y + (place.height - last.height) / 2) };
+    const option = { ...copyFormField(last, page, nextOrdinalOf("radio"), page.turn), position, name: "" };
 
     insertAndSelect(pageId, () => addRadioOption(deps, { pageId, field: option }, { pageIndex: pageIndex() }));
   };
@@ -115,8 +118,13 @@ export function RadioGroupFrames({ pageId, toPagePoint }: PageLayerProps) {
       {groupList.map(({ group, mateList }) => {
         const isSelectedGroup = selected?.radioGroup === group;
         const offset = drag?.group === group && drag.isMoving ? drag.offset : null;
-        const place = isSelectedGroup && drag === null ? nextOptionPlace(mateList, page.objectList, page) : undefined;
+        const place = isSelectedGroup && drag === null ? nextOptionPlace(mateList, page.objectList, page, page.turn) : undefined;
         const frame = groupFrame(mateList, place);
+        // Drawn upright as the page is shown, so its name sits over its top-left corner on the screen: the shown
+        // box, about the same centre, turned back by the page's turn.
+        const shownFrame = turnedSize(frame, page.turn);
+        const frameLeft = frame.x + (frame.width - shownFrame.width) / 2;
+        const frameTop = frame.y + (frame.height - shownFrame.height) / 2;
         const groupName = t("settings.groupName", { number: group });
 
         return (
@@ -124,7 +132,13 @@ export function RadioGroupFrames({ pageId, toPagePoint }: PageLayerProps) {
             <div
               className={styles.frame}
               data-selected={isSelectedGroup}
-              style={{ left: frame.x + (offset?.x ?? 0), top: frame.y + (offset?.y ?? 0), width: frame.width, height: frame.height }}
+              style={{
+                left: frameLeft + (offset?.x ?? 0),
+                top: frameTop + (offset?.y ?? 0),
+                width: shownFrame.width,
+                height: shownFrame.height,
+                transform: page.turn === 0 ? undefined : `rotate(${-page.turn}deg)`,
+              }}
             >
               <span
                 className={styles.name}

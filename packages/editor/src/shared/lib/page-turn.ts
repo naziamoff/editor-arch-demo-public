@@ -87,6 +87,27 @@ export interface Box {
   height: number;
 }
 
+/** A box of the page and its turn about the box's centre, in degrees clockwise, as a mark has. */
+export interface TurnedBox {
+  position: Point;
+  width: number;
+  height: number;
+  rotation?: number;
+}
+
+function isQuarterSideways(rotation: number | undefined): boolean {
+  const angle = (((rotation ?? 0) % 360) + 360) % 360;
+
+  return angle === 90 || angle === 270;
+}
+
+/** The box a box turned by quarters about its centre takes on the page; a box turned otherwise keeps its own. */
+export function footprintOf({ position, width, height, rotation }: TurnedBox): Box {
+  if (!isQuarterSideways(rotation)) return { x: position.x, y: position.y, width, height };
+
+  return { x: position.x + (width - height) / 2, y: position.y + (height - width) / 2, width: height, height: width };
+}
+
 /** The box a box of the page takes on the turned page as shown. A quarter turn keeps boxes square to the page. */
 export function shownBoxOf(box: Box, pageSize: BoxSize, turn: PageTurn): Box {
   const first = shownPointOf({ x: box.x, y: box.y }, pageSize, turn);

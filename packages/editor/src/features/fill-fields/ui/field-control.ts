@@ -24,7 +24,10 @@ export function useControlProps({ placed, isCurrent }: FieldControlProps) {
   const store = useFillStore();
   const label = useFormFieldLabel(field);
   const fontSize = field.fontSize ?? Math.max(MIN_AUTO_SIZE, Math.min(MAX_AUTO_SIZE, field.height * 0.5));
-  const style: CSSProperties = { left: field.position.x, top: field.position.y, width: field.width, height: field.height, fontSize };
+  // A turned field turns its control about the box's centre, as the page draws it, so a field put upright on a
+  // turned page is filled in upright.
+  const transform = field.rotation === undefined ? undefined : `rotate(${field.rotation}deg)`;
+  const style: CSSProperties = { left: field.position.x, top: field.position.y, width: field.width, height: field.height, fontSize, transform };
 
   return {
     "className": styles.control,
