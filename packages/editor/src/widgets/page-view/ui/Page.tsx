@@ -14,10 +14,13 @@ import type {
 } from "@/shared/config/feature-definition";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
+import { turnedSize, turnTransform } from "@/shared/lib/page-turn";
 import { orderPageObjectList } from "../lib/order-page-object-list";
 import { ObjectBar } from "./ObjectBar";
 import { PageObjectView } from "./PageObjectView";
 import styles from "./PageView.module.scss";
+
+const NO_INTERACTION_LIST: ObjectInteractionEntry[] = [];
 
 interface PageProps {
   pageId: string;
@@ -56,35 +59,41 @@ export const Page = memo(function Page({ pageId, pageLayerList, objectInteractio
     return null;
   }
 
-  const selectedPageObject = page.objectList.find((pageObject) => pageObject.id === selectedObjectId);
+  // A turned page is shown turned, with everything on it, but not edited: the tools and the object bar read the
+  // pointer in the page's own, unturned units. Turned back, it is edited as before.
+  const isTurned = page.turn !== 0;
+  const scaledSize = { width: page.width * scale, height: page.height * scale };
+  const shownSize = turnedSize(scaledSize, page.turn);
+  const selectedPageObject = isTurned ? undefined : page.objectList.find((pageObject) => pageObject.id === selectedObjectId);
   const selectedBounds = selectedPageObject === undefined ? undefined : page.boundsById[selectedPageObject.id];
 
   return (
-    <div
-      className={styles.page}
-      style={{ width: page.width * scale, height: page.height * scale }}
-      data-page-id={pageId}
-    >
-      <canvas ref={canvasRef} className={styles.canvas} />
-      <div
-        ref={sheetRef}
-        className={styles.sheet}
-        style={{ width: page.width, height: page.height, transform: `scale(${scale})` }}
-        onMouseDown={clearSelection}
-      >
-        {orderPageObjectList(page.objectList).map((pageObject) => (
-          <PageObjectView
-            key={pageObject.id}
-            pageId={pageId}
-            pageObject={pageObject}
-            objectInteractionList={objectInteractionList}
-          />
-        ))}
-        {pageLayerList.map(({ id, PageLayer }) => (
-          <FeatureErrorBoundary key={id} featureId={id} slot="PageLayer">
-            <PageLayer pageId={pageId} toPagePoint={toPagePoint} />
-          </FeatureErrorBoundary>
-        ))}
+    <div className={styles.page} style={shownSize} data-page-id={pageId} data-page-turn={page.turn}>
+      <div className={styles.turn} style={{ ...scaledSize, transform: turnTransform(scaledSize, page.turn) }}>
+        <canvas ref={canvasRef} className={styles.canvas} />
+        <div
+          // Remounted when the page turns or turns back: its objects then call a different set of interaction hooks.
+          key={isTurned ? "turned" : "editable"}
+          ref={sheetRef}
+          className={styles.sheet}
+          style={{ width: page.width, height: page.height, transform: `scale(${scale})` }}
+          onMouseDown={clearSelection}
+        >
+          {orderPageObjectList(page.objectList).map((pageObject) => (
+            <PageObjectView
+              key={pageObject.id}
+              pageId={pageId}
+              pageObject={pageObject}
+              objectInteractionList={isTurned ? NO_INTERACTION_LIST : objectInteractionList}
+            />
+          ))}
+          {!isTurned &&
+            pageLayerList.map(({ id, PageLayer }) => (
+              <FeatureErrorBoundary key={id} featureId={id} slot="PageLayer">
+                <PageLayer pageId={pageId} toPagePoint={toPagePoint} />
+              </FeatureErrorBoundary>
+            ))}
+        </div>
       </div>
       {selectedPageObject !== undefined && selectedBounds !== undefined && objectBarItemList.length > 0 && (
         <ObjectBar

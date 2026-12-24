@@ -15,3 +15,10 @@ it("places every tool the surface has: a tool missing from the navigation could 
 
   expect(toolIdList.filter((id) => !placedIdSet.has(id))).toEqual([]);
 });
+
+it("places every page action the surface has: one missing from the navigation would never show", () => {
+  const placedIdSet = new Set(featureIdListOf(desktopNavigation));
+  const pageActionIdList = desktopFeatureList.flatMap((feature) => ("PageAction" in feature ? [feature.id] : []));
+
+  expect(pageActionIdList.filter((id) => !placedIdSet.has(id))).toEqual([]);
+});

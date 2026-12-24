@@ -92,7 +92,17 @@ export const eventCatalog = defineCatalog({
   functional: {
     switched: {
       when: "користувач перейшов до іншого блоку інструментів (панеллю навігації чи перемикачем на mobile)",
-      payload: { from: ["edit", "sign", "fields"], to: ["edit", "sign", "fields"] },
+      payload: { from: ["edit", "sign", "fields", "organize"], to: ["edit", "sign", "fields", "organize"] },
+    },
+  },
+  pages: {
+    rotated: {
+      when: "ядро прийняло поворот сторінок на 90° за годинниковою в Organize; pageCount — скільки сторінок повернуто",
+      payload: { pageCount: "number" },
+    },
+    deleted: {
+      when: "ядро прийняло видалення сторінок в Organize; pageCount — скільки сторінок видалено",
+      payload: { pageCount: "number" },
     },
   },
   signDate: {

@@ -63,6 +63,11 @@ export interface FeatureDefinition {
    * a leading `ToolbarDivider` is hidden when nothing stands before it.
    */
   ObjectBarItem?: ComponentType<ObjectBarItemProps>;
+  /**
+   * An action on whole pages: a button in the bar over the page grid, acting on the selected pages, and an icon on a
+   * page's card, acting on that page. Only the bar's takes keyboard shortcuts.
+   */
+  PageAction?: ComponentType<PageActionProps>;
 }
 
 export interface ToolBehaviour {
@@ -78,6 +83,18 @@ export interface ToolBehaviour {
 export interface ObjectBarItemProps {
   pageId: PageId;
   pageObject: PageObject;
+}
+
+export interface PageActionProps {
+  /** The pages the action is for, in document order; never empty. */
+  pageIdList: readonly PageId[];
+  /** "bar": a labelled button over the grid, with its shortcut. "card": an icon on one page's card. */
+  placement: "bar" | "card";
+}
+
+export interface PageActionEntry {
+  id: string;
+  PageAction: ComponentType<PageActionProps>;
 }
 
 export interface ObjectBarItemEntry {

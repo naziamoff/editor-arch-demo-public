@@ -33,8 +33,16 @@ export interface ToolGroupEntry {
 
 export type NavigationToolEntry = ToolEntry | ToolGroupEntry;
 
+/** A feature that acts on whole pages. */
+export type PageActionFeature = FeatureDefinition & { PageAction: NonNullable<FeatureDefinition["PageAction"]> };
+
 /** A block of tools: an item in the rail, and the tools the toolbar shows while it is active. */
 export interface FunctionalEntry {
   functional: FunctionalDefinition;
   toolList: readonly NavigationToolEntry[];
+  /**
+   * Makes the block a page block: instead of the pages and the toolbar, the workspace shows every page as a card in a
+   * grid, and these actions, in order, act on the selected ones.
+   */
+  pageActionList?: readonly PageActionFeature[];
 }
