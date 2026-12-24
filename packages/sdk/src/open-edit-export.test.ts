@@ -1,14 +1,13 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PDFDocument } from "pdf-lib";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { ChangeKind } from "@editor/document/model/change-kind";
-import { createDocumentSession, type DocumentSession } from "@editor/document/model/document-session";
+import type { DocumentSession } from "@editor/document/model/document-session";
 import type { DocumentPrimitive } from "@editor/document/model/primitive";
-import type { PdfjsReader } from "@editor/engine-pdfjs/create-pdfjs-reader";
+import { openLikeTheEditor, openReader } from "./testing/open-like-the-editor";
 import { createPdfjsReaderInNode } from "@editor/engine-pdfjs/testing/create-pdfjs-reader-in-node";
-import { openPdflibWriter } from "@editor/engine-pdflib/create-pdflib-writer";
-import { decryptWithPassword, mayBeLocked } from "@editor/engine-pdflib/pdf-encryption/decrypt-pdf";
+import { decryptWithPassword } from "@editor/engine-pdflib/pdf-encryption/decrypt-pdf";
 
 // The editor's own path from a file to a session (see `editor.tsx`): unlock, read with pdf.js, write with pdf-lib,
 // and hand every new file back to the reader. Nothing here is a fake: what the reader finds is what the session starts
@@ -16,35 +15,6 @@ import { decryptWithPassword, mayBeLocked } from "@editor/engine-pdflib/pdf-encr
 const SAMPLE_PDF_PATH = fileURLToPath(new URL("../../../apps/host/public/sample.pdf", import.meta.url));
 
 const applyList: ChangeKind<DocumentPrimitive[]> = { type: "apply-list", toPrimitiveList: (primitiveList) => primitiveList };
-
-const openReaderList: PdfjsReader[] = [];
-
-afterEach(() => {
-  for (const reader of openReaderList.splice(0)) reader.close();
-});
-
-async function openReader(bytes: Uint8Array): Promise<PdfjsReader> {
-  const reader = await createPdfjsReaderInNode(bytes);
-
-  openReaderList.push(reader);
-
-  return reader;
-}
-
-async function openLikeTheEditor(bytes: Uint8Array, password?: string): Promise<{ session: DocumentSession; reader: PdfjsReader }> {
-  const unlocked = mayBeLocked(bytes) ? await decryptWithPassword(bytes, password ?? "") : bytes;
-  const reader = await openReader(unlocked);
-  const source = await reader.readPdfSource();
-  const writer = await openPdflibWriter({ bytes: source.rawBytes, source });
-  const session = createDocumentSession({
-    writer,
-    source,
-    ...(password === undefined ? {} : { openedWithPassword: password }),
-    onBytesChange: (nextBytes) => reader.refresh(nextBytes),
-  });
-
-  return { session, reader };
-}
 
 function loadSample(): Uint8Array {
   return new Uint8Array(readFileSync(SAMPLE_PDF_PATH));
