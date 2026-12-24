@@ -6,16 +6,13 @@ import { nextFunctionalIndex } from "../lib/next-functional-index";
 import { useSwitchFunctional } from "./use-switch-functional";
 import styles from "./FunctionalRail.module.scss";
 
-/** Each item is 74 tall and they touch, so the mark of the active one sits at its index × 74. */
-const ITEM_HEIGHT = 74;
-
 interface FunctionalRailProps {
   /** The surface's blocks, in rail order, already without the ones the host left empty. */
   functionalList: readonly FunctionalEntry[];
 }
 
 /**
- * The column of tool blocks on the left. A 48 square in the active block's colour slides to the active item; the
+ * The column of tool blocks on the left. Each block has a pale tile in its own colour, deeper on the active one; the
  * focus moves with ↑ and ↓, and Enter or a click switches. With a single block there is nothing to switch to.
  */
 export function FunctionalRail({ functionalList }: FunctionalRailProps) {
@@ -45,10 +42,8 @@ export function FunctionalRail({ functionalList }: FunctionalRailProps) {
     <nav
       className={styles.rail}
       aria-label={t("functional.railLabel")}
-      data-active-functional={active.id}
       onKeyDown={handleKeyDown}
     >
-      <span className={styles.mark} aria-hidden style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }} />
       {functionalList.map(({ functional }, index) => {
         const { id: functionalId, labelKey, descriptionKey, Icon } = functional;
         const isActive = index === activeIndex;
@@ -69,7 +64,7 @@ export function FunctionalRail({ functionalList }: FunctionalRailProps) {
             onClick={() => switchFunctional(functional)}
           >
             <span className={styles.tile} aria-hidden>
-              <Icon weight="duotone" />
+              <Icon />
             </span>
             <span className={styles.label}>{t(labelKey)}</span>
             <span id={`functional-tip-${functionalId}`} role="tooltip" className={styles.tooltip}>
