@@ -47,6 +47,8 @@ export function usePageCanvas(
         if (controller.signal.aborted) return;
 
         presentBuffer(canvas, buffer);
+        // On the element too, so a browser test can wait for the page to be painted.
+        canvas.dataset.paintedRevision = String(contentRevision);
         paintTracker.markPainted(pageId, contentRevision);
       },
       () => {

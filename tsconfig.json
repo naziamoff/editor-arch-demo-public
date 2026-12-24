@@ -26,5 +26,5 @@
       "@/*": ["./packages/editor/src/*"]
     }
   },
-  "include": ["apps", "packages"]
+  "include": ["apps", "packages", "e2e", "playwright.config.ts"]
 }

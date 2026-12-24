@@ -170,6 +170,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
           maxWidth={availableLineWidth(pageSize, target.position, target.rotation)}
           value={draftText}
           placeholder={t("placeholder")}
+          aria-label={t("placeholder")}
           onChange={(event) => editTextStore.getState().updateText(event.target.value)}
           onBlur={commit}
           onKeyDown={handleKeyDown}

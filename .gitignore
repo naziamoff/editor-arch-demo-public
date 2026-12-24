@@ -6,4 +6,6 @@ dist
 /.idea/vcs.xml
 packages/engine/pdflib/fonts/
 reports/mutation/
+test-results/
+e2e/.generated/
 .stryker-tmp/
