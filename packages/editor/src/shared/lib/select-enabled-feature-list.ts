@@ -5,6 +5,7 @@ import type {
   ObjectInteractionEntry,
   PageActionEntry,
   PageLayerEntry,
+  UsePageMove,
 } from "../config/feature-definition";
 import { isFeatureEnabled } from "./select-enabled-navigation";
 
@@ -31,4 +32,9 @@ export function toObjectBarItemList(featureList: readonly FeatureDefinition[]): 
 
 export function toPageActionList(featureList: readonly FeatureDefinition[]): PageActionEntry[] {
   return featureList.flatMap(({ id, PageAction }) => (PageAction === undefined ? [] : [{ id, PageAction }]));
+}
+
+/** How pages move, from the first feature that moves them; null when none is on. */
+export function toUsePageMove(featureList: readonly FeatureDefinition[]): UsePageMove | null {
+  return featureList.find((feature) => feature.usePageMove !== undefined)?.usePageMove ?? null;
 }

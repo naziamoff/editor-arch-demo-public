@@ -12,20 +12,20 @@ import type { PageId } from "@editor/document/model/primitive";
 import type { MovePages } from "@/shared/config/feature-definition";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
 import { isSameOrder, orderWithMoved } from "@/shared/lib/page-order";
-import { insertionAt, type CardBox, type Insertion } from "../lib/insertion";
-import { beforePageIdForStep } from "../lib/page-step";
-import { springKeyframes, type Spring } from "../lib/spring";
+import { insertionAt, type CardBox, type CardFlow, type Insertion } from "@/shared/lib/drag-insertion";
+import { beforePageIdForStep } from "@/shared/lib/page-step";
+import { springKeyframes, type Spring } from "@/shared/lib/spring";
 
 /** How far the pointer goes with the button held before a press becomes a drag; less is a click. */
 const DRAG_THRESHOLD = 4;
 /** How far the cards on either side of the line move apart. */
 const NEIGHBOUR_SHIFT = 8;
-/** The band at the scroller's top and bottom where the grid scrolls by itself, faster nearer the edge. */
+/** The band at the scroller's top and bottom where the list scrolls by itself, faster nearer the edge. */
 const AUTO_SCROLL_EDGE = 56;
 const AUTO_SCROLL_FASTEST = 18;
 /** The landing: at the hand's speed, with a light bounce. */
 const LANDING_SPRING: Spring = { durationMs: 350, bounce: 0.2 };
-/** The way back after Esc or a drop outside the grid: quick, so it does not read as arguing. */
+/** The way back after Esc or a drop outside the list: quick, so it does not read as arguing. */
 const RETURN_SPRING: Spring = { durationMs: 200, bounce: 0 };
 /** The other cards take their new places in the time the neighbours move apart. */
 const SLIDE_MS = 250;
@@ -33,27 +33,37 @@ const SLIDE_EASE_FALLBACK = "cubic-bezier(0.77, 0, 0.175, 1)";
 /** How much of the pointer's last path gives the hand's speed at the drop. */
 const VELOCITY_WINDOW_MS = 80;
 
+/**
+ * The list marks its parts with data attributes: each card with `data-page-card-id`, the part a press on drags it
+ * with `data-page-button`, and the sheet whose trace stays behind with `data-page-frame`.
+ */
 const CARD_SELECTOR = "[data-page-card-id]";
 const PAGE_BUTTON_SELECTOR = "[data-page-button]";
 
-/** What the grid shows while pages are carried: the badge on the card in hand, the traces of the others. */
+/** What the list shows while pages are carried: the badge on the card in hand, the traces of the others. */
 export interface Carry {
   grabbedPageId: PageId;
   pageIdList: readonly PageId[];
 }
 
 interface PageDragOptions {
-  scrollerRef: RefObject<HTMLDivElement | null>;
-  gridRef: RefObject<HTMLDivElement | null>;
-  lineRef: RefObject<HTMLDivElement | null>;
-  traceRef: RefObject<HTMLDivElement | null>;
+  /** What scrolls: the list itself or an element around it. */
+  scrollerRef: RefObject<HTMLElement | null>;
+  /** The cards' positioned parent: card boxes, the line and the trace are in its coordinates. */
+  listRef: RefObject<HTMLElement | null>;
+  lineRef: RefObject<HTMLElement | null>;
+  traceRef: RefObject<HTMLElement | null>;
+  flow: CardFlow;
   order: readonly PageId[];
-  selectedPageIdList: readonly PageId[];
+  /** A list without selection drags the pressed page alone. */
+  selectedPageIdList?: readonly PageId[];
   /** Null when the host turned moving pages off: no drag, no keyboard move. */
   movePages: MovePages | null;
   /** A page dragged while not selected becomes the only selected one. */
-  onSelectOnly(pageId: PageId): void;
+  onSelectOnly?(pageId: PageId): void;
 }
+
+const NO_PAGE_LIST: readonly PageId[] = [];
 
 export interface PageDrag {
   carry: Carry | null;
@@ -79,13 +89,15 @@ interface Drag {
   cardById: Map<PageId, HTMLElement>;
   orderAtStart: readonly PageId[];
   boxList: CardBox[];
-  columnGap: number;
-  gridLeft: number;
-  gridTop: number;
+  flow: CardFlow;
+  gap: number;
+  /** Where the list's content starts on screen at the drag's start: a pointer minus it, plus the scroll since, is in list coordinates. */
+  originX: number;
+  originY: number;
   scrollerRect: DOMRect;
   scrollLeftAtStart: number;
   scrollTopAtStart: number;
-  /** As far as the grid scrolled before the drag: the card in hand must not stretch it as it nears the bottom. */
+  /** As far as the list scrolled before the drag: the card in hand must not stretch it as it nears the bottom. */
   scrollTopMax: number;
   isReducedMotion: boolean;
   pointerX: number;
@@ -117,9 +129,9 @@ function isReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function cardMapOf(grid: HTMLElement): Map<PageId, HTMLElement> {
+function cardMapOf(list: HTMLElement): Map<PageId, HTMLElement> {
   return new Map(
-    Array.from(grid.querySelectorAll<HTMLElement>(CARD_SELECTOR)).map((card) => [card.dataset.pageCardId as PageId, card]),
+    Array.from(list.querySelectorAll<HTMLElement>(CARD_SELECTOR)).map((card) => [card.dataset.pageCardId as PageId, card]),
   );
 }
 
@@ -133,8 +145,8 @@ function placesOf(cardById: Map<PageId, HTMLElement>): Map<PageId, { left: numbe
   );
 }
 
-function slideEaseOf(grid: HTMLElement): string {
-  return getComputedStyle(grid).getPropertyValue("--editor-motion-ease-in-out").trim() || SLIDE_EASE_FALLBACK;
+function slideEaseOf(list: HTMLElement): string {
+  return getComputedStyle(list).getPropertyValue("--editor-motion-ease-in-out").trim() || SLIDE_EASE_FALLBACK;
 }
 
 function velocityOf(sampleList: Drag["sampleList"]): { x: number; y: number } {
@@ -149,17 +161,19 @@ function velocityOf(sampleList: Drag["sampleList"]): { x: number; y: number } {
 }
 
 /**
- * Dragging pages to a new place in the grid, and moving one with ⌥ and an arrow. The motion follows the hand, not
- * React: while dragging, positions are written straight into the elements and the grid renders only when the drag
+ * Dragging pages to a new place in a list of page cards (the page grid, the thumbnails panel), and moving one with ⌥
+ * and an arrow. The motion follows the hand, not React: while dragging, positions are written straight into the
+ * elements and the list renders only when the drag
  * starts and ends. After the core takes the new order, every card glides from where it was to its new place.
  */
 export function usePageDrag({
   scrollerRef,
-  gridRef,
+  listRef,
   lineRef,
   traceRef,
   order,
-  selectedPageIdList,
+  flow,
+  selectedPageIdList = NO_PAGE_LIST,
   movePages,
   onSelectOnly,
 }: PageDragOptions): PageDrag {
@@ -170,9 +184,9 @@ export function usePageDrag({
   const pendingGlideRef = useRef<PendingGlide | null>(null);
   const isClickSwallowedRef = useRef(false);
   const detachRef = useRef<(() => void) | null>(null);
-  const latestRef = useRef({ order, selectedPageIdList, movePages, onSelectOnly });
+  const latestRef = useRef({ order, selectedPageIdList, movePages, onSelectOnly, flow });
 
-  latestRef.current = { order, selectedPageIdList, movePages, onSelectOnly };
+  latestRef.current = { order, selectedPageIdList, movePages, onSelectOnly, flow };
 
   const hideMarks = useCallback(() => {
     if (lineRef.current !== null) delete lineRef.current.dataset.shown;
@@ -193,19 +207,20 @@ export function usePageDrag({
       drag.grabbed.style.transform = `translate(${drag.pointerX - press.startX + scrollX}px, ${drag.pointerY - press.startY + scrollY}px)`;
 
       const insertion = insertionAt(
-        { x: drag.pointerX - drag.gridLeft + scrollX, y: drag.pointerY - drag.gridTop + scrollY },
+        { x: drag.pointerX - drag.originX + scrollX, y: drag.pointerY - drag.originY + scrollY },
         drag.boxList,
-        drag.columnGap,
+        drag.gap,
+        drag.flow,
       );
 
-      if (insertion?.index === drag.insertion?.index && insertion?.lineTop === drag.insertion?.lineTop) return;
+      if (insertion?.index === drag.insertion?.index && insertion?.lineY === drag.insertion?.lineY) return;
 
       drag.insertion = insertion;
 
       const line = lineRef.current;
 
       if (line !== null && insertion !== null) {
-        line.style.transform = `translate(${insertion.lineX}px, ${insertion.lineTop}px)`;
+        line.style.transform = `translate(${insertion.lineX}px, ${insertion.lineY}px)`;
         line.dataset.shown = "";
       }
 
@@ -221,12 +236,12 @@ export function usePageDrag({
 
         if (card === undefined || card === drag.grabbed) return;
 
-        card.style.translate = `${distance}px 0`;
+        card.style.translate = drag.flow === "rows" ? `${distance}px 0` : `0 ${distance}px`;
         drag.shiftedList.push(card);
       };
 
-      shift(insertion.leftIndex, -NEIGHBOUR_SHIFT);
-      shift(insertion.rightIndex, NEIGHBOUR_SHIFT);
+      shift(insertion.previousIndex, -NEIGHBOUR_SHIFT);
+      shift(insertion.nextIndex, NEIGHBOUR_SHIFT);
     },
     [scrollerRef, lineRef],
   );
@@ -280,7 +295,7 @@ export function usePageDrag({
   /** The pages stay where they were: the card in hand springs back quickly, the line and the gap go at once. */
   const returnHome = useCallback(
     (drag: Drag) => {
-      const grid = gridRef.current;
+      const list = listRef.current;
       const press = pressRef.current;
       const scroller = scrollerRef.current;
 
@@ -288,7 +303,7 @@ export function usePageDrag({
 
       for (const card of drag.shiftedList) card.style.translate = "";
 
-      if (grid !== null) delete grid.dataset.dragging;
+      if (list !== null) delete list.dataset.dragging;
 
       const offset =
         press === null || scroller === null
@@ -310,7 +325,7 @@ export function usePageDrag({
 
       setCarry(null);
     },
-    [gridRef, scrollerRef, hideMarks, settle],
+    [listRef, scrollerRef, hideMarks, settle],
   );
 
   const detach = useCallback(() => {
@@ -356,19 +371,19 @@ export function usePageDrag({
 
   const startDrag = useCallback(
     (press: Press, pointerX: number, pointerY: number): Drag | null => {
-      const grid = gridRef.current;
+      const list = listRef.current;
       const scroller = scrollerRef.current;
 
-      if (grid === null || scroller === null) return null;
+      if (list === null || scroller === null) return null;
 
-      const { order: orderAtStart, selectedPageIdList: selected, onSelectOnly: selectOnly } = latestRef.current;
+      const { order: orderAtStart, selectedPageIdList: selected, onSelectOnly: selectOnly, flow: cardFlow } = latestRef.current;
       const isSelected = selected.includes(press.pageId);
       const pageIdList = isSelected ? selected : [press.pageId];
-      const cardById = cardMapOf(grid);
+      const cardById = cardMapOf(list);
       const grabbed = cardById.get(press.pageId);
 
       if (grabbed === undefined) return null;
-      if (!isSelected) selectOnly(press.pageId);
+      if (!isSelected) selectOnly?.(press.pageId);
 
       try {
         press.button.setPointerCapture(press.pointerId);
@@ -383,12 +398,12 @@ export function usePageDrag({
           ? { left: 0, top: 0, width: 0, height: 0 }
           : { left: card.offsetLeft, top: card.offsetTop, width: card.offsetWidth, height: card.offsetHeight };
       });
-      const [firstBox, secondBox] = boxList;
-      const columnGap =
-        firstBox !== undefined && secondBox !== undefined && secondBox.top === firstBox.top
-          ? secondBox.left - firstBox.left - firstBox.width
-          : 40;
-      const gridRect = grid.getBoundingClientRect();
+      // The line stands in the middle of the gap between cards: across a row, or between one card and the next below.
+      const listStyle = getComputedStyle(list);
+      const gap = Number.parseFloat(cardFlow === "rows" ? listStyle.columnGap : listStyle.rowGap) || 0;
+      const listRect = list.getBoundingClientRect();
+      // A list that scrolls itself has its content moved by its scroll already; one inside a scroller moves on screen.
+      const isScroller = list === scroller;
       const frame = grabbed.querySelector<HTMLElement>("[data-page-frame]");
       const trace = traceRef.current;
 
@@ -403,7 +418,7 @@ export function usePageDrag({
       for (const animation of grabbed.getAnimations()) animation.cancel();
 
       grabbed.dataset.lifted = "";
-      grid.dataset.dragging = "";
+      list.dataset.dragging = "";
       setCarry({ grabbedPageId: press.pageId, pageIdList });
 
       return {
@@ -413,9 +428,10 @@ export function usePageDrag({
         cardById,
         orderAtStart,
         boxList,
-        columnGap,
-        gridLeft: gridRect.left,
-        gridTop: gridRect.top,
+        flow: cardFlow,
+        gap,
+        originX: listRect.left + list.clientLeft - (isScroller ? scroller.scrollLeft : 0),
+        originY: listRect.top + list.clientTop - (isScroller ? scroller.scrollTop : 0),
         scrollerRect: scroller.getBoundingClientRect(),
         scrollLeftAtStart: scroller.scrollLeft,
         scrollTopAtStart: scroller.scrollTop,
@@ -429,7 +445,7 @@ export function usePageDrag({
         autoScrollFrame: null,
       };
     },
-    [gridRef, scrollerRef, traceRef],
+    [listRef, scrollerRef, traceRef],
   );
 
   const onPointerDown = useCallback(
@@ -512,7 +528,7 @@ export function usePageDrag({
         end(dragRef.current, upEvent.type === "pointercancel" ? "return" : "drop");
       };
 
-      // Esc puts the pages back; it is caught first, so the grid does not also clear the selection.
+      // Esc puts the pages back; it is caught first, so the list does not also clear its selection.
       const handleKeyDown = (keyEvent: KeyboardEvent) => {
         if (keyEvent.key !== "Escape" || dragRef.current === null) return;
 
@@ -546,13 +562,13 @@ export function usePageDrag({
   const moveByStep = useCallback(
     (pageId: PageId, step: number) => {
       const { order: currentOrder, movePages: move } = latestRef.current;
-      const grid = gridRef.current;
+      const list = listRef.current;
       const beforePageId = beforePageIdForStep(currentOrder, pageId, step);
 
-      if (move === null || grid === null || beforePageId === undefined || dragRef.current !== null) return;
+      if (move === null || list === null || beforePageId === undefined || dragRef.current !== null) return;
 
       const pendingGlide: PendingGlide = {
-        fromById: placesOf(cardMapOf(grid)),
+        fromById: placesOf(cardMapOf(list)),
         grabbedPageId: null,
         velocity: { x: 0, y: 0 },
         focusPageId: pageId,
@@ -568,21 +584,21 @@ export function usePageDrag({
         }),
       );
     },
-    [gridRef, fireAndForget],
+    [listRef, fireAndForget],
   );
 
   // The new order is in: every card glides from where it was. A layout effect, so nothing paints in between.
   useLayoutEffect(() => {
     const pendingGlide = pendingGlideRef.current;
-    const grid = gridRef.current;
+    const list = listRef.current;
 
-    if (pendingGlide === null || grid === null) return;
+    if (pendingGlide === null || list === null) return;
 
     pendingGlideRef.current = null;
 
-    const cardById = cardMapOf(grid);
+    const cardById = cardMapOf(list);
 
-    delete grid.dataset.dragging;
+    delete list.dataset.dragging;
 
     for (const card of cardById.values()) {
       for (const animation of card.getAnimations()) animation.cancel();
@@ -592,7 +608,7 @@ export function usePageDrag({
     }
 
     const toById = placesOf(cardById);
-    const ease = slideEaseOf(grid);
+    const ease = slideEaseOf(list);
 
     for (const [pageId, card] of cardById) {
       const from = pendingGlide.fromById.get(pageId);
@@ -624,9 +640,9 @@ export function usePageDrag({
     }
 
     setCarry(null);
-  }, [order, gridRef, settle]);
+  }, [order, listRef, settle]);
 
-  // Leaving the grid mid-drag lets the window listeners go with it.
+  // Leaving the list mid-drag lets the window listeners go with it.
   useEffect(() => () => detach(), [detach]);
 
   return { carry, onPointerDown, onClickCapture, moveByStep: movePages === null ? null : moveByStep };

@@ -13,6 +13,7 @@ import {
   toObjectInteractionList,
   toPageActionList,
   toPageLayerList,
+  toUsePageMove,
 } from "@/shared/lib/select-enabled-feature-list";
 import { isFeatureEnabled, selectEnabledNavigation } from "@/shared/lib/select-enabled-navigation";
 import { FunctionalRail } from "@/widgets/functional-rail/ui/FunctionalRail";
@@ -43,6 +44,7 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
   const pageLayerList = useMemo(() => toPageLayerList(featureList), [featureList]);
   const objectInteractionList = useMemo(() => toObjectInteractionList(featureList), [featureList]);
   const objectBarItemList = useMemo(() => toObjectBarItemList(featureList), [featureList]);
+  const usePageMove = useMemo(() => toUsePageMove(featureList), [featureList]);
   const functionalList = useMemo(
     () => selectEnabledNavigation(desktopNavigation, enabledFeatureMap),
     [enabledFeatureMap],
@@ -67,7 +69,7 @@ export function DesktopSurface({ enabledFeatureMap }: SurfaceProps) {
   return (
     <div className={styles.layout} data-surface="desktop">
       <FunctionalRail functionalList={functionalList} />
-      {isPagesOpen && !isPageBlock && <Thumbnails />}
+      {isPagesOpen && !isPageBlock && <Thumbnails usePageMove={usePageMove} />}
       <main className={styles.stage}>
         {isPageBlock ? (
           <PageGrid
