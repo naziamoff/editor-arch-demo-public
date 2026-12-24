@@ -42,7 +42,7 @@ export const ADD_TEXT_LOOK: ToolLook = {
   labelKey: "addText.toolLabel",
   descriptionKey: "addText.toolDescription",
   Icon: TextTIcon,
-  tint: 2,
+  tint: 7,
   shortcutKey: "T",
 };
 

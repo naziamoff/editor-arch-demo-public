@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import styles from "./ToolbarButton.module.scss";
 
 /** A tool tint token, `$editor-tool-tint-<n>-color`. */
-export type ToolTint = 1 | 2 | 3 | 4 | 5 | 6;
+export type ToolTint = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 interface ToolbarButtonProps {
   label?: string;

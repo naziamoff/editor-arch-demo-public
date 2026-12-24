@@ -195,10 +195,10 @@
   @include mixins.control-reset;
   @include mixins.focus-ring;
 
-  height: 36px;
+  height: 40px;
   padding: 0 16px;
-  border-radius: var(--editor-radius-control);
-  font-weight: 600;
+  border-radius: 10px;
+  font-weight: 500;
   transition: background-color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
 }
 
@@ -219,12 +219,12 @@
   }
 
   &:disabled {
-    opacity: 0.32;
+    opacity: tokens.$editor-disabled-opacity;
     cursor: default;
   }
 }
 
 .error {
   color: tokens.$editor-danger-color;
-  font-size: 13px;
+  font-size: 12px;
 }

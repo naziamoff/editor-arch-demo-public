@@ -55,7 +55,7 @@
   }
 
   &:disabled {
-    opacity: 0.32;
+    opacity: tokens.$editor-disabled-opacity;
     cursor: default;
   }
 }
@@ -67,6 +67,7 @@ $_tint-list: (
   4: tokens.$editor-tool-tint-4-color,
   5: tokens.$editor-tool-tint-5-color,
   6: tokens.$editor-tool-tint-6-color,
+  7: tokens.$editor-tool-tint-7-color,
 );
 
 .icon {
