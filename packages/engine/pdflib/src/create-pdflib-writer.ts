@@ -50,6 +50,7 @@ import { copyBytes } from "./copy-bytes";
 import { arrangeExportPages } from "./arrange-export-pages";
 import { EngineError } from "./engine-error";
 import { loadPdfWithFault } from "./load-pdf-with-fault";
+import { encryptWithPassword } from "./pdf-encryption/encrypt-pdf";
 import { createFontBook, showInFace, type FontBook, type LoadFont } from "./fonts/font-book";
 import {
   fontFile,
@@ -941,7 +942,11 @@ function createWriter(state: WriterState): DocumentWriter {
     getBytes: () => state.currentBytes,
     renderPageText: (pageId, textList) => renderPageText(state, pageId, textList),
     measureText: (pageId, text) => textBounds(toEntry(pageOf(state, pageId), text), overlayWidthOf(state)),
-    save: (paint, formFields, pageList) => bakeExportBytes(state, paint, formFields, pageList),
+    save: async (paint, formFields, pageList, password) => {
+      const bytes = await bakeExportBytes(state, paint, formFields, pageList);
+
+      return password === undefined || password === null ? bytes : copyBytes(await encryptWithPassword(bytes, password));
+    },
     close: () => undefined,
   };
 }

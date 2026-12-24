@@ -1,4 +1,4 @@
-import { EncryptedPDFError, PDFDocument } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
 import { EngineError } from "./engine-error";
 
 /**
@@ -7,17 +7,17 @@ import { EngineError } from "./engine-error";
  * error as the cause. Use it wherever the writer opens bytes a caller handed in. Only this call is wrapped, so the
  * reason is about the bytes themselves.
  */
-export function loadPdfWithFault(
-  bytes: Uint8Array,
-  at: { fileIndex?: number } = {},
-): Promise<PDFDocument> {
-  return PDFDocument.load(bytes).catch((cause: unknown) => {
-    const reason = cause instanceof EncryptedPDFError ? "password-required" : "invalid-pdf";
-
-    throw new EngineError(reason, {
-      message: `pdf-lib could not open the file (${bytes.byteLength} bytes)`,
-      facts: { byteLength: bytes.byteLength, ...at },
-      cause,
-    });
+export async function loadPdfWithFault(bytes: Uint8Array, at: { fileIndex?: number } = {}): Promise<PDFDocument> {
+  const facts = { byteLength: bytes.byteLength, ...at };
+  // An encrypted file is told by the file itself: pdf-lib's EncryptedPDFError is an ES5 class, which `instanceof`
+  // does not recognise, so its refusal would read as an invalid file.
+  const document = await PDFDocument.load(bytes, { ignoreEncryption: true }).catch((cause: unknown) => {
+    throw new EngineError("invalid-pdf", { message: `pdf-lib could not open the file (${bytes.byteLength} bytes)`, facts, cause });
   });
+
+  if (document.isEncrypted) {
+    throw new EngineError("password-required", { message: `the file is encrypted (${bytes.byteLength} bytes)`, facts });
+  }
+
+  return document;
 }
