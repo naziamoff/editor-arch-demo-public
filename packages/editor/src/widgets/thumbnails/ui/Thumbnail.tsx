@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useTranslations } from "use-intl";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { ThumbnailObjectLayer } from "@/entities/page-object/ui/ThumbnailObjectLayer";
@@ -11,7 +12,8 @@ interface ThumbnailProps {
   pageNumber: number;
 }
 
-export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
+/** Memoized: a drag renders the list when it starts and ends, and the render count shows only what a page changed. */
+export const Thumbnail = memo(function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
   const page = useDocumentValue((snapshot) => snapshot.pageById[pageId]);
   const renderCount = useRenderCount();
   const t = useTranslations();
@@ -26,8 +28,8 @@ export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
   const scaledSize = { width: page.width * scale, height: page.height * scale };
 
   return (
-    <div className={styles.thumbnail} data-thumbnail-page-id={pageId}>
-      <div className={styles.preview} style={{ width: THUMBNAIL_WIDTH, height: shownSize.height * scale }}>
+    <div className={styles.thumbnail} data-thumbnail-page-id={pageId} data-page-card-id={pageId}>
+      <div className={styles.preview} data-page-frame data-page-button style={{ width: THUMBNAIL_WIDTH, height: shownSize.height * scale }}>
         <div className={styles.turn} style={{ ...scaledSize, transform: turnTransform(scaledSize, page.turn) }}>
           <div
             className={styles.sheet}
@@ -52,4 +54,4 @@ export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
       </span>
     </div>
   );
-}
+});

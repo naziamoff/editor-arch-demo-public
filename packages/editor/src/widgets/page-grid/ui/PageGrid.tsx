@@ -5,6 +5,7 @@ import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { useReadCurrentPageId } from "@/entities/viewport/ui/use-read-current-page-id";
 import { useViewportActions } from "@/entities/viewport/ui/use-viewport-actions";
 import type { MovePages, PageActionEntry, UsePageMove } from "@/shared/config/feature-definition";
+import { usePageDrag } from "@/shared/hooks/use-page-drag";
 import { isTextEntryTag } from "@/shared/lib/is-text-entry-tag";
 import { nextFocusIndex } from "../lib/grid-focus";
 import {
@@ -18,7 +19,6 @@ import {
 } from "../lib/page-selection";
 import { PageCard } from "./PageCard";
 import { PagesBar } from "./PagesBar";
-import { usePageDrag } from "./use-page-drag";
 import styles from "./PageGrid.module.scss";
 
 interface PageGridProps {
@@ -88,9 +88,10 @@ export function PageGrid({ pageActionList, usePageMove, onOpenPage }: PageGridPr
 
   const drag = usePageDrag({
     scrollerRef,
-    gridRef,
+    listRef: gridRef,
     lineRef,
     traceRef,
+    flow: "rows",
     order,
     selectedPageIdList,
     movePages,

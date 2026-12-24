@@ -2,6 +2,7 @@
 @use "@editor/ui-kit/styles/mixins";
 
 .list {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -18,6 +19,69 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
+
+  // The page in hand: above the others, raised, following the pointer (its transform is written by the drag).
+  &[data-lifted] {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+.list[data-movable="true"] .preview {
+  cursor: grab;
+}
+
+// While dragging, the thumbnails above and below the line move apart; the one in hand follows the pointer as is.
+.list[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+
+  .preview {
+    cursor: grabbing;
+  }
+
+  .thumbnail:not([data-lifted]) {
+    transition: translate 250ms tokens.$editor-motion-ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list[data-dragging] .thumbnail:not([data-lifted]) {
+    transition: none;
+  }
+}
+
+// Where the page in hand was: a faint sheet, until the drop.
+.trace {
+  position: absolute;
+  display: none;
+  border: 1px dashed tokens.$editor-text-secondary-color;
+  border-radius: var(--editor-radius-small);
+  background: tokens.$editor-paper-color;
+  opacity: 0.4;
+  pointer-events: none;
+
+  &[data-shown] {
+    display: block;
+  }
+}
+
+// Where the page would go, across the panel. Its place is written by the drag; it shows at once, without easing.
+.line {
+  position: absolute;
+  z-index: 3;
+  top: -1.5px;
+  left: 0;
+  display: none;
+  width: 116px;
+  height: 3px;
+  border-radius: 2px;
+  background: tokens.$editor-selection-color;
+  pointer-events: none;
+
+  &[data-shown] {
+    display: block;
+  }
 }
 
 .preview {
@@ -26,6 +90,11 @@
   border: 1px solid tokens.$editor-border-color;
   border-radius: var(--editor-radius-small);
   background: tokens.$editor-paper-color;
+  transition: box-shadow tokens.$editor-motion-press-duration tokens.$editor-motion-ease-out;
+
+  [data-lifted] & {
+    box-shadow: tokens.$editor-float-shadow;
+  }
 }
 
 .turn {
