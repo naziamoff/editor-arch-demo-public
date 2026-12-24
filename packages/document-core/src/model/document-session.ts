@@ -59,6 +59,11 @@ export interface DocumentSessionAdapters {
   /** The file as the reader saw it: the document starts from its pages and text. */
   source: PdfSource;
   /**
+   * The password the file was locked with when it opened (the reader got it decrypted): the document starts with it,
+   * so the export is locked again unless it is taken off. None for a file that opened without one.
+   */
+  openedWithPassword?: string;
+  /**
    * Called with the new bytes whenever a change rewrote some page, before the change is kept. If it fails, the
    * change is refused as a whole: the writer goes back to the current pages and the history stays as it was.
    */
@@ -172,6 +177,7 @@ function computeNextState<TPayload>(
 export function createDocumentSession({
   writer,
   source,
+  openedWithPassword,
   onBytesChange,
   onRollbackFailed,
 }: DocumentSessionAdapters): DocumentSession {
@@ -180,7 +186,7 @@ export function createDocumentSession({
   const redoStack: DocumentState[] = [];
   let nextObjectNumber = 1;
   const newObjectId: NewObjectId = (type) => `${type}-${nextObjectNumber++}`;
-  let state = createInitialState(source);
+  let state = createInitialState(source, openedWithPassword);
 
   let snapshot: DocumentSnapshot = {
     pageIdList: [...state.pageIdList],

@@ -284,6 +284,15 @@
     "note": "Anyone who opens the file will need it. It can’t be recovered if forgotten.",
     "state": "The file asks for a password to open"
   },
+  "passwordGate": {
+    "title": "This file is protected",
+    "label": "Enter the password to open it",
+    "placeholder": "Password",
+    "show": "Show password",
+    "hide": "Hide password",
+    "unlock": "Unlock",
+    "incorrect": "Incorrect password. Check for typos and try again."
+  },
   "detectFields": {
     "toolLabel": "Detect fields",
     "toolDescription": "Find the blanks of the file and make them fields",
