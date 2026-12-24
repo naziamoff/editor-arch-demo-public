@@ -1,21 +1,29 @@
 @use "@editor/ui-kit/styles/design-tokens" as tokens;
+@use "@editor/ui-kit/styles/mixins";
 
+// A white frame (the rail lies on it) holding separate wells: the pages column, the workspace and a side panel.
+// 4 on the left, so the rail's tile sits 16 from the edge like the wells on the other sides.
 .layout {
   display: flex;
+  gap: var(--editor-space-3);
   height: 100%;
+  padding: var(--editor-space-4) var(--editor-space-4) var(--editor-space-4) var(--editor-space-1);
+  background: tokens.$editor-surface-color;
 }
 
 .stage {
   --editor-page-view-background: transparent;
   --editor-page-view-top-inset: 76px;
-  --editor-page-view-bottom-inset: 76px;
+  --editor-page-view-inset: 48px;
+  --editor-page-view-bottom-inset: 112px;
+
+  @include mixins.workspace-well;
 
   position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
-  background-color: tokens.$editor-workspace-color;
-  box-shadow: inset 0 0 0 1px tokens.$editor-workspace-line-color;
+  overflow: hidden;
   // The dots stay put; pages scroll over them.
   background-image: radial-gradient(circle, tokens.$editor-workspace-dot-color 1px, transparent 1.5px);
   background-position: center 0;

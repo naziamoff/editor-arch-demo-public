@@ -1,14 +1,15 @@
 @use "@editor/ui-kit/styles/design-tokens" as tokens;
+@use "@editor/ui-kit/styles/mixins";
 
-// Sunk into the workspace, like the page column: what lies on it (cards, rows) are chips raised from it.
+// A well of its own, like the page column: what lies on it (cards, rows) are chips raised from it.
 .panel {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   width: 296px;
-  border-left: 1px solid tokens.$editor-border-color;
-  background: tokens.$editor-workspace-color;
-  box-shadow: inset 0 2px 6px rgb(20 22 40 / 5%);
+  overflow: hidden;
+
+  @include mixins.workspace-well;
 }
 
 .header {
