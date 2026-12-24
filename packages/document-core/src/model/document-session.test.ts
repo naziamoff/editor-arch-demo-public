@@ -18,11 +18,11 @@ function insertHighlight(pageId: string): DocumentPrimitive {
   };
 }
 
-function insertTextField(pageId: string, ordinal: number, name = ""): DocumentPrimitive {
+function insertTextField(pageId: string, ordinal: number, name = "", required = false): DocumentPrimitive {
   return {
     kind: "insert-mark-object",
     pageId,
-    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required: false, fontSize: null, hint: "", multiline: false, radioGroup: null, optionList: [], dateFormat: null, value: "", checked: false, signature: null },
+    mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal, name, required, fontSize: null, hint: "", multiline: false, radioGroup: null, optionList: [], dateFormat: null, value: "", checked: false, signature: null },
   };
 }
 
@@ -237,6 +237,17 @@ describe("what the writer is asked", () => {
       },
     ]);
   });
+
+  it("makes a radio group Required only for its own buttons, not for another field of the same name", async () => {
+    const { session, writer } = openSession();
+    await session.submitChange(applyList, [insertTextField("page-1", 1, "Group 1", true), insertRadio("page-1", 1, 1)]);
+    await session.exportBytes();
+
+    expect(writer.savedFormFieldsList[0]?.["page-1"]?.map(({ kind, required }) => ({ kind, required }))).toEqual([
+      { kind: "text", required: true },
+      { kind: "radio", required: false },
+    ]);
+  });
 });
 
 describe("password", () => {
@@ -391,6 +402,48 @@ describe("snapshot", () => {
     expect(snapshotAfter.pageById["page-1"]).toBe(snapshotBefore.pageById["page-1"]);
     expect(snapshotAfter.pageById["page-2"]).not.toBe(snapshotBefore.pageById["page-2"]);
     expect(snapshotAfter.pageIdList).toBe(snapshotBefore.pageIdList);
+  });
+
+  it("counts every change, undo and redo in its revision", async () => {
+    const { session } = openSession();
+
+    expect(session.getSnapshot().revision).toBe(0);
+    await session.submitChange(applyList, [insertText("page-1", "Hello")]);
+    expect(session.getSnapshot().revision).toBe(1);
+    await session.undo();
+    expect(session.getSnapshot().revision).toBe(2);
+    await session.redo();
+    expect(session.getSnapshot().revision).toBe(3);
+  });
+
+  it("stops telling a subscriber once it unsubscribes, and everyone once the session is destroyed", async () => {
+    const writer = createFakeWriter();
+    let closeCount = 0;
+    const session = createDocumentSession({ writer: { ...writer, close: () => (closeCount += 1) }, source: fakePdfSource() });
+    const heardList: string[] = [];
+    const unsubscribe = session.subscribe(() => heardList.push("first"));
+
+    session.subscribe(() => heardList.push("second"));
+    await session.submitChange(applyList, [insertText("page-1", "One")]);
+    unsubscribe();
+    await session.submitChange(applyList, [insertText("page-1", "Two")]);
+
+    expect(heardList).toEqual(["first", "second", "second"]);
+
+    session.destroy();
+    await session.submitChange(applyList, [insertText("page-1", "Three")]);
+
+    expect(heardList).toEqual(["first", "second", "second"]);
+    expect(closeCount).toBe(1);
+  });
+
+  it("measures text to be added with the writer, at the given size", () => {
+    const { session, writer } = openSession();
+
+    expect(session.measureInsertTextWidth("page-1", "Hello", 12)).toBe(
+      writer.measureText("page-1", { sourceIndex: null, text: "Hello", fontSize: 12, position: { x: 0, y: 0 } }).width,
+    );
+    expect(session.measureInsertTextWidth("page-1", "Hello", 12)).toBeGreaterThan(0);
   });
 
   it("notifies subscribers once per change", async () => {

@@ -17,6 +17,10 @@ it("splits a word wider than the line into fitting pieces", () => {
   expect(wrapTextToLines("WWWWW", 25, measureWidth)).toEqual(["WW", "WW", "W"]);
 });
 
+it("fills a piece up to exactly the line's width", () => {
+  expect(wrapTextToLines("WWWW", 20, measureWidth)).toEqual(["WW", "WW"]);
+});
+
 it("always puts at least one character on a line", () => {
   expect(wrapTextToLines("WW", 5, measureWidth)).toEqual(["W", "W"]);
 });
@@ -32,5 +36,22 @@ describe("availableLineWidth", () => {
     expect(availableLineWidth(page, { x: 100, y: 50 }, 90)).toBe(550);
     expect(availableLineWidth(page, { x: 100, y: 50 }, 180)).toBe(100);
     expect(availableLineWidth(page, { x: 100, y: 50 }, 270)).toBe(50);
+  });
+
+  it("measures slanted text to whichever edge it meets first", () => {
+    const diagonal = Math.SQRT2;
+
+    // 45°: the right edge (300 across) comes before the bottom (550 down).
+    expect(availableLineWidth(page, { x: 100, y: 50 }, 45)).toBeCloseTo(300 * diagonal);
+    // 45° near the bottom: the bottom (100 down) comes first.
+    expect(availableLineWidth(page, { x: 100, y: 500 }, 45)).toBeCloseTo(100 * diagonal);
+    // 135°: back towards the left edge, 100 away.
+    expect(availableLineWidth(page, { x: 100, y: 50 }, 135)).toBeCloseTo(100 * diagonal);
+    // 315°: up towards the top edge, 50 away.
+    expect(availableLineWidth(page, { x: 100, y: 50 }, 315)).toBeCloseTo(50 * diagonal);
+  });
+
+  it("leaves upright text on the page's bottom edge its width", () => {
+    expect(availableLineWidth(page, { x: 100, y: 600 })).toBe(300);
   });
 });
