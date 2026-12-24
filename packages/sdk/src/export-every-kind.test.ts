@@ -33,21 +33,34 @@ const shapeCases = {
   arrow: { segments: "mlmll", fill: null },
 } satisfies Record<ShapeKind, { segments: string; fill: number[] | null }>;
 
-it.each(Object.entries(shapeCases))("exports a %s with its outline and fill where it was drawn", async (kind, expected) => {
+it.each(Object.entries(shapeCases))("exports the %s with its outline and fill where it was drawn", async (kind, expected) => {
   const file = await exportMark({ ...shape, type: "shape", shapeKind: kind as ShapeKind });
 
-  expect(readPaintedPath(file.getPage(0))).toMatchObject({ ...expected, bounds, stroke, width: 3 });
+  const path = readPaintedPath(file.getPage(0));
+
+  expect(path).toMatchObject({ ...expected, bounds, stroke, width: 3 });
+  if (kind === "arrow") {
+    // The shaft ends and the two wings meet at the end of the drag.
+    const tip = { x: position.x + end.x, y: pageHeight - position.y - end.y };
+    expect(path.points[0]).toEqual({ x: position.x, y: pageHeight - position.y });
+    expect(path.points[1]).toEqual(tip);
+    expect(path.points[3]).toEqual(tip);
+  }
 });
 
-const inkCases = { pen: 3, marker: 7.2, highlighter: 15 } satisfies Record<InkBrush, number>;
+const inkCases = {
+  pen: { width: 3, opacity: 0.8, blendMode: "Normal" },
+  marker: { width: 7.2, opacity: 0.72, blendMode: "Normal" },
+  highlighter: { width: 15, opacity: 0.4, blendMode: "Multiply" },
+} satisfies Record<InkBrush, { width: number; opacity: number; blendMode: string }>;
 
-it.each(Object.entries(inkCases))("exports the %s stroke at its drawn size and position", async (brush, width) => {
+it.each(Object.entries(inkCases))("exports the %s stroke where it was drawn with its width, opacity and blend mode", async (brush, expected) => {
   const file = await exportMark({
     type: "ink", brush: brush as InkBrush, position, pointList: [start, { x: 45, y: 65 }, end],
     color: "#336699", width: 3, opacity: 80,
   });
 
-  expect(readPaintedPath(file.getPage(0))).toMatchObject({ bounds, stroke, width, fill: null, segments: "mcl" });
+  expect(readPaintedPath(file.getPage(0))).toMatchObject({ ...expected, bounds, stroke, fill: null, segments: "mcl" });
 });
 
 it("exports a rectangle turned clockwise about its centre", async () => {

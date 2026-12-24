@@ -1,4 +1,4 @@
-import type { PDFPage } from "pdf-lib";
+import { PDFDict, PDFName, PDFNumber, type PDFPage } from "pdf-lib";
 import { readPageContent } from "@editor/engine-pdflib/content-stream-io";
 
 type Matrix = [number, number, number, number, number, number];
@@ -15,8 +15,9 @@ export function readPaintedPath(page: PDFPage) {
   let stroke: number[] = [];
   let fill: number[] = [];
   let width = 0;
-  const xs: number[] = [];
-  const ys: number[] = [];
+  let opacity = 1;
+  let blendMode = "Normal";
+  const points: { x: number; y: number }[] = [];
   const segments: string[] = [];
 
   for (const line of content.trim().split(/\r?\n/)) {
@@ -24,6 +25,14 @@ export function readPaintedPath(page: PDFPage) {
     const op = tokens.pop();
     const args = tokens.map(Number);
 
+    if (op === "gs") {
+      // Resolve the state selected by the stream. /CA is stroke alpha, /ca is fill alpha.
+      const states = page.node.Resources()?.lookup(PDFName.of("ExtGState"), PDFDict);
+      const state = states?.lookup(PDFName.of(tokens[0]!.slice(1)), PDFDict);
+
+      opacity = state?.lookupMaybe(PDFName.of("CA"), PDFNumber)?.asNumber() ?? opacity;
+      blendMode = state?.lookupMaybe(PDFName.of("BM"), PDFName)?.decodeText() ?? blendMode;
+    }
     if (op === "cm") matrix = concatenate(matrix, args as Matrix);
     if (op === "RG") stroke = args;
     if (op === "rg") fill = args;
@@ -32,16 +41,18 @@ export function readPaintedPath(page: PDFPage) {
       const [a, b, c, d, e, f] = matrix;
       const [x, y] = args.slice(-2) as [number, number];
 
-      xs.push(a * x + c * y + e);
-      ys.push(b * x + d * y + f);
+      points.push({ x: a * x + c * y + e, y: b * x + d * y + f });
       segments.push(op);
     }
     if (op === "B" || op === "S") {
+      const xs = points.map(({ x }) => x);
+      const ys = points.map(({ y }) => y);
       const x = Math.min(...xs);
       const y = Math.min(...ys);
 
       return {
         bounds: { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y },
+        points, opacity, blendMode,
         matrix, stroke, fill: op === "B" ? fill : null, width, segments: segments.join(""),
       };
     }
