@@ -5,9 +5,11 @@ import type {
   MarkObject,
   MarkPatch,
   ObjectId,
+  ObjectPrimitive,
   PageId,
   PageInfo,
   PageObjectType,
+  PagePrimitive,
   TextObject,
 } from "./primitive";
 import { DocumentError } from "./document-error";
@@ -32,7 +34,12 @@ export interface PageState {
 
 /** The whole document as the core keeps it. Undo is going back to an earlier one of these. */
 export interface DocumentState {
+  /** The document's pages, in order. Only these are the document. */
   pageIdList: readonly PageId[];
+  /**
+   * Every page the file had, removed ones too: a removed page keeps its text and marks here, so bringing it back is
+   * only putting its id back in `pageIdList`, with nothing for the writer to rebuild.
+   */
   pageById: Readonly<Record<PageId, PageState>>;
 }
 
@@ -45,7 +52,7 @@ export function createInitialState(source: PdfSource): DocumentState {
 
   for (const [pageIndex, page] of source.pageList.entries()) {
     pageById[page.id] = {
-      info: { id: page.id, width: page.width, height: page.height },
+      info: { id: page.id, width: page.width, height: page.height, turn: page.turn },
       textList: page.textRunList.map((run, ordinal) => ({
         id: `pdf-text-${pageIndex + 1}-${ordinal}`,
         type: "text",
@@ -69,7 +76,9 @@ export function toPageTextList(page: PageState): PageText[] {
 function pageOf(state: DocumentState, pageId: PageId): PageState {
   const page = state.pageById[pageId];
 
-  if (page === undefined) throw new DocumentError("unknown-page", { message: `document has no page ${pageId}` });
+  if (page === undefined || !state.pageIdList.includes(pageId)) {
+    throw new DocumentError("unknown-page", { message: `document has no page ${pageId}` });
+  }
 
   return page;
 }
@@ -90,8 +99,48 @@ function missing(pageId: PageId, objectId: ObjectId): DocumentError {
   return new DocumentError("unknown-object", { message: `page ${pageId} has no object ${objectId}` });
 }
 
+function isPagePrimitive(primitive: DocumentPrimitive): primitive is PagePrimitive {
+  return primitive.kind === "rotate-page" || primitive.kind === "remove-page" || primitive.kind === "order-pages";
+}
+
+function applyPagePrimitive(state: DocumentState, primitive: PagePrimitive): DocumentState {
+  switch (primitive.kind) {
+    case "rotate-page":
+      return withPage(state, primitive.pageId, (page) => ({ ...page, info: { ...page.info, turn: primitive.turn } }));
+    case "remove-page": {
+      pageOf(state, primitive.pageId);
+
+      if (state.pageIdList.length === 1) {
+        throw new DocumentError("last-page", { message: `${primitive.pageId} is the document's only page` });
+      }
+
+      return { ...state, pageIdList: state.pageIdList.filter((pageId) => pageId !== primitive.pageId) };
+    }
+    case "order-pages": {
+      const orderSet = new Set(primitive.pageIdList);
+      const isSamePages =
+        orderSet.size === primitive.pageIdList.length &&
+        orderSet.size === state.pageIdList.length &&
+        state.pageIdList.every((pageId) => orderSet.has(pageId));
+
+      if (!isSamePages) {
+        throw new DocumentError("page-order-mismatch", {
+          message: `the new order [${primitive.pageIdList.join(", ")}] is not the document's pages [${state.pageIdList.join(", ")}]`,
+          facts: { pageCount: state.pageIdList.length, orderedPageCount: primitive.pageIdList.length },
+        });
+      }
+
+      return { ...state, pageIdList: [...primitive.pageIdList] };
+    }
+  }
+}
+
 /** The state after one primitive. Pure: the given state is left as it was. */
 export function applyPrimitive(state: DocumentState, primitive: DocumentPrimitive, newObjectId: NewObjectId): DocumentState {
+  return isPagePrimitive(primitive) ? applyPagePrimitive(state, primitive) : applyObjectPrimitive(state, primitive, newObjectId);
+}
+
+function applyObjectPrimitive(state: DocumentState, primitive: ObjectPrimitive, newObjectId: NewObjectId): DocumentState {
   const { pageId } = primitive;
 
   return withPage(state, pageId, (page) => {

@@ -110,6 +110,7 @@ describe("paint on export", () => {
           id: "page-1",
           width: 400,
           height: 400,
+          turn: 0,
           pdfPageHeight: 400,
           textRunList: [{ position: { x: 40, y: 40 }, width: 130, height: 20, fontSize: 20, str: "Sample page 1" }],
         },

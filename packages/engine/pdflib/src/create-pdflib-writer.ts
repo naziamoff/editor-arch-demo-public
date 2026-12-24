@@ -29,6 +29,7 @@ import {
 import type {
   DateFormat,
   DocumentWriter,
+  ExportPage,
   FormField,
   FormFieldsByPageId,
   PageText,
@@ -46,6 +47,7 @@ import { writePageContent } from "./content-stream-io";
 import { collectStreams, writeForms, type FormPlace } from "./page-rewrite/page-streams";
 import { fallbackFace } from "./page-rewrite/standard-faces";
 import { copyBytes } from "./copy-bytes";
+import { arrangeExportPages } from "./arrange-export-pages";
 import { EngineError } from "./engine-error";
 import { loadPdfWithFault } from "./load-pdf-with-fault";
 import { createFontBook, showInFace, type FontBook, type LoadFont } from "./fonts/font-book";
@@ -883,10 +885,15 @@ function addFormField(
 
 /**
  * Builds the export from a throwaway copy of the current bytes, with the paint and the form fields the core asked
- * for on top. The live document and page content stay untouched, so export can repeat and undo/redo keep working
- * after it.
+ * for on top, then puts the copy's pages in the order and turn of `pageList`. The live document and page content stay
+ * untouched, so export can repeat and undo/redo keep working after it.
  */
-async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFields: FormFieldsByPageId): Promise<Uint8Array> {
+async function bakeExportBytes(
+  state: WriterState,
+  paint: PaintByPageId,
+  formFields: FormFieldsByPageId,
+  pageList: readonly ExportPage[] | undefined,
+): Promise<Uint8Array> {
   const exportDoc = await PDFDocument.load(state.currentBytes);
   const exportPageList = exportDoc.getPages();
   const hasFormFields = Object.values(formFields).some((fieldList) => fieldList.length > 0);
@@ -896,6 +903,7 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFie
     radioGroupByName: new Map(),
   };
   const autoSizeFieldList: (PDFTextField | PDFDropdown)[] = [];
+  const exportPageById = new Map<PageId, PdfLibPage>();
 
   for (const [pageIndex, page] of state.pageByIndex.entries()) {
     const exportPage = exportPageList[pageIndex];
@@ -903,6 +911,8 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFie
     if (exportPage === undefined) {
       throw new EngineError("internal", { message: `export copy has no page ${page.pageId}` });
     }
+
+    exportPageById.set(page.pageId, exportPage);
 
     for (const command of paint[page.pageId] ?? []) {
       paintCommand(exportPage, page.view, command);
@@ -914,13 +924,16 @@ async function bakeExportBytes(state: WriterState, paint: PaintByPageId, formFie
     }
   }
 
-  if (!hasFormFields) return copyBytes(await exportDoc.save());
+  if (hasFormFields) {
+    // Drawn here rather than by save(), which would write the drawn size back over Auto.
+    exportDoc.getForm().updateFieldAppearances();
+    autoSizeFieldList.forEach(leaveFontSizeToViewer);
+  }
 
-  // Drawn here rather than by save(), which would write the drawn size back over Auto.
-  exportDoc.getForm().updateFieldAppearances();
-  autoSizeFieldList.forEach(leaveFontSizeToViewer);
+  // Last: the fields above find their pages by the file's order.
+  if (pageList !== undefined) arrangeExportPages(exportDoc, exportPageById, pageList);
 
-  return copyBytes(await exportDoc.save({ updateFieldAppearances: false }));
+  return copyBytes(await (hasFormFields ? exportDoc.save({ updateFieldAppearances: false }) : exportDoc.save()));
 }
 
 function createWriter(state: WriterState): DocumentWriter {
@@ -928,7 +941,7 @@ function createWriter(state: WriterState): DocumentWriter {
     getBytes: () => state.currentBytes,
     renderPageText: (pageId, textList) => renderPageText(state, pageId, textList),
     measureText: (pageId, text) => textBounds(toEntry(pageOf(state, pageId), text), overlayWidthOf(state)),
-    save: (paint, formFields) => bakeExportBytes(state, paint, formFields),
+    save: (paint, formFields, pageList) => bakeExportBytes(state, paint, formFields, pageList),
     close: () => undefined,
   };
 }

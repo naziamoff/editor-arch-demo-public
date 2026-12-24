@@ -1,4 +1,4 @@
-import type { DocumentWriter, FormFieldsByPageId, PageText, PaintByPageId } from "@editor/engine-contract/document-writer";
+import type { DocumentWriter, ExportPage, FormFieldsByPageId, PageText, PaintByPageId } from "@editor/engine-contract/document-writer";
 import type { PageId } from "@editor/engine-contract/page";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 
@@ -16,6 +16,8 @@ export interface FakeWriter extends DocumentWriter {
   savedPaintList: PaintByPageId[];
   /** The form fields each `save` was asked to add, in call order. */
   savedFormFieldsList: FormFieldsByPageId[];
+  /** The pages each `save` was asked to keep, in call order; undefined when it was not given any. */
+  savedPageListList: (readonly ExportPage[] | undefined)[];
 }
 
 export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter {
@@ -23,6 +25,7 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
   const renderedPageIdList: PageId[] = [];
   const savedPaintList: PaintByPageId[] = [];
   const savedFormFieldsList: FormFieldsByPageId[] = [];
+  const savedPageListList: (readonly ExportPage[] | undefined)[] = [];
   // Mirrors the real writer: a new array each time a page is rewritten, the same one otherwise.
   let bytes = new Uint8Array();
 
@@ -31,6 +34,7 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
     renderedPageIdList,
     savedPaintList,
     savedFormFieldsList,
+    savedPageListList,
     getBytes: () => bytes,
     renderPageText: async (pageId, textList) => {
       if (refuse?.(pageId, textList) === true) {
@@ -47,9 +51,10 @@ export function createFakeWriter({ refuse }: FakeWriterOptions = {}): FakeWriter
       width: text.length * fontSize * 0.55,
       height: Math.max(1, Math.round(fontSize * 1.2)),
     }),
-    save: async (paint, formFields) => {
+    save: async (paint, formFields, pageList) => {
       savedPaintList.push(paint);
       savedFormFieldsList.push(formFields);
+      savedPageListList.push(pageList);
 
       return new Uint8Array();
     },
@@ -65,6 +70,7 @@ export function fakePdfSource(textByPage: readonly (readonly string[])[] = [[], 
       id: `page-${pageIndex + 1}`,
       width: 420,
       height: 594,
+      turn: 0,
       pdfPageHeight: 594,
       textRunList: strList.map((str, index) => ({
         position: { x: 40, y: 40 + index * 20 },

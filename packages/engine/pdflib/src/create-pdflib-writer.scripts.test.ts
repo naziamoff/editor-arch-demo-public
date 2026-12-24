@@ -28,6 +28,7 @@ function sourceOf(bytes: Uint8Array, text: string): PdfSource {
         id: "page-1",
         width: 400,
         height: PAGE_HEIGHT,
+        turn: 0,
         pdfPageHeight: PAGE_HEIGHT,
         textRunList: [{ position: { x: 40, y: 48 }, width: text.length * 6, height: 12, fontSize: 12, str: text }],
       },

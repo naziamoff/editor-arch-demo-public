@@ -1,4 +1,4 @@
-import type { ObjectBounds, PageId, Point } from "./page";
+import type { ObjectBounds, PageId, PageTurn, Point } from "./page";
 
 /**
  * Everything the writer is told and asked. It turns a description of a page's text into PDF bytes and paints what
@@ -157,6 +157,12 @@ export type FormField = TextFormField | CheckBoxFormField | RadioButtonFormField
 /** The form fields of each page, in order. A page without an entry gets none. */
 export type FormFieldsByPageId = Readonly<Record<PageId, readonly FormField[]>>;
 
+/** One page of the exported file: which of the file's pages it is, and how it is turned. */
+export interface ExportPage {
+  pageId: PageId;
+  turn: PageTurn;
+}
+
 export interface DocumentWriter {
   /** The file as it stands: the same array until `renderPageText` rewrites a page. */
   getBytes(): Uint8Array;
@@ -169,8 +175,10 @@ export interface DocumentWriter {
   measureText(pageId: PageId, text: PageText): ObjectBounds;
   /**
    * The file as it stands, with `paint` painted over a copy of its pages and `formFields` added to the copy's form.
-   * The live document stays as it was.
+   * `pageList` gives the copy's pages in their new order and turn; a page it leaves out is dropped, with the form's
+   * fields that live only on it. Without `pageList` the pages stay as the file has them. The live document stays as
+   * it was.
    */
-  save(paint: PaintByPageId, formFields: FormFieldsByPageId): Promise<Uint8Array>;
+  save(paint: PaintByPageId, formFields: FormFieldsByPageId, pageList?: readonly ExportPage[]): Promise<Uint8Array>;
   close(): void;
 }
