@@ -1,10 +1,24 @@
+import type { Point } from "@editor/document/model/primitive";
+import type { BoxSize } from "./page-turn";
+
 const MIN_LINE_WIDTH = 10;
 
 export type MeasureWidth = (text: string) => number;
 
-/** Width left for a line that starts at `positionX` on a page `pageWidth` wide. */
-export function availableLineWidth(pageWidth: number, positionX: number): number {
-  return Math.max(MIN_LINE_WIDTH, pageWidth - positionX);
+/**
+ * Room for a line that starts at `start` and is read `rotation` degrees clockwise from the page's own right, up to
+ * the edge of a page `pageSize` big. Upright text has the page's width less its left; text turned 90° runs down.
+ */
+export function availableLineWidth(pageSize: BoxSize, start: Point, rotation = 0): number {
+  const radians = (rotation * Math.PI) / 180;
+  const dx = Math.round(Math.cos(radians) * 1e9) / 1e9;
+  const dy = Math.round(Math.sin(radians) * 1e9) / 1e9;
+  const reachList = [
+    dx > 0 ? (pageSize.width - start.x) / dx : dx < 0 ? -start.x / dx : Infinity,
+    dy > 0 ? (pageSize.height - start.y) / dy : dy < 0 ? -start.y / dy : Infinity,
+  ];
+
+  return Math.max(MIN_LINE_WIDTH, Math.min(...reachList));
 }
 
 /** Splits a word that alone is wider than the line into the longest fitting pieces (at least one character each). */

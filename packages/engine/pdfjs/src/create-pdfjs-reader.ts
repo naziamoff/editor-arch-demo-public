@@ -76,13 +76,17 @@ async function readPagePdfSource(pdfjsDoc: PDFDocumentProxy): Promise<PdfSourceP
 
       const [, , c = 0, d = 1] = item.transform;
       // Into view space (y down, crop box origin, unturned), the same space the page is drawn in.
-      const [, , , , e, f] = Util.transform(viewport.transform, item.transform) as number[];
+      const [a = 1, b = 0, , , e, f] = Util.transform(viewport.transform, item.transform) as number[];
       const fontSize = Math.max(1, finite(Math.hypot(c, d), 1));
       const width = Math.max(1, finite(item.width, str.length * fontSize * 0.5));
       const height = Math.max(1, finite(item.height, fontSize));
-      const position = { x: finite(e), y: finite(f) - fontSize };
+      // The baseline's direction in view space, where y grows down: degrees clockwise as seen, whole ones.
+      const rotation = (Math.round((Math.atan2(finite(b), finite(a, 1)) * 180) / Math.PI) + 360) % 360;
+      const radians = (rotation * Math.PI) / 180;
+      // The top-left corner as read: from the baseline's start, one font size up the text's own up.
+      const position = { x: finite(e) + fontSize * Math.sin(radians), y: finite(f) - fontSize * Math.cos(radians) };
 
-      textRunList.push({ position, width, height, fontSize, str });
+      textRunList.push(rotation === 0 ? { position, width, height, fontSize, str } : { position, width, height, fontSize, str, rotation });
     }
 
     pageList.push({

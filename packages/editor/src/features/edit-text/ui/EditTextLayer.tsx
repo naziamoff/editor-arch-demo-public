@@ -73,6 +73,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
         objectId: activatedTextObject.id,
         position: activatedTextObject.position,
         fontSize: activatedTextObject.fontSize,
+        rotation: activatedTextObject.rotation ?? 0,
         originalBounds: activatedBounds,
       },
       activatedTextObject.text,
@@ -81,6 +82,8 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
   }, [activatedObject, activatedTextObject, activatedBounds, pageId, pageIndex, editTextStore, notifyHostAboutEvent]);
 
   const pageWidth = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.width ?? 0);
+  const pageHeight = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.height ?? 0);
+  const pageSize = { width: pageWidth, height: pageHeight };
 
   const commit = () => {
     const { target: currentTarget, initialText, draftText: currentDraft } = editTextStore.getState();
@@ -123,10 +126,12 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
     }
   };
 
+  // Turned text turns about where it starts, as the file draws it; the stylesheet puts the origin there.
   const styleFor = (editTarget: EditTextTarget) => ({
     left: editTarget.position.x,
     top: editTarget.position.y,
     fontSize: editTarget.fontSize,
+    ...(editTarget.rotation === 0 ? {} : { transform: `rotate(${editTarget.rotation}deg)` }),
   });
 
   const coverFor = (editTarget: EditTextTarget) =>
@@ -136,6 +141,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
         width={editTarget.originalBounds.width}
         height={editTarget.originalBounds.height}
         fontSize={editTarget.fontSize}
+        rotation={editTarget.rotation}
       />
     );
 
@@ -150,7 +156,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
             aria-hidden
             className={`${styles.input} ${styles.committing}`}
             style={styleFor(item.target)}
-            maxWidth={availableLineWidth(pageWidth, item.target.position.x)}
+            maxWidth={availableLineWidth(pageSize, item.target.position, item.target.rotation)}
             value={item.text}
           />
         </Fragment>
@@ -161,7 +167,7 @@ export function EditTextLayer({ pageId }: PageLayerProps) {
           autoFocus
           className={styles.input}
           style={styleFor(target)}
-          maxWidth={availableLineWidth(pageWidth, target.position.x)}
+          maxWidth={availableLineWidth(pageSize, target.position, target.rotation)}
           value={draftText}
           placeholder={t("placeholder")}
           onChange={(event) => editTextStore.getState().updateText(event.target.value)}

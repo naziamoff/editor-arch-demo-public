@@ -11,6 +11,8 @@
   box-sizing: border-box;
   min-width: 40px;
   margin: -3px 0 0 -5px;
+  // The text starts where the margin pulls the box back from: turned text turns about that point.
+  transform-origin: 5px 3px;
   padding: 2px 4px;
   border: 1px solid tokens.$editor-selection-color;
   border-radius: 3px;

@@ -1,5 +1,6 @@
 import type { ChangeKind } from "@editor/document/model/change-kind";
 import type { DocumentPrimitive, ObjectId, PageId, Point } from "@editor/document/model/primitive";
+import { pointAlongTurn } from "@/shared/lib/page-turn";
 
 export interface EditOwnTextPayload {
   pageId: PageId;
@@ -8,13 +9,15 @@ export interface EditOwnTextPayload {
   lineList: string[];
   position: Point;
   fontSize: number;
+  /** Degrees clockwise about `position`; the next lines stack below the first as the text reads. */
+  rotation?: number;
 }
 
 const LINE_HEIGHT_FACTOR = 1.3;
 
 export const editOwnTextChange: ChangeKind<EditOwnTextPayload> = {
   type: "edit-own-text",
-  toPrimitiveList: ({ pageId, objectId, lineList, position, fontSize }) => {
+  toPrimitiveList: ({ pageId, objectId, lineList, position, fontSize, rotation = 0 }) => {
     const lineHeight = fontSize * LINE_HEIGHT_FACTOR;
 
     if (lineList.length === 0) {
@@ -27,9 +30,10 @@ export const editOwnTextChange: ChangeKind<EditOwnTextPayload> = {
       primitiveList.push({
         kind: "insert-text-object",
         pageId,
-        position: { x: position.x, y: position.y + lineIndex * lineHeight },
+        position: pointAlongTurn(position, { x: 0, y: lineIndex * lineHeight }, rotation),
         text: lineList[lineIndex] ?? "",
         fontSize,
+        ...(rotation === 0 ? {} : { rotation }),
       });
     }
 

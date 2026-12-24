@@ -84,7 +84,8 @@ export function detectPlaces(pageList: readonly PageToRead[]): FoundPlace[] {
     const textList: TextOnPage[] = objectList.flatMap((pageObject) => {
       const bounds = boundsById[pageObject.id];
 
-      return pageObject.type === "text" && bounds !== undefined && pageObject.text.length > 0
+      // Fields stand upright on the page; a blank in text set sideways would need a field turned with it.
+      return pageObject.type === "text" && bounds !== undefined && pageObject.text.length > 0 && (pageObject.rotation ?? 0) === 0
         ? [{ text: pageObject.text, position: pageObject.position, width: bounds.width, height: bounds.height, fontSize: pageObject.fontSize }]
         : [];
     });

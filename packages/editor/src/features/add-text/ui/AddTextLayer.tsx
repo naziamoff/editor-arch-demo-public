@@ -15,6 +15,7 @@ import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
 import { EDITOR_EVENTS } from "@/shared/events/event-catalog";
 import type { PageLayerProps } from "@/shared/config/feature-definition";
 import { usePendingList } from "@/shared/hooks/use-pending-list";
+import { uprightRotationOf } from "@/shared/lib/page-turn";
 import { availableLineWidth, wrapTextToLines } from "@/shared/lib/wrap-text-to-lines";
 import { TextCover } from "@/shared/ui/TextCover";
 import { commitNewText, commitOwnTextEdit } from "../model/commit-text";
@@ -28,6 +29,8 @@ interface EditOwnTarget {
   position: { x: number; y: number };
   fontSize: number;
   initialText: string;
+  /** Degrees clockwise about `position`, as the text was added. */
+  rotation: number;
   /** Box of the text as it is painted on the canvas, covered while editing. */
   originalBounds: ObjectBounds | null;
 }
@@ -37,6 +40,7 @@ interface CommittingText {
   position: { x: number; y: number };
   fontSize: number;
   text: string;
+  rotation: number;
   /** Set when an existing text was edited: its old glyphs stay covered until the repaint. */
   originalBounds: ObjectBounds | null;
 }
@@ -49,13 +53,16 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
   const [committingList, holdUntilPainted] = usePendingList<CommittingText>();
   const { selectObject, activateObject } = useSelectionActions();
   const pageIndex = usePageIndex(pageId);
-  const isTurned = usePageTurn(pageId) !== 0;
+  // New text on a turned page is turned back, so it reads upright as the page is shown.
+  const newTextRotation = uprightRotationOf(usePageTurn(pageId));
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const t = useTranslations("addText");
   const [draft, setDraft] = useState<AddTextDraft | null>(null);
   const draftRef = useRef<AddTextDraft | null>(null);
 
   const pageWidth = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.width ?? 0);
+  const pageHeight = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.height ?? 0);
+  const pageSize = { width: pageWidth, height: pageHeight };
   const activatedObject = useActivatedObject();
   const processedActivationRef = useRef<typeof activatedObject>(null);
   const activatedOwnText = useDocumentValue((snapshot) => {
@@ -105,6 +112,7 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
       position: activatedOwnText.position,
       fontSize: activatedOwnText.fontSize,
       initialText: activatedOwnText.text,
+      rotation: activatedOwnText.rotation ?? 0,
       originalBounds: activatedBounds,
     });
     setEditDraftText(activatedOwnText.text);
@@ -120,11 +128,17 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     const currentDraft = draftRef.current;
     const payload = currentDraft === null
       ? null
-      : buildAddTextPayload(pageId, currentDraft, pageWidth, (line) => measureInsertText(pageId, line, currentDraft.fontSize));
+      : buildAddTextPayload(pageId, currentDraft, pageSize, (line) => measureInsertText(pageId, line, currentDraft.fontSize));
 
     if (currentDraft !== null && payload !== null) {
       holdUntilPainted(
-        { position: currentDraft.position, fontSize: currentDraft.fontSize, text: currentDraft.text, originalBounds: null },
+        {
+          position: currentDraft.position,
+          fontSize: currentDraft.fontSize,
+          text: currentDraft.text,
+          rotation: currentDraft.rotation,
+          originalBounds: null,
+        },
         commitNewText({ commitChange, notifyHostAboutEvent }, payload, pageIndex),
       );
     }
@@ -147,17 +161,24 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     }
 
     holdUntilPainted(
-      { position: target.position, fontSize: target.fontSize, text: draftText, originalBounds: target.originalBounds },
+      {
+        position: target.position,
+        fontSize: target.fontSize,
+        text: draftText,
+        rotation: target.rotation,
+        originalBounds: target.originalBounds,
+      },
       commitOwnTextEdit(
         { commitChange, notifyHostAboutEvent },
         {
           pageId: target.pageId,
           objectId: target.objectId,
-          lineList: wrapTextToLines(trimmed, availableLineWidth(pageWidth, target.position.x), (line) =>
+          lineList: wrapTextToLines(trimmed, availableLineWidth(pageSize, target.position, target.rotation), (line) =>
             measureInsertText(target.pageId, line, target.fontSize),
           ),
           position: target.position,
           fontSize: target.fontSize,
+          rotation: target.rotation,
         },
         pageIndex,
       ),
@@ -205,32 +226,32 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
 
     event.preventDefault();
     commitDraft();
-
-    // Text cannot stand upright on a turned page yet, so a turned page takes no new text; its text is still edited.
-    if (isTurned) return;
-
-    updateDraft(createDraft(toPagePoint(event)));
+    updateDraft(createDraft(toPagePoint(event), newTextRotation));
   };
 
-  const styleFor = (position: { x: number; y: number }, fontSize: number) => ({
+  // Turned text turns about where it starts, as the writer draws it; the stylesheet puts the origin there.
+  const styleFor = (position: { x: number; y: number }, fontSize: number, rotation: number) => ({
     left: position.x,
     top: position.y,
     fontSize,
+    ...(rotation === 0 ? {} : { transform: `rotate(${rotation}deg)` }),
   });
 
-  const coverFor = (position: { x: number; y: number }, fontSize: number, bounds: ObjectBounds | null) =>
-    bounds === null ? null : <TextCover position={position} width={bounds.width} height={bounds.height} fontSize={fontSize} />;
+  const coverFor = (position: { x: number; y: number }, fontSize: number, rotation: number, bounds: ObjectBounds | null) =>
+    bounds === null ? null : (
+      <TextCover position={position} width={bounds.width} height={bounds.height} fontSize={fontSize} rotation={rotation} />
+    );
 
   const committingInputList = committingList.map(({ key, item }) => (
     <Fragment key={`committing-${key}`}>
-      {coverFor(item.position, item.fontSize, item.originalBounds)}
+      {coverFor(item.position, item.fontSize, item.rotation, item.originalBounds)}
       <AutoWidthInput
         readOnly
         tabIndex={-1}
         aria-hidden
         className={`${styles.input} ${styles.committing}`}
-        style={styleFor(item.position, item.fontSize)}
-        maxWidth={availableLineWidth(pageWidth, item.position.x)}
+        style={styleFor(item.position, item.fontSize, item.rotation)}
+        maxWidth={availableLineWidth(pageSize, item.position, item.rotation)}
         value={item.text}
       />
     </Fragment>
@@ -240,12 +261,12 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
     return (
       <>
         {committingInputList}
-        {coverFor(editTarget.position, editTarget.fontSize, editTarget.originalBounds)}
+        {coverFor(editTarget.position, editTarget.fontSize, editTarget.rotation, editTarget.originalBounds)}
         <AutoWidthInput
           autoFocus
           className={styles.input}
-          style={styleFor(editTarget.position, editTarget.fontSize)}
-          maxWidth={availableLineWidth(pageWidth, editTarget.position.x)}
+          style={styleFor(editTarget.position, editTarget.fontSize, editTarget.rotation)}
+          maxWidth={availableLineWidth(pageSize, editTarget.position, editTarget.rotation)}
           value={editDraftText}
           placeholder={t("placeholder")}
           onChange={(event) => setEditDraftText(event.target.value)}
@@ -265,8 +286,8 @@ export function AddTextLayer({ pageId, toPagePoint }: PageLayerProps) {
         <AutoWidthInput
           autoFocus
           className={styles.input}
-          style={styleFor(draft.position, draft.fontSize)}
-          maxWidth={availableLineWidth(pageWidth, draft.position.x)}
+          style={styleFor(draft.position, draft.fontSize, draft.rotation)}
+          maxWidth={availableLineWidth(pageSize, draft.position, draft.rotation)}
           value={draft.text}
           placeholder={t("placeholder")}
           onChange={(event) => updateDraft({ ...draft, text: event.target.value })}

@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import type { ObjectBounds, ObjectId, PageObject } from "@editor/document/model/primitive";
-import { rotationOf } from "../model/page-object-rotation";
+import { rotationOf, turnPivotOf } from "../model/page-object-rotation";
 import { pageObjectTypeOf } from "./page-object-type-registry";
 
 interface ThumbnailObjectLayerProps {
@@ -19,9 +19,8 @@ export function ThumbnailObjectLayer({ objectList, boundsById, turnedLayerClassN
 
     if (rotation === 0 || bounds === undefined) return <Fragment key={pageObject.id}>{shown}</Fragment>;
 
-    // A layer over the whole sheet, turned about the object's centre: the object keeps its own placement in it.
-    const originX = pageObject.position.x + bounds.width / 2;
-    const originY = pageObject.position.y + bounds.height / 2;
+    // A layer over the whole sheet, turned about the object's pivot: the object keeps its own placement in it.
+    const { x: originX, y: originY } = turnPivotOf(pageObject, bounds);
 
     return (
       <div

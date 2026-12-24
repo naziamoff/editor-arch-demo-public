@@ -50,3 +50,17 @@ it("covers the tail of the first line, whole runs between, the head of the last 
 it("paints nothing for an empty selection", () => {
   expect(toSelectionRectList(runList, { runIndex: 1, charIndex: 3 }, { runIndex: 1, charIndex: 3 })).toEqual([]);
 });
+
+it("reads text set sideways along its own line, and turns its highlight with it", () => {
+  // Turned 90°: "abcd" runs down the page from (100, 50), its glyphs to the left of that edge.
+  const sidewaysList = toTextRunList(
+    [{ id: "down", type: "text", position: { x: 100, y: 50 }, text: "abcd", fontSize: 10, rotation: 90 }],
+    { down: { width: 40, height: 10 } },
+    measure,
+  );
+
+  expect(caretAt({ x: 95, y: 70 }, sidewaysList)).toEqual({ runIndex: 0, charIndex: 2 });
+  expect(toSelectionRectList(sidewaysList, { runIndex: 0, charIndex: 1 }, { runIndex: 0, charIndex: 3 })).toEqual([
+    { position: { x: 85, y: 63 }, width: 20, height: 10 + TEXT_HIGHLIGHT_PADDING * 2, rotation: 90 },
+  ]);
+});

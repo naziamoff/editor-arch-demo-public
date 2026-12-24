@@ -195,6 +195,30 @@ describe("adding text", () => {
 
     expect(await shownText(writer.getBytes())).toBe("abc|Q|");
   });
+  it("turns text set sideways about its top-left corner as read", async () => {
+    const bytes = await pdfWithContent("BT /F1 12 Tf 40 340 Td (abc) Tj ET");
+    const writer = await openPdflibWriter({ bytes, source: sourceOf(bytes, ["abc"]) });
+
+    await writer.renderPageText("page-1", [fileRun(0, "abc"), { ...addedText("Up"), position: { x: 100, y: 100 }, rotation: 90 }]);
+
+    const content = new TextDecoder("latin1").decode(readPageContent((await PDFDocument.load(writer.getBytes())).getPage(0)));
+
+    // A quarter turn clockwise about (100, 300), the corner in the PDF's own space.
+    expect(content).toContain("q 0 -1 1 0 -200 400 cm\nBT 0 g\n/EdOverlay 14 Tf 1 0 0 1 100 286 Tm (Up) Tj\nET\nQ");
+  });
+
+  it("moves a file run into the overlay when only its turn changes", async () => {
+    const bytes = await pdfWithContent("BT /F1 12 Tf 40 340 Td (Turn me) Tj ET");
+    const writer = await openPdflibWriter({ bytes, source: sourceOf(bytes, ["Turn me"]) });
+
+    await writer.renderPageText("page-1", [{ ...fileRun(0, "Turn me"), rotation: 270 }]);
+
+    const content = new TextDecoder("latin1").decode(readPageContent((await PDFDocument.load(writer.getBytes())).getPage(0)));
+
+    expect(content).toContain("cm\nBT 0 g\n/EdOverlay 12 Tf");
+    // Its operator in the file shows nothing now, as for any moved run.
+    expect(await shownText(writer.getBytes())).toBe("|Turn me|");
+  });
 });
 
 describe("why the writer refuses", () => {

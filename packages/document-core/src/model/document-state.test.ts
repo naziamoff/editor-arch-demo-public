@@ -130,4 +130,31 @@ describe("document state", () => {
       { sourceIndex: null, text: "Added", fontSize: 14, position: { x: 1, y: 2 } },
     ]);
   });
+
+  it("keeps the turn of text set sideways, the file's and added alike, and tells the writer", () => {
+    const source = fakePdfSource([["Sideways"]]);
+    const run = source.pageList[0]?.textRunList[0];
+
+    if (run !== undefined) run.rotation = 270;
+
+    const state = applyPrimitive(
+      createInitialState(source),
+      { kind: "insert-text-object", pageId: "page-1", position: { x: 1, y: 2 }, text: "Upright", fontSize: 14, rotation: -90 },
+      counter(),
+    );
+    const page = state.pageById["page-1"];
+
+    expect(page?.textList.map((text) => text.rotation)).toEqual([270, 270]);
+    expect(page === undefined ? [] : toPageTextList(page).map((text) => text.rotation)).toEqual([270, 270]);
+  });
+
+  it("leaves the turn out of upright text", () => {
+    const state = applyPrimitive(
+      createInitialState(fakePdfSource([["Title"]])),
+      { kind: "insert-text-object", pageId: "page-1", position: { x: 1, y: 2 }, text: "Added", fontSize: 14, rotation: 0 },
+      counter(),
+    );
+
+    expect(state.pageById["page-1"]?.textList.map((text) => "rotation" in text)).toEqual([false, false]);
+  });
 });

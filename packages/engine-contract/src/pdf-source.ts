@@ -6,6 +6,12 @@ export interface PdfSourceTextRun {
   height: number;
   fontSize: number;
   str: string;
+  /**
+   * Degrees clockwise as seen, about `position`, when the run does not read left to right along the page: text set
+   * sideways, as on a page the file turns. `position` is then the top-left corner of the run as read, and `width`
+   * and `height` are along and across its line. Left out for upright text.
+   */
+  rotation?: number;
 }
 
 export interface PdfSourcePage {

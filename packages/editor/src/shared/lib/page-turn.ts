@@ -128,3 +128,16 @@ export function uprightRotationOf(turn: PageTurn): number {
 export function uprightTransformOf(turn: PageTurn, rest: string): string {
   return turn === 0 ? rest : `rotate(${-turn}deg) ${rest}`;
 }
+
+/**
+ * The point `offset` away from `start` in the frame of something turned `degrees` clockwise about `start`: the next
+ * line of text turned 90° lies to the left of the first, not below it.
+ */
+export function pointAlongTurn(start: Point, offset: Point, degrees: number): Point {
+  const radians = (degrees * Math.PI) / 180;
+  // Rounded, so a quarter turn gives whole numbers and not 1e-15 crumbs.
+  const cos = Math.round(Math.cos(radians) * 1e9) / 1e9;
+  const sin = Math.round(Math.sin(radians) * 1e9) / 1e9;
+
+  return { x: start.x + offset.x * cos - offset.y * sin, y: start.y + offset.x * sin + offset.y * cos };
+}
