@@ -5,3 +5,5 @@ dist
 /.idea/modules.xml
 /.idea/vcs.xml
 packages/engine/pdflib/fonts/
+reports/mutation/
+.stryker-tmp/
