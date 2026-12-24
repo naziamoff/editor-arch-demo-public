@@ -1,24 +1,50 @@
 @use "@editor/ui-kit/styles/design-tokens" as tokens;
 @use "@editor/ui-kit/styles/mixins";
 
-.list {
-  position: relative;
+// A column of its own: a 120 thumbnail with its ring is 128, plus 16 each side.
+.panel {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  gap: var(--editor-space-4);
-  width: 148px;
-  padding: var(--editor-space-4);
-  overflow: auto;
+  width: 160px;
+  overflow: hidden;
 
   @include mixins.workspace-well;
 }
 
+.title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 56px;
+  margin: 0;
+  padding: 0 var(--editor-space-2) 0 var(--editor-space-4);
+  color: tokens.$editor-text-color;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: -0.006em;
+}
+
+.list {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  min-height: 0;
+  padding: var(--editor-space-2) 0 var(--editor-space-6);
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+// The thumbnail, its number 8 under it, and the render count.
 .thumbnail {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--editor-space-2);
 
   // The page in hand: above the others, raised, following the pointer (its transform is written by the drag).
   &[data-lifted] {
@@ -73,7 +99,7 @@
   top: -1.5px;
   left: 0;
   display: none;
-  width: 116px;
+  width: 120px;
   height: 3px;
   border-radius: 2px;
   background: tokens.$editor-selection-color;
@@ -84,16 +110,27 @@
   }
 }
 
+// A sheet raised from the column; the pointer deepens its shadow without lifting it.
 .preview {
   position: relative;
   overflow: hidden;
-  border: 1px solid tokens.$editor-border-color;
   border-radius: var(--editor-radius-small);
   background: tokens.$editor-paper-color;
-  transition: box-shadow tokens.$editor-motion-press-duration tokens.$editor-motion-ease-out;
+  box-shadow: tokens.$editor-raised-shadow;
+  transition: box-shadow 250ms tokens.$editor-motion-ease;
 
+  .thumbnail:hover &,
   [data-lifted] & {
     box-shadow: tokens.$editor-float-shadow;
+  }
+
+  // The page in view: a ring of the accent 2 out from the sheet, with a soft glow under it.
+  [data-current] &,
+  [data-current]:hover & {
+    box-shadow:
+      0 0 0 2px tokens.$editor-surface-color,
+      0 0 0 4px tokens.$editor-accent-color,
+      0 10px 22px -8px color-mix(in oklab, #{tokens.$editor-accent-color} 50%, transparent);
   }
 }
 
@@ -112,17 +149,27 @@
   pointer-events: none;
 }
 
-.caption {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  color: tokens.$editor-text-tertiary-color;
-  font-size: 12px;
-}
-
+// A small number badge; the page in view has it on the soft accent tint, in the first text level.
 .pageNumber {
-  color: tokens.$editor-text-color;
-  font-weight: 600;
+  display: inline-grid;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 var(--editor-space-1);
+  border-radius: var(--editor-radius-small);
+  place-items: center;
+  color: tokens.$editor-text-tertiary-color;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 12px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color tokens.$editor-motion-appear-duration tokens.$editor-motion-ease,
+    color tokens.$editor-motion-appear-duration tokens.$editor-motion-ease;
+
+  [data-current] > & {
+    background: tokens.$editor-tool-active-color;
+    color: tokens.$editor-text-color;
+  }
 }
 
 .renderCount {
