@@ -1,8 +1,8 @@
 import type { DateFormat } from "@editor/engine-contract/document-writer";
-import type { ObjectId, PageId, Point } from "@editor/engine-contract/page";
+import type { ObjectId, PageId, PageTurn, Point } from "@editor/engine-contract/page";
 
 /** Ids, points and bounds are shared with the engines, so they are defined in their contract. */
-export type { ObjectBounds, ObjectId, PageId, Point } from "@editor/engine-contract/page";
+export type { ObjectBounds, ObjectId, PageId, PageTurn, Point } from "@editor/engine-contract/page";
 export type { DateFormat } from "@editor/engine-contract/document-writer";
 
 /** Where a mark's box lies on the page and how big it is, in page units: what a resize sets. */
@@ -14,8 +14,11 @@ export interface ObjectFrame {
 
 export interface PageInfo {
   id: PageId;
+  /** The page's own box, unturned: what lies on the page is placed in it, whatever the turn. */
   width: number;
   height: number;
+  /** How the page is shown and saved: turned this far clockwise. */
+  turn: PageTurn;
 }
 
 export interface TextObject {
@@ -278,12 +281,30 @@ export interface RotateMarkObjectPrimitive {
   rotation: number;
 }
 
-/**
- * How a feature describes a change: each primitive turns the document's state into the next one. There are no
- * inverses: undo goes back to the state before the change.
- */
+/** Turns a whole page, with everything on it, to the given turn. */
+export interface RotatePagePrimitive {
+  kind: "rotate-page";
+  pageId: PageId;
+  turn: PageTurn;
+}
 
-export type DocumentPrimitive =
+/** Takes a page out of the document, with everything on it. The core refuses to take the last one. */
+export interface RemovePagePrimitive {
+  kind: "remove-page";
+  pageId: PageId;
+}
+
+/** Puts the document's pages in a new order: `pageIdList` must hold exactly the pages the document has. */
+export interface OrderPagesPrimitive {
+  kind: "order-pages";
+  pageIdList: readonly PageId[];
+}
+
+/** Changes the document's pages rather than what lies on one. */
+export type PagePrimitive = RotatePagePrimitive | RemovePagePrimitive | OrderPagesPrimitive;
+
+/** Changes what lies on one page. */
+export type ObjectPrimitive =
   | InsertTextObjectPrimitive
   | InsertMarkObjectPrimitive
   | RemoveObjectPrimitive
@@ -292,3 +313,9 @@ export type DocumentPrimitive =
   | ResizeMarkObjectPrimitive
   | RotateMarkObjectPrimitive
   | PatchMarkObjectPrimitive;
+
+/**
+ * How a feature describes a change: each primitive turns the document's state into the next one. There are no
+ * inverses: undo goes back to the state before the change.
+ */
+export type DocumentPrimitive = ObjectPrimitive | PagePrimitive;

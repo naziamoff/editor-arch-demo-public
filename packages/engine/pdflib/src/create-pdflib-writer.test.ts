@@ -17,6 +17,7 @@ function sourceOf(bytes: Uint8Array, strList: string[], fontSize = 12): PdfSourc
         id: "page-1",
         width: 400,
         height: PAGE_HEIGHT,
+        turn: 0,
         pdfPageHeight: PAGE_HEIGHT,
         textRunList: strList.map((str, index) => ({
           position: { x: 40, y: 40 + index * 20 },

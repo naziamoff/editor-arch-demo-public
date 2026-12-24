@@ -1,6 +1,6 @@
 import { GlobalWorkerOptions, PDFWorker, Util, type PDFDocumentProxy } from "pdfjs-dist";
 import pdfjsWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-import type { PageId } from "@editor/engine-contract/page";
+import type { PageId, PageTurn } from "@editor/engine-contract/page";
 import type { PdfSource, PdfSourcePage, PdfSourceTextRun } from "@editor/engine-contract/pdf-source";
 import { loadDocumentWithFault } from "./load-document-with-fault";
 
@@ -46,12 +46,21 @@ function finite(value: number | undefined, fallback = 0): number {
   return value !== undefined && Number.isFinite(value) ? value : fallback;
 }
 
+/** The file's /Rotate as a page turn: pdf.js already brings it to a multiple of 90 within a full turn. */
+function toPageTurn(rotate: number): PageTurn {
+  const turn = (((Math.round(rotate / 90) * 90) % 360) + 360) % 360;
+
+  return turn as PageTurn;
+}
+
 async function readPagePdfSource(pdfjsDoc: PDFDocumentProxy): Promise<PdfSourcePage[]> {
   const pageList: PdfSourcePage[] = [];
 
   for (let pageNumber = 1; pageNumber <= pdfjsDoc.numPages; pageNumber += 1) {
     const page = await pdfjsDoc.getPage(pageNumber);
-    const viewport = page.getViewport({ scale: 1 });
+    // Unturned, whatever the file's /Rotate: page units stay in the page's own box, where the writer paints too.
+    // The turn goes to the core on its own.
+    const viewport = page.getViewport({ scale: 1, rotation: 0 });
     // No NFKC: a ligature "ﬁ" must stay "ﬁ", or the writer looks for "fi" and finds nothing.
     const textContent = await page.getTextContent({ disableNormalization: true });
     const textRunList: PdfSourceTextRun[] = [];
@@ -66,7 +75,7 @@ async function readPagePdfSource(pdfjsDoc: PDFDocumentProxy): Promise<PdfSourceP
       if (str.trim().length === 0) continue;
 
       const [, , c = 0, d = 1] = item.transform;
-      // Into view space (y down, crop box origin, page rotation), the same space the page is drawn in.
+      // Into view space (y down, crop box origin, unturned), the same space the page is drawn in.
       const [, , , , e, f] = Util.transform(viewport.transform, item.transform) as number[];
       const fontSize = Math.max(1, finite(Math.hypot(c, d), 1));
       const width = Math.max(1, finite(item.width, str.length * fontSize * 0.5));
@@ -80,6 +89,7 @@ async function readPagePdfSource(pdfjsDoc: PDFDocumentProxy): Promise<PdfSourceP
       id: `page-${pageNumber}`,
       width: viewport.width,
       height: viewport.height,
+      turn: toPageTurn(page.rotate),
       pdfPageHeight: viewport.height,
       textRunList,
     });
@@ -111,7 +121,8 @@ export async function createPdfjsReader(bytes: Uint8Array): Promise<PdfjsReader>
 
       signal?.throwIfAborted();
 
-      const viewport = page.getViewport({ scale: scale * devicePixelRatio });
+      // Unturned, like the page's units: whoever shows the page turns the canvas together with what lies on it.
+      const viewport = page.getViewport({ scale: scale * devicePixelRatio, rotation: 0 });
       const context = canvas.getContext("2d");
 
       if (context === null) throw new Error("Canvas 2d context is not available");

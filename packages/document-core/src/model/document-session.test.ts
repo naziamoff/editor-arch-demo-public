@@ -422,3 +422,116 @@ describe("snapshot", () => {
     expect([readContentRevision("page-1"), readContentRevision("page-2")]).toEqual([0, 2]);
   });
 });
+
+describe("pages", () => {
+  const rotate = (pageId: string, turn: 0 | 90 | 180 | 270): DocumentPrimitive => ({ kind: "rotate-page", pageId, turn });
+  const remove = (pageId: string): DocumentPrimitive => ({ kind: "remove-page", pageId });
+  const order = (pageIdList: string[]): DocumentPrimitive => ({ kind: "order-pages", pageIdList });
+
+  it("starts each page with the turn the file gives it", () => {
+    const source = fakePdfSource([[], []]);
+    const turnedPage = source.pageList[1];
+
+    if (turnedPage !== undefined) turnedPage.turn = 90;
+
+    const session = createDocumentSession({ writer: createFakeWriter(), source });
+
+    expect(session.getSnapshot().pageById["page-1"]?.turn).toBe(0);
+    expect(session.getSnapshot().pageById["page-2"]?.turn).toBe(90);
+  });
+
+  it("turns a page, keeping its box and what lies on it, and undo turns it back", async () => {
+    const { session } = openSession([["Title"], []]);
+
+    await session.submitChange(applyList, [insertHighlight("page-1")]);
+    await session.submitChange(applyList, [rotate("page-1", 90)]);
+
+    expect(session.getSnapshot().pageById["page-1"]).toMatchObject({ turn: 90, width: 420, height: 594 });
+    expect(readIdList(session, "page-1")).toEqual(["highlight-1", "pdf-text-1-0"]);
+
+    await session.undo();
+
+    expect(session.getSnapshot().pageById["page-1"]?.turn).toBe(0);
+  });
+
+  it("removes a page from the document, brings it back in its place on undo, and never asks the writer to rebuild it", async () => {
+    const { session, writer } = openSession([["One"], ["Two"], ["Three"]]);
+
+    await session.submitChange(applyList, [insertText("page-2", "Note")]);
+    writer.renderedPageIdList.length = 0;
+
+    await session.submitChange(applyList, [remove("page-2")]);
+
+    expect(session.getSnapshot().pageIdList).toEqual(["page-1", "page-3"]);
+
+    await session.undo();
+
+    expect(session.getSnapshot().pageIdList).toEqual(["page-1", "page-2", "page-3"]);
+    expect(readTextList(session, "page-2")).toEqual(["Two", "Note"]);
+    expect(writer.renderedPageIdList).toEqual([]);
+  });
+
+  it("refuses to remove the last page, and leaves the document as it was", async () => {
+    const { session } = openSession([["One"], ["Two"]]);
+
+    await expect(session.submitChange(applyList, [remove("page-1"), remove("page-2")])).rejects.toMatchObject({
+      fault: { layer: "document", code: "last-page" },
+    });
+    expect(session.getSnapshot().pageIdList).toEqual(["page-1", "page-2"]);
+    expect(session.getSnapshot().canUndo).toBe(false);
+  });
+
+  it("refuses a change on a removed page as on one the document never had", async () => {
+    const { session } = openSession([[], []]);
+
+    await session.submitChange(applyList, [remove("page-1")]);
+
+    await expect(session.submitChange(applyList, [insertHighlight("page-1")])).rejects.toMatchObject({ fault: { code: "unknown-page" } });
+    await expect(session.submitChange(applyList, [rotate("page-1", 90)])).rejects.toMatchObject({ fault: { code: "unknown-page" } });
+  });
+
+  it("puts the pages in a new order as one step, and undo puts them back", async () => {
+    const { session } = openSession([[], [], []]);
+
+    await session.submitChange(applyList, [order(["page-3", "page-1", "page-2"])]);
+
+    expect(session.getSnapshot().pageIdList).toEqual(["page-3", "page-1", "page-2"]);
+
+    await session.undo();
+
+    expect(session.getSnapshot().pageIdList).toEqual(["page-1", "page-2", "page-3"]);
+  });
+
+  it("refuses an order that leaves out, repeats or invents a page", async () => {
+    const { session } = openSession([[], [], []]);
+
+    for (const pageIdList of [["page-1", "page-2"], ["page-1", "page-1", "page-2"], ["page-1", "page-2", "page-4"]]) {
+      await expect(session.submitChange(applyList, [order(pageIdList)])).rejects.toMatchObject({ fault: { code: "page-order-mismatch" } });
+    }
+    expect(session.getSnapshot().pageIdList).toEqual(["page-1", "page-2", "page-3"]);
+  });
+
+  it("keeps the same page list in the snapshot while the order holds", async () => {
+    const { session } = openSession([[], []]);
+    const before = session.getSnapshot().pageIdList;
+
+    await session.submitChange(applyList, [insertHighlight("page-1")]);
+
+    expect(session.getSnapshot().pageIdList).toBe(before);
+  });
+
+  it("hands the writer the document's pages on export: their order and turn, without the removed ones or what lay on them", async () => {
+    const { session, writer } = openSession([[], [], []]);
+
+    await session.submitChange(applyList, [insertHighlight("page-2"), insertTextField("page-2", 1), insertHighlight("page-3")]);
+    await session.submitChange(applyList, [remove("page-2"), order(["page-3", "page-1"]), rotate("page-3", 270)]);
+    await session.exportBytes();
+
+    expect(writer.savedPageListList.at(-1)).toEqual([
+      { pageId: "page-3", turn: 270 },
+      { pageId: "page-1", turn: 0 },
+    ]);
+    expect(Object.keys(writer.savedPaintList.at(-1) ?? {})).toEqual(["page-3"]);
+    expect(writer.savedFormFieldsList.at(-1)).toEqual({});
+  });
+});

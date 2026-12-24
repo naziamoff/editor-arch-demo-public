@@ -27,6 +27,7 @@ function sampleSource(bytes: Uint8Array): PdfSource {
       id: `page-${pageNumber}`,
       width: 420,
       height: 594,
+      turn: 0,
       pdfPageHeight: 594,
       textRunList: [{ position: { x: 40, y: 34 }, width: 130, height: 20, fontSize: 20, str: `Sample page ${pageNumber}` }],
     })),
@@ -190,6 +191,51 @@ describe("document session with the real writer", () => {
     for (const pageIndex of pageIdList.keys()) expect(await pageContent(undoneBytes, pageIndex)).not.toMatch(initialsInk);
   });
 
+  it("exports the pages turned, moved and removed, each with its marks and fields, and undo brings the file's pages back", async () => {
+    const session = await openSampleSession();
+
+    await session.submitChange(applyList, [
+      {
+        kind: "insert-mark-object",
+        pageId: "page-2",
+        mark: { type: "highlight", position: { x: 10, y: 10 }, width: 50, height: 20, color: "#ffff00" },
+      },
+      {
+        kind: "insert-mark-object",
+        pageId: "page-3",
+        mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal: 1, name: "Company", required: false, fontSize: null, hint: "", multiline: false, radioGroup: null, optionList: [], dateFormat: null, value: "", checked: false, signature: null },
+      },
+      {
+        kind: "insert-mark-object",
+        pageId: "page-1",
+        mark: { type: "form-field", fieldKind: "text", position: { x: 40, y: 60 }, width: 150, height: 21, ordinal: 2, name: "Gone", required: false, fontSize: null, hint: "", multiline: false, radioGroup: null, optionList: [], dateFormat: null, value: "", checked: false, signature: null },
+      },
+    ]);
+    await session.submitChange(applyList, [{ kind: "rotate-page", pageId: "page-2", turn: 90 }]);
+    await session.submitChange(applyList, [{ kind: "order-pages", pageIdList: ["page-3", "page-2", "page-1"] }]);
+    await session.submitChange(applyList, [{ kind: "remove-page", pageId: "page-1" }]);
+
+    const exported = await PDFDocument.load(await session.exportBytes());
+    const [first, second] = exported.getPages();
+    const [widget] = exported.getForm().getTextField("Company").acroField.getWidgets();
+
+    expect(exported.getPageCount()).toBe(2);
+    expect(widget?.P()).toBe(first?.ref);
+    expect(exported.getForm().getFields().map((field) => field.getName())).toEqual(["Company"]);
+    expect(second?.getRotation().angle).toBe(90);
+    expect(await pageContent(await session.exportBytes(), 1)).toContain("1 1 0 rg");
+
+    await session.undo();
+    await session.undo();
+    await session.undo();
+
+    const restored = await PDFDocument.load(await session.exportBytes());
+
+    expect(restored.getPages().map((page) => page.getRotation().angle)).toEqual([0, 0, 0]);
+    expect(restored.getForm().getFields().map((field) => field.getName()).sort()).toEqual(["Company", "Gone"]);
+    expect(await pageContent(await session.exportBytes(), 1)).toContain("1 1 0 rg");
+  });
+
   it("undoes a text edit back to the page the file had, and redoes it", async () => {
     const session = await openSampleSession();
     const original = await pageContent(await session.exportBytes(), 0);
@@ -281,6 +327,7 @@ describe("a page the writer rebuilds worse than asked", () => {
           id: "page-1",
           width: 420,
           height: 594,
+          turn: 0,
           pdfPageHeight: 594,
           textRunList: [{ position: { x: 40, y: 34 }, width: 50, height: 20, fontSize: 20, str: "Hello" }],
         },

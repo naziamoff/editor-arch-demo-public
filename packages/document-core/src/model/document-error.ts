@@ -13,7 +13,11 @@ export type DocumentFaultCode =
   | "bytes-refresh-failed"
   /** After a refused change, the writer could not put back the pages it had already rebuilt. */
   | "rollback-failed"
-  | "page-range-empty";
+  | "page-range-empty"
+  /** A change would leave the document without pages. */
+  | "last-page"
+  /** A new page order left out a page the document has, named one it does not, or named one twice. */
+  | "page-order-mismatch";
 
 /**
  * What the core throws. The message is for developers and may name ids; the host is only sent `fault`.

@@ -1,4 +1,4 @@
-import type { DocumentWriter, FormField, FormFieldsByPageId, PaintByPageId } from "@editor/engine-contract/document-writer";
+import type { DocumentWriter, ExportPage, FormField, FormFieldsByPageId, PaintByPageId } from "@editor/engine-contract/document-writer";
 import type { PdfSource } from "@editor/engine-contract/pdf-source";
 import type { ChangeKind } from "./change-kind";
 import { DocumentError } from "./document-error";
@@ -27,7 +27,9 @@ export interface PageSnapshot extends PageInfo {
 }
 
 export interface DocumentSnapshot {
+  /** The document's pages, in order. */
   pageIdList: PageId[];
+  /** Pages by id. May also hold pages removed from the document: read the document's pages from `pageIdList`. */
   pageById: Record<PageId, PageSnapshot>;
   canUndo: boolean;
   canRedo: boolean;
@@ -118,6 +120,11 @@ function paintOf(state: DocumentState): PaintByPageId {
   );
 }
 
+/** The pages the exported file has: the document's own, in its order and turn. */
+function exportPageListOf(state: DocumentState): ExportPage[] {
+  return state.pageIdList.map((pageId) => ({ pageId, turn: pageStateOf(state, pageId).info.turn }));
+}
+
 /** The fields the form gets on export, page by page, their names unique across the whole file. */
 function formFieldsOf(state: DocumentState): FormFieldsByPageId {
   const fieldListByPage = state.pageIdList.map((pageId) => [pageId, pageStateOf(state, pageId).markList.flatMap(markFormFields)] as const);
@@ -194,7 +201,8 @@ export function createDocumentSession({
     }
 
     snapshot = {
-      pageIdList: snapshot.pageIdList,
+      // The same list while the order holds, so whoever reads only the page list does not redraw on every change.
+      pageIdList: previous.pageIdList === state.pageIdList ? snapshot.pageIdList : [...state.pageIdList],
       pageById,
       canUndo: undoStack.length > 0,
       canRedo: redoStack.length > 0,
@@ -292,7 +300,7 @@ export function createDocumentSession({
         undoStack.push(current);
       });
     },
-    exportBytes: () => writer.save(paintOf(state), formFieldsOf(state)),
+    exportBytes: () => writer.save(paintOf(state), formFieldsOf(state), exportPageListOf(state)),
     measureInsertTextWidth: (pageId, text, fontSize) =>
       writer.measureText(pageId, { sourceIndex: null, text, fontSize, position: { x: 0, y: 0 } }).width,
     subscribe: (listener) => {
