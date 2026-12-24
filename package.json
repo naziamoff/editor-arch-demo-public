@@ -9,8 +9,9 @@
     "fonts:fetch": "node scripts/fetch-fonts.mjs",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "property-tests": "node scripts/check-property-tests.mjs",
     "boundaries": "depcruise apps packages --config .dependency-cruiser.cjs",
-    "verify": "node scripts/generate-messages-types.mjs --check && pnpm type-check && pnpm boundaries && pnpm test",
+    "verify": "node scripts/generate-messages-types.mjs --check && pnpm property-tests && pnpm type-check && pnpm boundaries && pnpm test",
     "i18n:types": "node scripts/generate-messages-types.mjs"
   },
   "devDependencies": {
