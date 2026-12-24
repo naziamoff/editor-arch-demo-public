@@ -1,0 +1,22 @@
+{
+  "$comment": "Folders where every module needs a property test next to it (`<name>.property.test.ts`). A module that does not need one is listed under `exempt` with the reason, so leaving one out is a decision a reviewer sees. Checked by `scripts/check-property-tests.mjs` in `pnpm verify`.",
+  "directoryList": [
+    {
+      "path": "packages/engine/pdflib/src/pdf-syntax",
+      "exempt": {
+        "index.ts": "re-exports only",
+        "names.ts": "a one-off switch for pdf-lib with no input to vary; names.test.ts covers it",
+        "font-widths.ts": "not covered yet: a candidate, /W ranges and /Widths read back the widths they hold for any code"
+      }
+    },
+    {
+      "path": "packages/document-core/src/model",
+      "exempt": {
+        "change-kind.ts": "a type only",
+        "primitive.ts": "types only",
+        "document-error.ts": "an error class with codes, no rule over inputs",
+        "document-state.ts": "applied through document-session.property.test.ts, which runs every primitive kind through it"
+      }
+    }
+  ]
+}

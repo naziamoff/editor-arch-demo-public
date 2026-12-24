@@ -27,6 +27,7 @@ type Step =
   | { kind: "move"; pageIndex: number; pick: number; x: number; y: number }
   | { kind: "resize"; pageIndex: number; pick: number; x: number; y: number; width: number; height: number }
   | { kind: "rotate-mark"; pageIndex: number; pick: number; rotation: number }
+  | { kind: "recolor-highlight"; pageIndex: number; pick: number; color: string }
   | { kind: "remove"; pageIndex: number; pick: number }
   | { kind: "rotate-page"; pageIndex: number; turn: PageTurn }
   | { kind: "remove-page"; pageIndex: number }
@@ -43,19 +44,46 @@ const textArb = fc.oneof(
   { weight: 1, arbitrary: fc.constant(`no ${UNSETTABLE} glyph`) },
 );
 
-const stepArb: fc.Arbitrary<Step> = fc.oneof(
-  fc.record({ kind: fc.constant("insert-text"), pageIndex: pageIndexArb, text: textArb, x: coordArb, y: coordArb }),
-  fc.record({ kind: fc.constant("insert-highlight"), pageIndex: pageIndexArb, x: coordArb, y: coordArb, width: sizeArb, height: sizeArb }),
-  fc.record({ kind: fc.constant("edit-text"), pageIndex: pageIndexArb, pick: pickArb, text: textArb }),
-  fc.record({ kind: fc.constant("move"), pageIndex: pageIndexArb, pick: pickArb, x: coordArb, y: coordArb }),
-  fc.record({ kind: fc.constant("resize"), pageIndex: pageIndexArb, pick: pickArb, x: coordArb, y: coordArb, width: sizeArb, height: sizeArb }),
-  fc.record({ kind: fc.constant("rotate-mark"), pageIndex: pageIndexArb, pick: pickArb, rotation: fc.integer({ min: -720, max: 720 }) }),
-  fc.record({ kind: fc.constant("remove"), pageIndex: pageIndexArb, pick: pickArb }),
-  fc.record({ kind: fc.constant("rotate-page"), pageIndex: pageIndexArb, turn: fc.constantFrom<PageTurn>(0, 90, 180, 270) }),
-  fc.record({ kind: fc.constant("remove-page"), pageIndex: pageIndexArb }),
-  fc.record({ kind: fc.constant("order-pages"), seed: fc.nat() }),
-  fc.record({ kind: fc.constant("set-password"), password: fc.option(fc.stringMatching(/^[a-z]{0,6}$/)) }),
-);
+/**
+ * A generator for each kind of primitive the core takes. Keyed by `DocumentPrimitive["kind"]`, so a new primitive
+ * does not compile here until it has a step of its own, and the random runs cover it from the start.
+ */
+const stepArbByPrimitiveKind = {
+  "insert-text-object": fc.record({ kind: fc.constant("insert-text"), pageIndex: pageIndexArb, text: textArb, x: coordArb, y: coordArb }),
+  "insert-mark-object": fc.record({
+    kind: fc.constant("insert-highlight"),
+    pageIndex: pageIndexArb,
+    x: coordArb,
+    y: coordArb,
+    width: sizeArb,
+    height: sizeArb,
+  }),
+  "edit-text-object": fc.record({ kind: fc.constant("edit-text"), pageIndex: pageIndexArb, pick: pickArb, text: textArb }),
+  "move-object": fc.record({ kind: fc.constant("move"), pageIndex: pageIndexArb, pick: pickArb, x: coordArb, y: coordArb }),
+  "resize-mark-object": fc.record({
+    kind: fc.constant("resize"),
+    pageIndex: pageIndexArb,
+    pick: pickArb,
+    x: coordArb,
+    y: coordArb,
+    width: sizeArb,
+    height: sizeArb,
+  }),
+  "rotate-mark-object": fc.record({ kind: fc.constant("rotate-mark"), pageIndex: pageIndexArb, pick: pickArb, rotation: fc.integer({ min: -720, max: 720 }) }),
+  "patch-mark-object": fc.record({
+    kind: fc.constant("recolor-highlight"),
+    pageIndex: pageIndexArb,
+    pick: pickArb,
+    color: fc.constantFrom("#ffff00", "#00ff00", "#ff00ff"),
+  }),
+  "remove-object": fc.record({ kind: fc.constant("remove"), pageIndex: pageIndexArb, pick: pickArb }),
+  "rotate-page": fc.record({ kind: fc.constant("rotate-page"), pageIndex: pageIndexArb, turn: fc.constantFrom<PageTurn>(0, 90, 180, 270) }),
+  "remove-page": fc.record({ kind: fc.constant("remove-page"), pageIndex: pageIndexArb }),
+  "order-pages": fc.record({ kind: fc.constant("order-pages"), seed: fc.nat() }),
+  "set-password": fc.record({ kind: fc.constant("set-password"), password: fc.option<string>(fc.stringMatching(/^[a-z]{0,6}$/)) }),
+} satisfies Record<DocumentPrimitive["kind"], fc.Arbitrary<Step>>;
+
+const stepArb: fc.Arbitrary<Step> = fc.oneof(...Object.values(stepArbByPrimitiveKind));
 
 /** The primitive a step stands for in the document as it is now; null when there is nothing for it to act on. */
 function toPrimitive(step: Step, snapshot: DocumentSnapshot): DocumentPrimitive | null {
@@ -115,6 +143,13 @@ function toPrimitive(step: Step, snapshot: DocumentSnapshot): DocumentPrimitive 
       const mark = pickFrom(markList);
 
       return mark === undefined ? null : { kind: "rotate-mark-object", pageId, objectId: mark.id, rotation: step.rotation };
+    }
+    case "recolor-highlight": {
+      const highlight = pickFrom(markList.filter((mark) => mark.type === "highlight"));
+
+      return highlight === undefined
+        ? null
+        : { kind: "patch-mark-object", pageId, objectId: highlight.id, markType: "highlight", patch: { color: step.color } };
     }
     case "remove": {
       const target = pickFrom(objectList);
@@ -182,6 +217,31 @@ function documentTextOf(writer: FakeWriter, snapshot: DocumentSnapshot) {
     return [[pageId, objectList.flatMap((pageObject) => (pageObject.type === "text" ? [{ text: pageObject.text, position: pageObject.position }] : []))]];
   });
 }
+
+describe("random steps", () => {
+  it("each generator makes steps that become the primitive it is filed under", async () => {
+    // Every page holds text and a highlight, so every step finds something to act on.
+    const { session } = openSession();
+
+    for (const pageId of session.getSnapshot().pageIdList) {
+      await session.submitChange(applyList, [
+        { kind: "insert-text-object", pageId, position: { x: 10, y: 10 }, text: "text", fontSize: 12 },
+        { kind: "insert-mark-object", pageId, mark: { type: "highlight", position: { x: 20, y: 20 }, width: 30, height: 10, color: "#ffff00" } },
+      ]);
+    }
+
+    const snapshot = session.getSnapshot();
+
+    for (const [primitiveKind, arbitrary] of Object.entries(stepArbByPrimitiveKind)) {
+      await fc.assert(
+        fc.property(arbitrary, (step) => {
+          expect(toPrimitive(step, snapshot)?.kind).toBe(primitiveKind);
+        }),
+        { numRuns: 20 },
+      );
+    }
+  });
+});
 
 describe("history over random changes", () => {
   it("undoing every accepted change gives back the opened document, and redoing them the last one", async () => {
