@@ -3,6 +3,7 @@ import type {
   EnabledFeatureMap,
   ObjectBarItemEntry,
   ObjectInteractionEntry,
+  PageActionEntry,
   PageLayerEntry,
 } from "../config/feature-definition";
 import { isFeatureEnabled } from "./select-enabled-navigation";
@@ -26,4 +27,8 @@ export function toObjectInteractionList(featureList: readonly FeatureDefinition[
 
 export function toObjectBarItemList(featureList: readonly FeatureDefinition[]): ObjectBarItemEntry[] {
   return featureList.flatMap(({ id, ObjectBarItem }) => (ObjectBarItem === undefined ? [] : [{ id, ObjectBarItem }]));
+}
+
+export function toPageActionList(featureList: readonly FeatureDefinition[]): PageActionEntry[] {
+  return featureList.flatMap(({ id, PageAction }) => (PageAction === undefined ? [] : [{ id, PageAction }]));
 }

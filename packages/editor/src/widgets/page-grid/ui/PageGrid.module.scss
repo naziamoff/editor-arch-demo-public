@@ -1,0 +1,166 @@
+@use "@editor/ui-kit/styles/design-tokens" as tokens;
+@use "@editor/ui-kit/styles/mixins";
+
+.scroller {
+  flex: 1;
+  min-width: 0;
+  padding: 88px var(--editor-space-6) var(--editor-space-6);
+  overflow: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 184px);
+  justify-content: center;
+  gap: var(--editor-space-6) 40px;
+  min-height: 100%;
+  align-content: start;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--editor-space-2);
+}
+
+// The page sits at the bottom of its box, so the numbers of a row stand on one line whatever the pages' shapes.
+.cell {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.frame {
+  position: relative;
+  border-radius: 3px;
+  box-shadow: tokens.$editor-page-shadow;
+  transition: outline-color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+
+  &[data-selected="true"] {
+    outline-color: tokens.$editor-selection-color;
+  }
+}
+
+.thumb {
+  @include mixins.control-reset;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px;
+  background: tokens.$editor-paper-color;
+  cursor: default;
+
+  &:focus-visible {
+    outline: 2px solid tokens.$editor-accent-color;
+    outline-offset: 6px;
+  }
+}
+
+.turn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.turnedLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.check {
+  position: absolute;
+  top: var(--editor-space-2);
+  left: var(--editor-space-2);
+  opacity: 0;
+  transition: opacity tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
+
+  .frame:hover &,
+  .frame:focus-within &,
+  &[aria-checked="true"] {
+    opacity: 1;
+  }
+}
+
+.actions {
+  position: absolute;
+  top: var(--editor-space-2);
+  right: var(--editor-space-2);
+  display: flex;
+  padding: 2px;
+  border-radius: var(--editor-radius-bar);
+  background: tokens.$editor-overlay-light-background-color;
+  box-shadow: tokens.$editor-overlay-light-small-shadow;
+  opacity: 0;
+  transition: opacity tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
+
+  .frame:hover &,
+  .frame:focus-within & {
+    opacity: 1;
+  }
+}
+
+.number {
+  min-width: 24px;
+  padding: 0 var(--editor-space-2);
+  border-radius: 999px;
+  color: tokens.$editor-text-secondary-color;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+
+  &[data-selected="true"] {
+    background: tokens.$editor-selection-color;
+    color: tokens.$editor-surface-color;
+  }
+}
+
+.barAnchor {
+  position: absolute;
+  z-index: 1;
+  top: var(--editor-space-3);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.bar {
+  @include mixins.appear;
+
+  align-items: center;
+}
+
+.count,
+.note {
+  padding: 0 var(--editor-space-3);
+  color: tokens.$editor-text-color;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.note {
+  color: tokens.$editor-text-secondary-color;
+  font-weight: 400;
+}

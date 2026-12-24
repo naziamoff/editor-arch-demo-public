@@ -109,6 +109,10 @@
       "description": "Add form fields anyone can fill in",
       "hintTitle": "Form fields are here",
       "hint": "Add fields of your own: the PDF you save can be filled in in any viewer."
+    },
+    "organize": {
+      "label": "Organize",
+      "description": "Turn, delete and reorder pages"
     }
   },
   "signDate": {
@@ -274,5 +278,28 @@
     "nothingNewTitle": "Nothing new here",
     "nothingNewText": "Every place to fill in already has a field.",
     "added": "{count, plural, one {# field added.} other {# fields added.}} Fill them in with Fill in, or set them up in Add fields."
+  },
+  "rotatePages": {
+    "label": "Rotate",
+    "description": "Turn the selected pages a quarter clockwise",
+    "pageLabel": "Rotate page"
+  },
+  "deletePages": {
+    "label": "Delete",
+    "description": "Delete the selected pages",
+    "pageLabel": "Delete page",
+    "lastPage": "A document keeps at least one page"
+  },
+  "pageGrid": {
+    "label": "Pages",
+    "page": "Page {number, number}",
+    "pageDescription": "Double-click to open it in Edit",
+    "select": "Select page {number, number}",
+    "actions": "Page {number, number} actions",
+    "barLabel": "Page actions",
+    "hint": "Click a page to select it, Shift-click for a range",
+    "selectedCount": "{count, plural, one {# page selected} other {# pages selected}}",
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection"
   }
 }

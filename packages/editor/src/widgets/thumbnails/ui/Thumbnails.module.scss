@@ -28,6 +28,13 @@
   background: tokens.$editor-paper-color;
 }
 
+.turn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+
 .sheet {
   position: absolute;
   top: 0;

@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
+import { useReadCurrentPageId } from "@/entities/viewport/ui/use-read-current-page-id";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useViewportActions } from "@/entities/viewport/ui/use-viewport-actions";
 import type { ObjectBarItemEntry, ObjectInteractionEntry, PageLayerEntry } from "@/shared/config/feature-definition";
@@ -19,7 +20,22 @@ export function PageView({ pageLayerList, objectInteractionList, objectBarItemLi
   const pageIdList = useDocumentValue((snapshot) => snapshot.pageIdList);
   const scale = useScale();
   const { setCurrentPageId } = useViewportActions();
+  const readCurrentPageId = useReadCurrentPageId();
   const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // Opens on the page the viewport names, e.g. the one picked in the page grid, before the observer below picks one.
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    const currentPageId = readCurrentPageId();
+    const pageElement = currentPageId === null ? null : scroller?.querySelector(`[data-page-id="${CSS.escape(currentPageId)}"]`);
+
+    if (scroller === null || !(pageElement instanceof HTMLElement)) return;
+
+    // The page's top goes where the first page's top stands: under the toolbar, past the scroller's top padding.
+    const topPadding = Number.parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+
+    scroller.scrollTop += pageElement.getBoundingClientRect().top - scroller.getBoundingClientRect().top - topPadding;
+  }, [readCurrentPageId]);
 
   // Tells the viewport which page is in view, for "page 2 / 3" and the like.
   useEffect(() => {

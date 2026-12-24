@@ -1,9 +1,8 @@
-import { Fragment } from "react";
 import { useTranslations } from "use-intl";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
-import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
-import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
+import { ThumbnailObjectLayer } from "@/entities/page-object/ui/ThumbnailObjectLayer";
 import { useRenderCount } from "@/shared/hooks/use-render-count";
+import { turnedSize, turnTransform } from "@/shared/lib/page-turn";
 import { THUMBNAIL_WIDTH, toThumbnailScale } from "../lib/thumbnail-scale";
 import styles from "./Thumbnails.module.scss";
 
@@ -21,36 +20,25 @@ export function Thumbnail({ pageId, pageNumber }: ThumbnailProps) {
     return null;
   }
 
-  const scale = toThumbnailScale(page.width);
+  // The thumbnail is as wide as the page shows: turned, a page's height runs across.
+  const shownSize = turnedSize(page, page.turn);
+  const scale = toThumbnailScale(shownSize.width);
+  const scaledSize = { width: page.width * scale, height: page.height * scale };
 
   return (
     <div className={styles.thumbnail} data-thumbnail-page-id={pageId}>
-      <div className={styles.preview} style={{ width: THUMBNAIL_WIDTH, height: page.height * scale }}>
-        <div
-          className={styles.sheet}
-          style={{ width: page.width, height: page.height, transform: `scale(${scale})` }}
-        >
-          {page.objectList.map((pageObject) => {
-            const shown = pageObjectTypeOf(pageObject).renderOnThumbnail(pageObject);
-            const rotation = rotationOf(pageObject);
-            const bounds = page.boundsById[pageObject.id];
-
-            if (rotation === 0 || bounds === undefined) return <Fragment key={pageObject.id}>{shown}</Fragment>;
-
-            // A layer over the whole sheet, turned about the object's centre: the object keeps its own placement in it.
-            const originX = pageObject.position.x + bounds.width / 2;
-            const originY = pageObject.position.y + bounds.height / 2;
-
-            return (
-              <div
-                key={pageObject.id}
-                className={styles.turnedLayer}
-                style={{ transform: `rotate(${rotation}deg)`, transformOrigin: `${originX}px ${originY}px` }}
-              >
-                {shown}
-              </div>
-            );
-          })}
+      <div className={styles.preview} style={{ width: THUMBNAIL_WIDTH, height: shownSize.height * scale }}>
+        <div className={styles.turn} style={{ ...scaledSize, transform: turnTransform(scaledSize, page.turn) }}>
+          <div
+            className={styles.sheet}
+            style={{ width: page.width, height: page.height, transform: `scale(${scale})` }}
+          >
+            <ThumbnailObjectLayer
+              objectList={page.objectList}
+              boundsById={page.boundsById}
+              turnedLayerClassName={styles.turnedLayer}
+            />
+          </div>
         </div>
       </div>
       <div className={styles.caption}>

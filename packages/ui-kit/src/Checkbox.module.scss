@@ -1,0 +1,38 @@
+@use "./styles/design-tokens" as tokens;
+@use "./styles/mixins";
+
+.checkbox {
+  @include mixins.control-reset;
+  @include mixins.focus-ring;
+
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid tokens.$editor-text-tertiary-color;
+  border-radius: 6px;
+  background: tokens.$editor-surface-color;
+  transition:
+    background-color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease,
+    border-color tokens.$editor-motion-hover-duration tokens.$editor-motion-ease;
+
+  &[aria-checked="true"] {
+    border-color: tokens.$editor-selection-color;
+    background: tokens.$editor-selection-color;
+  }
+}
+
+.mark {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: tokens.$editor-surface-color;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  opacity: 0;
+
+  [aria-checked="true"] > & {
+    opacity: 1;
+  }
+}
