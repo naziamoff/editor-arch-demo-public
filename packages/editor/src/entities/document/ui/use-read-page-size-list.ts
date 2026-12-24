@@ -1,11 +1,12 @@
 import { useCallback } from "react";
-import type { PageId } from "@editor/document/model/primitive";
+import type { PageId, PageTurn } from "@editor/document/model/primitive";
 import { useDocumentSession } from "./DocumentSessionProvider";
 
 export interface PageSize {
   pageId: PageId;
   width: number;
   height: number;
+  turn: PageTurn;
 }
 
 /**
@@ -21,7 +22,7 @@ export function useReadPageSizeList(): () => PageSize[] {
     return snapshot.pageIdList.flatMap((pageId) => {
       const page = snapshot.pageById[pageId];
 
-      return page === undefined ? [] : [{ pageId, width: page.width, height: page.height }];
+      return page === undefined ? [] : [{ pageId, width: page.width, height: page.height, turn: page.turn }];
     });
   }, [session]);
 }

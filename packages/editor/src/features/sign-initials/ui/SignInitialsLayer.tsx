@@ -2,6 +2,7 @@ import { useTranslations } from "use-intl";
 import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { usePageTurn } from "@/entities/document/ui/use-page-turn";
 import { useReadPageSizeList } from "@/entities/document/ui/use-read-page-size-list";
 import type { PlacedBox } from "@/entities/signature/model/place-signature";
 import { SignaturePlacementLayer } from "@/entities/signature/ui/SignaturePlacementLayer";
@@ -22,6 +23,7 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
   const isAllPages = useSavedInitials((state) => state.isAllPages);
   const pageWidth = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.width ?? 0);
   const pageHeight = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.height ?? 0);
+  const pageTurn = usePageTurn(pageId);
   const readPageSizeList = useReadPageSizeList();
   const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
@@ -32,7 +34,7 @@ export function SignInitialsLayer({ pageId, toPagePoint }: PageLayerProps) {
 
   if (!isActive || saved === null) return null;
 
-  const page = { width: pageWidth, height: pageHeight };
+  const page = { width: pageWidth, height: pageHeight, turn: pageTurn };
 
   const handlePlace = (box: PlacedBox) => {
     const drawing = saved.drawing;

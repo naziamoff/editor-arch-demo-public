@@ -2,6 +2,7 @@ import { useTranslations } from "use-intl";
 import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { useDocumentValue } from "@/entities/document/ui/use-document-value";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { usePageTurn } from "@/entities/document/ui/use-page-turn";
 import { SignaturePlacementLayer } from "@/entities/signature/ui/SignaturePlacementLayer";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
@@ -18,6 +19,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
   const saved = useSavedSignature((state) => state.saved);
   const pageWidth = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.width ?? 0);
   const pageHeight = useDocumentValue((snapshot) => snapshot.pageById[pageId]?.height ?? 0);
+  const pageTurn = usePageTurn(pageId);
   const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
@@ -30,7 +32,7 @@ export function SignSignatureLayer({ pageId, toPagePoint }: PageLayerProps) {
   return (
     <SignaturePlacementLayer
       toPagePoint={toPagePoint}
-      page={{ width: pageWidth, height: pageHeight }}
+      page={{ width: pageWidth, height: pageHeight, turn: pageTurn }}
       scale={scale}
       drawing={saved.drawing}
       height={SIGNATURE_HEIGHT}

@@ -1,8 +1,9 @@
-import type { ObjectBounds, PageObject } from "@editor/document/model/primitive";
+import type { ObjectBounds, PageObject, PageTurn } from "@editor/document/model/primitive";
 import { rotationOf } from "@/entities/page-object/model/page-object-rotation";
 import { pageObjectTypeOf } from "@/entities/page-object/ui/page-object-type-registry";
 import type { ObjectBarItemEntry } from "@/shared/config/feature-definition";
 import { FeatureErrorBoundary } from "@/shared/error-reporting/FeatureErrorBoundary";
+import { shownPointOf, type BoxSize } from "@/shared/lib/page-turn";
 import styles from "./ObjectBar.module.scss";
 
 /** Gap between the bar and the object it belongs to, in screen pixels. */
@@ -15,29 +16,38 @@ const MIN_ROOM_ABOVE = 64;
  */
 const TURN_HANDLE_REACH = 36;
 
-/** Where the object shows on the page once turned, in page units: the bar sits clear of its top or bottom. */
-function shownBox(pageObject: PageObject, bounds: ObjectBounds) {
-  const radians = (rotationOf(pageObject) * Math.PI) / 180;
+/**
+ * Where the object shows on the page as the page is shown, in page units: turned by its own turn and the page's. The
+ * bar sits clear of its top or bottom on the screen.
+ */
+function shownBox(pageObject: PageObject, bounds: ObjectBounds, pageSize: BoxSize, pageTurn: PageTurn) {
+  const radians = ((rotationOf(pageObject) + pageTurn) * Math.PI) / 180;
   const cos = Math.abs(Math.cos(radians));
   const sin = Math.abs(Math.sin(radians));
   const height = bounds.width * sin + bounds.height * cos;
-  const centerX = pageObject.position.x + bounds.width / 2;
-  const centerY = pageObject.position.y + bounds.height / 2;
+  const center = shownPointOf(
+    { x: pageObject.position.x + bounds.width / 2, y: pageObject.position.y + bounds.height / 2 },
+    pageSize,
+    pageTurn,
+  );
 
-  return { centerX, top: centerY - height / 2, height };
+  return { centerX: center.x, top: center.y - height / 2, height };
 }
 
 interface ObjectBarProps {
   pageId: string;
   pageObject: PageObject;
   bounds: ObjectBounds;
+  /** The page's own box and how it is turned as shown: the bar stands over the object as the screen shows it. */
+  pageSize: BoxSize;
+  pageTurn: PageTurn;
   scale: number;
   itemList: ObjectBarItemEntry[];
 }
 
 /** The selected object's own controls, floating over it at screen size whatever the zoom. */
-export function ObjectBar({ pageId, pageObject, bounds, scale, itemList }: ObjectBarProps) {
-  const box = shownBox(pageObject, bounds);
+export function ObjectBar({ pageId, pageObject, bounds, pageSize, pageTurn, scale, itemList }: ObjectBarProps) {
+  const box = shownBox(pageObject, bounds, pageSize, pageTurn);
   const gap = BAR_GAP + (pageObjectTypeOf(pageObject).rotatable ? TURN_HANDLE_REACH : 0);
   const left = box.centerX * scale;
   const top = box.top * scale;

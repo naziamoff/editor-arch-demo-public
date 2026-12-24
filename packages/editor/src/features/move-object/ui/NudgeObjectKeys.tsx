@@ -2,12 +2,14 @@ import { useEffect, useRef } from "react";
 import { useCommitChange } from "@/entities/document/ui/use-commit-change";
 import { useReadDocumentSnapshot } from "@/entities/document/ui/use-read-document-snapshot";
 import { useFireAndForget } from "@/shared/error-reporting/use-fire-and-forget";
+import { pageVectorOf } from "@/shared/lib/page-turn";
 import type { ObjectBarItemProps } from "@/shared/config/feature-definition";
 import { moveObjectChange } from "../model/move-object-change";
 import { nudgeOffset } from "../model/nudge-offset";
 
 /**
- * The arrow keys move the selected object a page unit at a time, ten with Shift; each press is one undo step. Draws
+ * The arrow keys move the selected object a page unit at a time, ten with Shift; each press is one undo step. They
+ * move it the way they point on the screen, on a turned page too. Draws
  * nothing: it sits in the object's bar only to listen while the object is selected.
  */
 export function NudgeObjectKeys({ pageId, pageObject }: ObjectBarItemProps) {
@@ -33,11 +35,13 @@ export function NudgeObjectKeys({ pageId, pageObject }: ObjectBarItemProps) {
       event.preventDefault();
 
       const move = async () => {
-        const current = readSnapshot().pageById[pageId]?.objectList.find((candidate) => candidate.id === objectId);
+        const page = readSnapshot().pageById[pageId];
+        const current = page?.objectList.find((candidate) => candidate.id === objectId);
 
-        if (current === undefined) return;
+        if (page === undefined || current === undefined) return;
 
-        const position = { x: current.position.x + offset.x, y: current.position.y + offset.y };
+        const move = pageVectorOf(offset, page.turn);
+        const position = { x: current.position.x + move.x, y: current.position.y + move.y };
 
         await commitChange(moveObjectChange, { pageId, objectId, position });
       };

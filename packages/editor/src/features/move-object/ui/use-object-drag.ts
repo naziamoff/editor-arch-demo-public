@@ -1,8 +1,10 @@
 import { useRef, useState, type MouseEvent } from "react";
 import type { Point } from "@editor/document/model/primitive";
 import { useCommitChange } from "@/entities/document/ui/use-commit-change";
+import { usePageTurn } from "@/entities/document/ui/use-page-turn";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import type { ObjectInteraction, ObjectInteractionOptions } from "@/shared/config/feature-definition";
+import { pageVectorOf } from "@/shared/lib/page-turn";
 import { moveObjectChange } from "../model/move-object-change";
 
 const DRAG_THRESHOLD_PX = 4;
@@ -11,6 +13,7 @@ export function useObjectDrag(options: ObjectInteractionOptions): ObjectInteract
   const { pageId, objectId, position, onSelect, onClick } = options;
   const commitChange = useCommitChange();
   const scale = useScale();
+  const turn = usePageTurn(pageId);
   // Where the object is shown while dragging, and after the drop until the canvas paints the move.
   const [displayPosition, setDisplayPosition] = useState<Point | null>(null);
   const displayPositionRef = useRef<Point | null>(null);
@@ -33,10 +36,12 @@ export function useObjectDrag(options: ObjectInteractionOptions): ObjectInteract
 
     draggedRef.current = false;
 
-    const positionAt = (clientX: number, clientY: number): Point => ({
-      x: Math.round(startPosition.x + (clientX - startClientX) / scale),
-      y: Math.round(startPosition.y + (clientY - startClientY) / scale),
-    });
+    // The pointer's move on the screen, as a move on the page: on a turned page the two axes differ.
+    const positionAt = (clientX: number, clientY: number): Point => {
+      const move = pageVectorOf({ x: (clientX - startClientX) / scale, y: (clientY - startClientY) / scale }, turn);
+
+      return { x: Math.round(startPosition.x + move.x), y: Math.round(startPosition.y + move.y) };
+    };
 
     const handleMove = (moveEvent: globalThis.MouseEvent) => {
       const screenDx = moveEvent.clientX - startClientX;

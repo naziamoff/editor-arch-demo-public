@@ -29,3 +29,15 @@ it("keeps every copy inside its page, however small the page", () => {
   expect(copy!.box.position.x + copy!.box.width).toBeLessThanOrEqual(100);
   expect(copy!.box.position.y + copy!.box.height).toBeLessThanOrEqual(50);
 });
+
+it("puts each copy where the click was as the pages are shown, upright on a turned page", () => {
+  const page = { width: 600, height: 800 };
+  const box = placeAt(drawing, { x: 540, y: 760 }, 28, page);
+
+  const [copy] = placeOnEveryPage(drawing, { box, page }, 28, [{ pageId: "turned", width: 600, height: 800, turn: 90 }]);
+
+  // Shown 800 wide and 600 tall: 90% across and 95% down is (720, 570) on the screen, which is (570, 80) on the page.
+  expect(copy!.box.rotation).toBe(270);
+  expect(copy!.box.position.x + copy!.box.width / 2).toBeCloseTo(570, 1);
+  expect(copy!.box.position.y + copy!.box.height / 2).toBeCloseTo(80, 1);
+});

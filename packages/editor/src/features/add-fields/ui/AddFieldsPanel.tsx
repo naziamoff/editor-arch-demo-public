@@ -61,7 +61,12 @@ export function AddFieldsPanel() {
   // With the tool on, a copied field can come back even when nothing is selected.
   usePasteFormField(panelRef);
 
-  const pageWidth = (pageId: PageId) => readSnapshot().pageById[pageId]?.width;
+  // Fields cannot stand upright on a turned page yet, so a turned page takes no new field.
+  const pageShapeOf = (pageId: PageId) => {
+    const page = readSnapshot().pageById[pageId];
+
+    return page === undefined || page.turn !== 0 ? undefined : page;
+  };
 
   // Turning the tool off forgets the card that waited for the page.
   useEffect(() => () => addFieldsStore.getState().disarm(), [addFieldsStore]);
@@ -117,7 +122,7 @@ export function AddFieldsPanel() {
       top: event.clientY - press.offsetY,
       width: press.width,
       height: press.height,
-      isOverPage: pagePointAt(event.clientX, event.clientY, pageWidth) !== null,
+      isOverPage: pagePointAt(event.clientX, event.clientY, pageShapeOf) !== null,
     });
   };
 
@@ -134,7 +139,7 @@ export function AddFieldsPanel() {
     }, 0);
     setLift(null);
 
-    const hit = pagePointAt(event.clientX, event.clientY, pageWidth);
+    const hit = pagePointAt(event.clientX, event.clientY, pageShapeOf);
 
     if (hit !== null) {
       addFieldsStore.getState().disarm();
@@ -152,12 +157,14 @@ export function AddFieldsPanel() {
     const surface = panelRef.current?.closest("[data-surface]");
     const pageElement = currentPageId === null ? null : surface?.querySelector<HTMLElement>(`[data-page-id="${currentPageId}"]`);
 
-    if (currentPageId === null || pageElement === null || pageElement === undefined) return;
+    const shape = currentPageId === null ? undefined : pageShapeOf(currentPageId);
+
+    if (currentPageId === null || pageElement === null || pageElement === undefined || shape === undefined) return;
 
     const box = pageElement.getBoundingClientRect();
     const centerY = Math.max(box.top, Math.min(box.bottom, window.innerHeight / 2));
 
-    placeFormField(kind, currentPageId, pointOnPage(pageElement, pageWidth(currentPageId), box.left + box.width / 2, centerY), "keyboard");
+    placeFormField(kind, currentPageId, pointOnPage(pageElement, shape, box.left + box.width / 2, centerY), "keyboard");
   };
 
   const handleClick = (kind: FormFieldKind, event: MouseEvent<HTMLButtonElement>) => {

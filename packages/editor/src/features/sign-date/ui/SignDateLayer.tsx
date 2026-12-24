@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "use-intl";
 import type { Point } from "@editor/document/model/primitive";
 import { useSubmitChange } from "@/entities/document/ui/use-submit-change";
 import { usePageIndex } from "@/entities/document/ui/use-page-index";
+import { usePageTurn } from "@/entities/document/ui/use-page-turn";
 import { useIsToolActive } from "@/entities/tool/ui/use-is-tool-active";
 import { useScale } from "@/entities/viewport/ui/use-scale";
 import { useNotifyHostAboutEvent } from "@/shared/events/HostEventsProvider";
@@ -32,6 +33,7 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
   const settings = useSignDateSettings();
   const submitChange = useSubmitChange();
   const pageIndex = usePageIndex(pageId);
+  const isTurned = usePageTurn(pageId) !== 0;
   const notifyHostAboutEvent = useNotifyHostAboutEvent();
   const scale = useScale();
   const locale = useLocale();
@@ -47,7 +49,8 @@ export function SignDateLayer({ pageId, toPagePoint }: PageLayerProps) {
     </span>
   ));
 
-  if (!isActive) {
+  // Text cannot stand upright on a turned page yet, so a turned page takes no new date.
+  if (!isActive || isTurned) {
     return placedDateList.length === 0 ? null : <>{placedDateList}</>;
   }
 
