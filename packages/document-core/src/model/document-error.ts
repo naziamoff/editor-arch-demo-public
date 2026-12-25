@@ -13,6 +13,8 @@ export type DocumentFaultCode =
   | "bytes-refresh-failed"
   /** After a refused change, the writer could not put back the pages it had already rebuilt. */
   | "rollback-failed"
+  /** The document was closed before the operation was over, or before it was asked for. */
+  | "session-closed"
   | "page-range-empty"
   /** A password was set to the empty string: a file cannot ask for nothing. */
   | "empty-password"

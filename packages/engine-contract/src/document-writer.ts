@@ -188,7 +188,8 @@ export interface DocumentWriter {
    * `pageList` gives the copy's pages in their new order and turn; a page it leaves out is dropped, with the form's
    * fields that live only on it. Without `pageList` the pages stay as the file has them. With a `password` (not
    * empty) the file opens only with it: everything in it is encrypted with AES-256; without one it opens for anyone.
-   * The live document stays as it was.
+   * The live document stays as it was. The file is taken as it stands at the call: a page rebuilt while it is being
+   * saved does not get in.
    */
   save(paint: PaintByPageId, formFields: FormFieldsByPageId, pageList?: readonly ExportPage[], password?: string | null): Promise<Uint8Array>;
   close(): void;

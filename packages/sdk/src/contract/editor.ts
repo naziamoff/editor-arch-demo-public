@@ -95,7 +95,11 @@ export interface EditorOptions {
 export interface EditorInstance {
   /** The editor's events: subscribe with `eventsChannel.on`. */
   eventsChannel: EventsChannel;
-  /** Rejects with an `EditorError`; not reported through `onError`. */
+  /**
+   * The file with everything the user did before this call. Rejects with an `EditorError`; not reported through
+   * `onError`. `destroy()` cuts off an export that still waits for a change being saved, and none starts after it:
+   * both reject with `session-closed`.
+   */
   exportDocument(): Promise<File>;
   /**
    * Unmounts the editor and closes the file. No report reaches `onError` and no event reaches a listener after it,
