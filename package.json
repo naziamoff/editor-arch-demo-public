@@ -9,6 +9,7 @@
     "fonts:fetch": "node scripts/fetch-fonts.mjs",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "test:repeat-new": "node scripts/repeat-new-tests.mjs",
     "e2e": "node --no-experimental-strip-types node_modules/@playwright/test/cli.js test",
     "property-tests": "node scripts/check-property-tests.mjs",
     "mutation": "stryker run",
