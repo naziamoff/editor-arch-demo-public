@@ -9,3 +9,4 @@ reports/mutation/
 test-results/
 e2e/.generated/
 .stryker-tmp/
+.ai/
