@@ -13,6 +13,7 @@ import {
 } from "./document-state";
 import { takeUniqueName } from "./form-field-name";
 import { markBounds, markFormFields, markPaint } from "./mark-rule";
+import { createOperationQueue } from "./operation-queue";
 import type { ObjectBounds, ObjectId, PageId, PageInfo, PageObject, TextObject } from "./primitive";
 
 export type { DocumentWriter } from "@editor/engine-contract/document-writer";
@@ -43,14 +44,23 @@ export interface DocumentSession {
    * Hands the session a change as one undoable step. The session works out the next document, brings the file in line
    * with it and only then takes it. All or nothing: if any step refuses, the document, the file and the history stay
    * as they were, and the call rejects.
+   *
+   * Changes, undo and redo may overlap: each takes its turn, in the order they were asked for. Only a change that
+   * needs no writer (marks, pages, the password) goes in ahead of text changes still being written, when the document
+   * comes out the same either way. The history keeps the order they were confirmed in.
    */
   submitChange<TPayload>(kind: ChangeKind<TPayload>, payload: TPayload): Promise<void>;
   undo(): Promise<void>;
   redo(): Promise<void>;
+  /** The file at one moment of the document, with everything asked for before this call. */
   exportBytes(): Promise<Uint8Array>;
   measureInsertTextWidth(pageId: PageId, text: string, fontSize: number): number;
   subscribe(listener: () => void): () => void;
   getSnapshot(): DocumentSnapshot;
+  /**
+   * Closes the writer. Whatever still waits or runs rejects with `session-closed`, except an export the writer is
+   * already saving. Afterwards a change, an undo and a redo do nothing.
+   */
   destroy(): void;
 }
 
@@ -159,20 +169,53 @@ function formFieldsOf(state: DocumentState): FormFieldsByPageId {
   );
 }
 
-/** The document `kind` and `payload` describe: the change's primitives laid over `current`, which stays as it was. */
-function computeNextState<TPayload>(
-  current: DocumentState,
-  kind: ChangeKind<TPayload>,
-  payload: TPayload,
-  newObjectId: NewObjectId,
-): DocumentState {
-  return kind.toPrimitiveList(payload).reduce((partial, primitive) => applyPrimitive(partial, primitive, newObjectId), current);
+/** Whether two states are the same but for the text on their pages. */
+function differOnlyInText(from: DocumentState, to: DocumentState): boolean {
+  return (
+    from.pageIdList === to.pageIdList &&
+    from.password === to.password &&
+    Object.entries(to.pageById).every(([pageId, page]) => {
+      const before = from.pageById[pageId];
+
+      return before?.info === page.info && before.markList === page.markList;
+    })
+  );
+}
+
+/** The document an operation leads to, laid over the one it is given, which stays as it was. */
+type ComputeNextState = (current: DocumentState) => DocumentState;
+
+/** A change, an undo or a redo whose promise has not settled. */
+interface UnfinishedOperation {
+  /**
+   * The change, for trying whether it still works out after one let in ahead of it. Null when nothing may go ahead:
+   * what an undo takes back depends on what was confirmed before it, and a change already confirmed has to report
+   * back before any confirmed later. A change asked for in that instant, by a listener say, takes its turn.
+   */
+  computeNextState: ComputeNextState | null;
+}
+
+/** The change's primitives, applied in order. Asked again about the same document it gives the same one, ids included. */
+function toComputeNextState<TPayload>(kind: ChangeKind<TPayload>, payload: TPayload, newObjectId: NewObjectId): ComputeNextState {
+  const primitiveList = kind.toPrimitiveList(payload);
+  let last: { current: DocumentState; next: DocumentState } | null = null;
+
+  return (current) => {
+    if (last?.current !== current) {
+      last = { current, next: primitiveList.reduce((partial, primitive) => applyPrimitive(partial, primitive, newObjectId), current) };
+    }
+
+    return last.next;
+  };
 }
 
 /**
  * The core keeps the document (pages, text, marks, the password) as immutable state, and the history as the states before each
  * change. A change, an undo and a redo are all the same move: to another state. The writer only rebuilds the pages
  * whose text differs; marks reach it as paint and form fields on export.
+ *
+ * Moves that overlap take turns, so the writer never works on two at once. A change that needs no writer may go in
+ * while a text change waits for it; the text change is then laid over the document it finds.
  */
 export function createDocumentSession({
   writer,
@@ -187,6 +230,19 @@ export function createDocumentSession({
   let nextObjectNumber = 1;
   const newObjectId: NewObjectId = (type) => `${type}-${nextObjectNumber++}`;
   let state = createInitialState(source, openedWithPassword);
+  const queue = createOperationQueue();
+  /** In the order asked for. Each goes off the list in the step that settles it. */
+  const unfinishedList: UnfinishedOperation[] = [];
+  let isClosed = false;
+
+  const sessionClosed = () => new DocumentError("session-closed", { message: "the document session was destroyed" });
+
+  /** The way to the writer for everything that may run after `destroy`: a closed writer is not called. */
+  const openWriter = (): DocumentWriter => {
+    if (isClosed) throw sessionClosed();
+
+    return writer;
+  };
 
   let snapshot: DocumentSnapshot = {
     pageIdList: [...state.pageIdList],
@@ -222,12 +278,12 @@ export function createDocumentSession({
   };
 
   const renderPages = async (from: DocumentState, pageIdList: readonly PageId[]) => {
-    for (const pageId of pageIdList) await writer.renderPageText(pageId, toPageTextList(pageStateOf(from, pageId)));
+    for (const pageId of pageIdList) await openWriter().renderPageText(pageId, toPageTextList(pageStateOf(from, pageId)));
   };
 
   /** Hands the writer's new bytes on; an async function, so a listener that throws rejects instead. */
   const handOnBytes = async () => {
-    await onBytesChange?.(writer.getBytes());
+    await onBytesChange?.(openWriter().getBytes());
   };
 
   /**
@@ -236,25 +292,37 @@ export function createDocumentSession({
    */
   const rollBack = (to: DocumentState, pageIdList: readonly PageId[]) =>
     renderPages(to, pageIdList).catch((cause: unknown) => {
+      // Closed meanwhile: there are no pages left to put back.
+      if (isClosed) return;
+
       onRollbackFailed?.(new DocumentError("rollback-failed", { facts: { pageCount: pageIdList.length }, cause }));
     });
 
+  /** `recordHistory` is given the document as it was right before. */
+  const takeState = (next: DocumentState, renderedPageIdList: readonly PageId[], recordHistory: (previous: DocumentState) => void) => {
+    const previous = state;
+
+    state = next;
+    recordHistory(previous);
+    publish(previous, new Set(renderedPageIdList));
+  };
+
   /**
-   * Makes `next` the document. The writer rebuilds the pages whose text differs and the new bytes go to
-   * `onBytesChange`; if either fails, the pages already rebuilt go back to the current state and nothing else
-   * changes. `recordHistory` runs only on success, so the history never holds a change the file does not have.
+   * Makes what `computeNextState` leads to the document. The writer rebuilds the pages whose text differs and the new
+   * bytes go to `onBytesChange`; if either fails, the pages already rebuilt go back to the current state and nothing
+   * else changes. `recordHistory` runs only on success, so the history never holds a change the file does not have.
    */
-  const transitionDocumentToState = async (next: DocumentState, recordHistory: () => void) => {
-    const current = state;
-    const pageIdList = textChangedPageIdList(current, next);
+  const transitionDocument = async (computeNextState: ComputeNextState, recordHistory: (previous: DocumentState) => void) => {
+    const planned = computeNextState(state);
+    const pageIdList = textChangedPageIdList(state, planned);
     const renderedPageIdList: PageId[] = [];
 
     try {
       for (const pageId of pageIdList) {
-        await renderPages(next, [pageId]).catch((cause: unknown) => {
+        await renderPages(planned, [pageId]).catch((cause: unknown) => {
           throw new DocumentError("page-rebuild-failed", {
             message: `the writer could not rebuild ${pageId}`,
-            facts: { pageIndex: next.pageIdList.indexOf(pageId) },
+            facts: { pageIndex: planned.pageIdList.indexOf(pageId) },
             cause,
           });
         });
@@ -268,51 +336,118 @@ export function createDocumentSession({
         });
       }
     } catch (error) {
-      await rollBack(current, renderedPageIdList);
+      await rollBack(state, renderedPageIdList);
       throw error;
     }
 
-    state = next;
-    recordHistory();
-    publish(current, new Set(pageIdList));
+    if (isClosed) throw sessionClosed();
+
+    // Worked out again: marks and pages may have changed while the writer was at work. The text it set cannot have.
+    takeState(computeNextState(state), pageIdList, recordHistory);
+  };
+
+  const recordChange = (previous: DocumentState) => {
+    undoStack.push(previous);
+    redoStack.length = 0;
+  };
+
+  /**
+   * The document with a change laid in ahead of the unfinished ones, or null when it has to take its turn: it needs
+   * the writer, or going first could change what it or they come to.
+   */
+  const computeAheadOfUnfinished = (computeNextState: ComputeNextState): DocumentState | null => {
+    try {
+      const next = computeNextState(state);
+
+      if (textChangedPageIdList(state, next).length > 0) return null;
+
+      let replayed = next;
+
+      for (const unfinished of unfinishedList) {
+        if (unfinished.computeNextState === null) return null;
+
+        const before = replayed;
+
+        replayed = unfinished.computeNextState(before);
+
+        if (!differOnlyInText(before, replayed)) return null;
+      }
+
+      return next;
+    } catch (error) {
+      if (unfinishedList.length === 0) throw error;
+
+      // Refused in this order, by itself or by an unfinished change: its own turn decides.
+      return null;
+    }
+  };
+
+  /** One step back or forward: the document last put on `fromStack`, the current one going on `toStack`. */
+  const stepHistory = async (fromStack: DocumentState[], toStack: DocumentState[]) => {
+    if (isClosed) return;
+
+    unfinishedList.push({ computeNextState: null });
+
+    try {
+      await queue.run(async () => {
+        const target = fromStack.at(-1);
+
+        if (target === undefined) return;
+
+        // Off the stack only once the move succeeded, so a refused step can be tried again.
+        await transitionDocument(
+          () => target,
+          (previous) => {
+            fromStack.pop();
+            toStack.push(previous);
+          },
+        );
+      });
+    } finally {
+      unfinishedList.shift();
+    }
   };
 
   return {
     submitChange: async (kind, payload) => {
-      const previous = state;
-      const next = computeNextState(previous, kind, payload, newObjectId);
+      if (isClosed) return;
 
-      await transitionDocumentToState(next, () => {
-        undoStack.push(previous);
-        redoStack.length = 0;
-      });
+      const computeNextState = toComputeNextState(kind, payload, newObjectId);
+      const ahead = computeAheadOfUnfinished(computeNextState);
+
+      if (ahead !== null) {
+        takeState(ahead, [], recordChange);
+
+        return;
+      }
+
+      const unfinished: UnfinishedOperation = { computeNextState };
+
+      unfinishedList.push(unfinished);
+
+      try {
+        await queue.run(() =>
+          transitionDocument(computeNextState, (previous) => {
+            unfinished.computeNextState = null;
+            recordChange(previous);
+          }),
+        );
+      } finally {
+        unfinishedList.shift();
+      }
     },
-    undo: async () => {
-      const target = undoStack.at(-1);
-      const current = state;
-
-      if (target === undefined) return;
-
-      // Off the stack only once the move succeeded, so a refused undo can be tried again.
-      await transitionDocumentToState(target, () => {
-        undoStack.pop();
-        redoStack.push(current);
-      });
-    },
-    redo: async () => {
-      const target = redoStack.at(-1);
-      const current = state;
-
-      if (target === undefined) return;
-
-      await transitionDocumentToState(target, () => {
-        redoStack.pop();
-        undoStack.push(current);
-      });
-    },
-    exportBytes: () => writer.save(paintOf(state), formFieldsOf(state), exportPageListOf(state), state.password),
+    undo: () => stepHistory(undoStack, redoStack),
+    redo: () => stepHistory(redoStack, undoStack),
+    exportBytes: () =>
+      new Promise((resolve, reject) => {
+        // The turn is over once `save` is called, for it takes the file as it stands then: what comes next does not wait
+        // for the saving, and closing does not cut it off.
+        queue
+          .run(async () => resolve(openWriter().save(paintOf(state), formFieldsOf(state), exportPageListOf(state), state.password)))
+          .catch(reject);
+      }),
     measureInsertTextWidth: (pageId, text, fontSize) =>
-      writer.measureText(pageId, { sourceIndex: null, text, fontSize, position: { x: 0, y: 0 } }).width,
+      openWriter().measureText(pageId, { sourceIndex: null, text, fontSize, position: { x: 0, y: 0 } }).width,
     subscribe: (listener) => {
       listenerSet.add(listener);
 
@@ -322,7 +457,11 @@ export function createDocumentSession({
     },
     getSnapshot: () => snapshot,
     destroy: () => {
+      if (isClosed) return;
+
+      isClosed = true;
       listenerSet.clear();
+      queue.stop(sessionClosed());
       writer.close();
     },
   };
