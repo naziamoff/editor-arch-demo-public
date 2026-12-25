@@ -11,10 +11,11 @@
     "test": "vitest run",
     "e2e": "node --no-experimental-strip-types node_modules/@playwright/test/cli.js test",
     "property-tests": "node scripts/check-property-tests.mjs",
+    "test-doubles": "node scripts/check-test-doubles.mjs",
     "mutation": "stryker run",
     "mutation:changed": "node scripts/mutation-changed.mjs",
     "boundaries": "depcruise apps packages --config .dependency-cruiser.cjs",
-    "verify": "node scripts/generate-messages-types.mjs --check && pnpm property-tests && pnpm type-check && pnpm boundaries && pnpm test",
+    "verify": "node scripts/generate-messages-types.mjs --check && pnpm property-tests && pnpm test-doubles && pnpm type-check && pnpm boundaries && pnpm test",
     "i18n:types": "node scripts/generate-messages-types.mjs"
   },
   "devDependencies": {
