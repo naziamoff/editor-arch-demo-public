@@ -13,7 +13,7 @@ Agents know only what you hand them. Give each the path to the plan and its step
 ## 1. Understand
 
 Read the task, what it links to, and the code it touches. Look up product requirements where the task points to them. Pick a size:
-- **Small**: a neighbour in the code already does nearly the same, and the change fits it. Go through without stopping, and write the product code yourself in the implementer's place, by the rules in `.claude/agents/implementer.md`. The tester and the reviewer stay.
+- **Small**: the change sits in one module, or a neighbour already does nearly the same and the change fits it. Go through without stopping, and write the product code yourself in the implementer's place, by the rules in `.claude/agents/implementer.md`. The tester and the reviewer stay.
 - **Normal**: everything else.
 - **Too big**: more than one pull request that could be reviewed on its own. Propose the split and stop.
 
@@ -21,15 +21,16 @@ A task without behaviour (rename, dependency, build) needs no tester: the existi
 
 ## 2. Plan
 
-On a branch of its own, write `.ai/<slug>/plan.md` (git ignores `.ai/`), up to 60 lines:
+On a branch of its own (git ignores `.ai/`), save the task word for word as `.ai/<slug>/task.md`, and write `.ai/<slug>/plan.md`, up to 60 lines:
 
 - **Goal**: one or two sentences, from the user's side.
 - **Behaviours**: `B1`, `B2`… each one thing that can be seen to be true or false. Cover what the task says, then what it implies: several at once, nothing to do, undo and redo, turned pages, export, thumbnails, mobile, refusal, and what else reads the data you change (names, numbering, lists, order). Mark those you added with "(assumed)". Say which layer guarantees it when more than one could.
 - **Contract**: exact names, types, events and codes the code and the tests share, and the files they live in. Only what is visible from outside a module.
 - **Shape**: which layers change and which neighbour to follow.
+- **Worse than today**: anything a user or the host can do now that would be lost, refused, delayed or give another result. Look for it on purpose: try what works today next to what you are changing. The code, the tests and the review all follow this plan, so a loss you leave out here nobody will catch. Prefer a design where this is empty.
 - **Not doing**, and **Questions**: only those whose answer changes the behaviour.
 
-For a normal task, show the engineer the goal, the behaviours, the assumptions and the questions in under 25 lines, and wait for their word. This is the only planned stop. If they said to work unattended, take the most cautious assumption, write it down and go on.
+For a normal task, show the engineer the goal, the behaviours, what gets worse, the assumptions and the questions in under 25 lines, and wait for their word. This is the only planned stop. If they said to work unattended, take the most cautious assumption, write it down and go on; make nothing worse without their word.
 
 ## 3. Code and tests, side by side
 
@@ -39,7 +40,7 @@ For a normal task, show the engineer the goal, the behaviours, the assumptions a
 
 ## 4. Meet
 
-As soon as the code is committed and `pnpm verify` passes, start the `reviewer` with the plan and the commit range. Meanwhile, when the tests are ready, `node scripts/ai/blind-tests.mjs run <slug>` tries them against the code.
+As soon as the code is committed and `pnpm verify` passes, start the `reviewer` with the task, the plan and the commit range. Meanwhile, when the tests are ready, `node scripts/ai/blind-tests.mjs run <slug>` tries them against the code.
 
 For each failing test go back to the plan:
 - the code does not do what the plan says → a code fix;
@@ -49,6 +50,8 @@ For each failing test go back to the plan:
 A failing test is information. Never have it loosened just to make it pass.
 
 Judge each review finding yourself, in the code; note why you dropped the others. Then send all code fixes in one message, and all test fixes in one. Continue the same agents: they already know the code.
+
+An agent that says it is still waiting for something has stopped: look at what it left, and ask it to finish.
 
 `node scripts/ai/blind-tests.mjs merge <slug>` brings the tests here once they pass.
 
@@ -62,4 +65,4 @@ A second review only when the fixes changed behaviour or structure, and only of 
 
 `pnpm verify` is green, `pnpm e2e` too if the interface or the build changed, and `node scripts/ai/test-changes.mjs <base>` shows nothing unexplained. Then push and open the pull request, unless told not to: what changes for the user, decisions and assumptions, how it was checked with the real numbers, what to look at first. Never merge.
 
-Report to the engineer in a few lines. Say plainly what was not checked.
+Finish only when every agent has reported, everything is committed and no command is still running. Report to the engineer in a few lines. Say plainly what was not checked.

@@ -15,4 +15,6 @@ If the plan is wrong or silent about something a user would notice, stop and rep
 
 Do not edit tests, boundary rules or mutation settings, by any means. When a test fails, find out why: if the code is wrong, fix it; if the test contradicts the plan, or needs a line for your new type, report it.
 
+Run commands in the foreground, and do not finish while something you started is still running: nobody would wake you.
+
 Finish with: anything a behaviour does not do yet, what you decided on your own, what you could not check. No summary of the code.

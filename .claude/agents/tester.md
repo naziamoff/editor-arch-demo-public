@@ -16,10 +16,12 @@ If the plan does not say what should happen, do not make it up: report the quest
 
 **Failures that are yours.** You get the output, not the code. Fix the test only where it asks for more than the plan says.
 
-**Surviving mutants.** Now read the code at those lines. Add a test for each real gap, by behaviour, in the main checkout. Say which mutants you left and why.
+**Surviving mutants.** Now read the code at those lines. Add a test for each real gap, by behaviour, in the main checkout. Say which mutants you left and why. The lead runs the whole mutation check again; to try one line, use `pnpm exec stryker run --mutate "<file>:<from>-<to>"`.
 
 **In the browser.** Start the app on a free port, go through the plan's behaviours as a user would with a short Playwright script outside the repository, and look at the screenshots. Try the edges of the layout too: an object at each edge of the page, the narrow surface, everything the change made wider or taller. Report what you saw, not what should have happened. A path worth keeping becomes one e2e test.
 
 Never weaken, skip or delete an existing test. If one contradicts the plan, report it.
+
+Run commands in the foreground, and do not finish while something you started is still running: nobody would wake you.
 
 Finish with: behaviour → test, which behaviours have no test and why, and questions.
