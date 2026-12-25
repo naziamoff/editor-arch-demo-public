@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "off" },
+  "plugins": ["vitest"],
+  "jsPlugins": ["eslint-plugin-playwright"],
+  "ignorePatterns": ["**/dist/**", "e2e/.generated/**"],
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "vitest/expect-expect": ["error", { "assertFunctionNames": ["expect", "expect.*", "expectTypeOf", "fc.assert"] }],
+        "vitest/valid-expect": "error",
+        "vitest/no-focused-tests": "error",
+        "vitest/no-disabled-tests": "error"
+      }
+    },
+    {
+      "files": ["e2e/**/*.spec.ts"],
+      "rules": {
+        "playwright/expect-expect": "error",
+        "playwright/no-conditional-expect": "error",
+        "playwright/valid-expect": "error",
+        "playwright/missing-playwright-await": "error",
+        "playwright/no-wait-for-timeout": "error",
+        "playwright/no-focused-test": "error",
+        "playwright/no-skipped-test": "error"
+      }
+    }
+  ]
+}
